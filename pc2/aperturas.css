@@ -1,0 +1,139 @@
+/* Chess de L · Aperturas. Lo común (tarjetas, tablero, controles, video) está en partidas.css */
+html[data-piel][data-seccion="ap"]{--c-sec:var(--c-ap);--c-sec-t:var(--c-rosa);--c-sec-txt:var(--c-ap-t);--ap-mia:#12A07F;--ap-rival:#E2502F;--ap-floja:#E5304F}
+/* tarjeta con el tablero en pequeño */
+.ap-carta{grid-template-columns:88px minmax(0,1fr) auto;padding:.7rem .9rem .7rem .7rem}
+.ap-mini{display:block;width:88px;height:88px;border-radius:13px}
+.ap-mini .l{fill:var(--light)}.ap-mini .d{fill:var(--dark)}.ap-mini .u{fill:var(--c-sec);opacity:.42}
+.ap-carta b{padding-right:1.6rem}
+.ap-jugadas{font-size:.86rem;line-height:1.5;color:var(--c-tinta2);font-variant-numeric:tabular-nums}
+.ap-jugadas span{white-space:nowrap}
+[data-seccion="ap"] .fig svg{vertical-align:-.16em}
+
+/* presentación, índice de apartados y rótulo del visor */
+.ap-hero{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:1rem}
+.ap-hero h2{margin:0;font-size:1.5rem;font-weight:680;letter-spacing:-.03em;line-height:1.15;color:var(--c-tinta);text-wrap:balance}
+.ap-hero p{margin:.3rem 0 .15rem;font-size:1rem;line-height:1.4;color:var(--c-tinta2);text-wrap:pretty}
+.ap-hero small{font-size:.84rem;color:var(--c-tinta3)}
+.ap-indice h3,.ap-pie h3{margin:1.3rem 0 .5rem .3rem;font-size:1.05rem;font-weight:660;letter-spacing:-.02em;color:var(--c-tinta)}
+.ap-indice h3:first-child{margin-top:0}
+.ap-grupo{border-radius:20px;background:var(--c-sup);box-shadow:0 0 0 .5px var(--c-linea),var(--c-s1);overflow:hidden}
+.c-m,.c-o,.c-l{--tono:var(--c-ap);--tono-t:var(--c-ap-t)}
+.c-f,.c-k{--tono:var(--ap-mia);--tono-t:var(--c-bien)}
+.c-c,.c-x{--tono:var(--ap-floja);--tono-t:var(--c-mal)}
+.ap-fila{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) 22px;align-items:center;gap:.8rem;width:100%;min-height:62px;padding:.55rem .85rem .55rem .75rem;border:0;background:none;text-align:left;color:var(--c-tinta);touch-action:manipulation}
+.ap-fila+.ap-fila::before{content:"";position:absolute;top:0;left:3.75rem;right:0;border-top:.5px solid var(--c-linea2)}
+.ap-fila:active{background:var(--c-relleno)}
+.ap-fila[aria-current]{background:color-mix(in srgb,var(--tono) 11%,transparent)}
+.ap-fila i{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:color-mix(in srgb,var(--tono) 15%,transparent);color:var(--tono-t);font-style:normal;font-size:1rem;font-weight:720;font-variant-numeric:tabular-nums}
+.ap-fila svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ap-fila>svg{color:var(--c-tinta3)}
+.ap-fila b,.ap-fila small{display:block}
+.ap-fila b{font-size:1.02rem;font-weight:630;letter-spacing:-.01em;line-height:1.3}
+.ap-fila small{font-size:.86rem;line-height:1.35;color:var(--c-tinta2)}
+.ap-fila em{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--c-bien) 16%,transparent);color:var(--c-bien)}
+.ap-fila em svg{width:15px;height:15px;stroke-width:2.8}
+.ap-rotulo{display:flex;align-items:baseline;gap:.6rem;min-height:2rem;padding:0 .4rem .45rem}
+.ap-rotulo b{min-width:0;font-size:1.18rem;font-weight:680;letter-spacing:-.02em;line-height:1.25;color:var(--c-tinta)}
+.ap-rotulo small{flex:0 0 auto;padding:.16rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--tono) 14%,transparent);color:var(--tono-t);font-size:.8rem;font-weight:660}
+.ap-leccion .pt-fila{grid-template-columns:1fr 1fr}
+/* al acabar solo se señala el regreso; nada aparece ni se mueve cerca de los controles */
+.ap-leccion :is(#pt-atras,#ap-ver){transition:background .25s,color .25s}
+.ap-leccion.viendo.acabo #ap-ver{background:var(--c-tinta);color:var(--c-papel)}
+@media(max-width:880px) and (max-aspect-ratio:1/1){.ap-leccion.viendo.acabo #pt-atras{border-radius:999px;background:var(--c-sec-t);color:#7A1E46;padding:0 .9rem 0 .5rem}html[data-modo="oscuro"] .ap-leccion.viendo.acabo #pt-atras{background:color-mix(in srgb,var(--c-ap) 22%,transparent);color:var(--c-ap)}}
+.ap-pie .pt-visto{width:100%;margin-top:.8rem}
+.ap-vecinas{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.8rem}
+.ap-vecinas button{min-width:0;min-height:58px;padding:.5rem .9rem;border:0;border-radius:15px;background:var(--c-relleno);color:var(--c-tinta);text-align:left;touch-action:manipulation}
+.ap-vecinas button:last-child{grid-column:2;text-align:right}
+.ap-vecinas small,.ap-vecinas b{display:block}
+.ap-vecinas small{font-size:.8rem;color:var(--c-tinta2)}
+.ap-vecinas b{font-size:.94rem;font-weight:640;line-height:1.25}
+.ap-texto{min-height:9.2rem;padding:.8rem 1rem 1rem;border-radius:20px;background:color-mix(in srgb,var(--tono) 9%,var(--c-sup));box-shadow:0 0 0 .5px var(--c-linea)}
+.ap-pasos{display:flex;gap:3px;height:4px;margin-bottom:.7rem}
+.ap-pasos:empty{display:none}
+.ap-pasos i{flex:1;border-radius:9px;background:color-mix(in srgb,var(--tono) 20%,transparent)}
+.ap-pasos i.ya{background:var(--tono)}
+.ap-pasos i.aqui{animation:ap-llena .35s ease-out}
+.ap-cab-t{display:flex;align-items:center;flex-wrap:wrap;gap:.2rem .55rem;min-height:1.6rem}
+.ap-cab-t b{font-size:1rem;font-weight:660;color:var(--tono-t);font-variant-numeric:tabular-nums}
+.ap-cab-t .ap-san{font-size:1.12rem}
+.ap-cab-t small{margin-left:auto;font-size:.82rem;color:var(--c-tinta3)}
+.ap-cab-t strong{display:inline-flex;align-items:center;gap:.25rem;margin-left:auto;padding:.14rem .6rem .14rem .4rem;border-radius:999px;background:color-mix(in srgb,var(--c-bien) 15%,transparent);color:var(--c-bien);font-size:.82rem;font-weight:660;animation:ap-salta .4s cubic-bezier(.3,1.6,.5,1) .2s both}
+.ap-cab-t strong svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ap-cab-t em{padding:.12rem .55rem;border-radius:999px;font-style:normal;font-size:.78rem;font-weight:660;color:#fff;background:var(--s,#12A07F);animation:ap-salta .4s cubic-bezier(.3,1.6,.5,1) .25s both}
+.s-brillante,.ap-signo.brillante{--s:#0F857B}.s-buena,.ap-signo.buena{--s:#13805F}.s-mala,.ap-signo.mala{--s:#C2541B}.s-grave,.ap-signo.grave{--s:#C42341}.s-duda,.ap-signo.duda{--s:#8A6400}
+.ap-dicho p{margin:.3rem 0 0;font-size:1.14rem;font-weight:520;line-height:1.42;letter-spacing:-.01em;color:var(--c-tinta);text-wrap:pretty}
+.ap-dicho p.simple{color:var(--c-tinta2);font-weight:450}
+.ap-dicho p span{display:inline-block;animation:ap-palabra .38s cubic-bezier(.22,1,.36,1) calc(var(--i)*32ms) both}
+
+/* dibujos sobre el tablero */
+.ap-capa{position:absolute;pointer-events:none}
+.ap-dibujo{inset:0;width:100%;height:100%;z-index:11;overflow:visible}
+.ap-dibujo .mia{--f:var(--ap-mia)}.ap-dibujo .rival{--f:var(--ap-rival)}
+.ap-dibujo g{opacity:.86}
+.ap-dibujo .t{fill:none;stroke:var(--f);stroke-width:.17;stroke-linejoin:round}
+.ap-dibujo .t.punteada{stroke-width:.12;stroke-linecap:round;stroke-dasharray:.02 .24;animation:ap-marcha 1.1s linear infinite}
+.ap-dibujo .p{fill:var(--f)}
+.ap-casilla{width:12.5%;height:12.5%;z-index:9;border-radius:22%;--f:var(--ap-mia);box-shadow:inset 0 0 0 clamp(3px,.75vw,5px) var(--f);background:color-mix(in srgb,var(--f) 30%,transparent)}
+.ap-casilla.floja{--f:var(--ap-floja)}
+.ap-casilla::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 3px var(--f);opacity:0;animation:ap-late 1.7s ease-out .5s infinite}
+.ap-huella,.ap-fantasma{width:12.5%;height:12.5%}
+.ap-huella{z-index:8;opacity:.5}
+.ap-fantasma{z-index:14;filter:drop-shadow(0 5px 7px rgba(0,0,0,.4))}
+.ap-huella svg,.ap-fantasma svg{display:block;width:100%;height:100%}
+.ap-tinte{width:12.5%;height:12.5%;z-index:1;opacity:.45;background:#13805F}
+.ap-tinte.mala{background:#E07A2F}.ap-tinte.grave{background:#E5304F}.ap-tinte.duda{background:#E2B02E}
+.ap-signo{display:grid;place-items:center;width:7.2%;height:7.2%;z-index:12;border-radius:50%;background:var(--s);color:#fff;font:750 clamp(11px,3.4vw,19px)/1 var(--c-ft);letter-spacing:-.06em;box-shadow:0 0 0 1.5px #fff,0 2px 6px rgba(0,0,0,.35)}
+@keyframes ap-late{0%{opacity:.8;transform:none}70%,100%{opacity:0;transform:scale(1.38)}}
+@keyframes ap-marcha{to{stroke-dashoffset:-.52}}
+@keyframes ap-palabra{from{opacity:0;transform:translateY(.4em)}}
+@keyframes ap-salta{from{opacity:0;transform:scale(.4)}}
+@keyframes ap-llena{from{transform:scaleX(0);transform-origin:left}}
+
+/* mano que enseña el primer toque */
+.pt-ctrl .play{position:relative}
+.ap-fila .ap-mano{left:78%}
+.ap-fila .ap-mano svg{width:54px;height:54px;stroke:#1C1B22;fill:#fff}
+.ap-fila .ap-mano i{background:none;border-radius:50%;width:52px;height:52px}
+.ap-mano{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:30}
+.ap-mano svg{position:absolute;left:-9px;top:-2px;width:54px;height:54px;fill:#fff;stroke:#1C1B22;stroke-width:2;animation:ap-toca 1.5s ease-in-out infinite;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+.ap-mano i{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 3px var(--c-sec);animation:ap-late 1.5s ease-out infinite}
+@keyframes ap-toca{0%,100%{transform:translate(9px,13px)}45%,60%{transform:none}}
+
+.ap-fila:focus-visible{outline:2px solid var(--c-sec);outline-offset:-2px}
+@media(hover:hover){.ap-fila:hover:not([aria-current]){background:var(--c-relleno)}}
+/* teléfono y tableta de pie: dos pantallas, el índice y el visor */
+@media(max-width:880px) and (max-aspect-ratio:1/1){
+  .ap-leccion{display:flex;flex-direction:column;align-items:center;gap:0}
+  .ap-leccion .boardcol,.ap-leccion .sidecol{display:contents}
+  .ap-leccion .boardcol>*,.ap-leccion .sidecol>*{width:100%;max-width:620px}
+  .ap-leccion:not(.viendo) :is(.ap-rotulo,.frame,.ap-texto,.pt-ctrl,.pt-fila,.pt-motor){display:none!important}
+  .ap-leccion.viendo :is(.ap-hero,.ap-indice,.ap-pie){display:none}
+  .ap-leccion .pt-barra{order:1}.ap-rotulo{order:2}.ap-leccion .frame{order:3}.ap-texto{order:4}.ap-leccion .pt-ctrl{order:5}.ap-leccion .pt-fila{order:6}.ap-leccion .pt-motor{order:7}
+  .ap-hero{order:8;margin:.5rem 0 1.4rem;padding:0 .35rem}.ap-indice{order:9}.ap-pie{order:10}
+  .ap-texto{margin:.5rem 0 .4rem;min-height:7.9rem;padding:.7rem .9rem .8rem}
+}
+@media(max-width:600px){
+  [data-seccion="ap"] .tabs .tab{flex:1 1 auto;padding-left:.3rem;padding-right:.3rem;font-size:.84rem;letter-spacing:-.015em}
+  .ap-dicho p{font-size:1.06rem;line-height:1.36}
+  .ap-rotulo{gap:.45rem;padding-left:.2rem;padding-right:.2rem}.ap-rotulo b{font-size:1.04rem}.ap-rotulo small{font-size:.75rem;padding:.16rem .5rem}
+}
+/* teléfono: tablero, explicación y controles entran en la pantalla sin bajar */
+@media(max-width:600px) and (max-aspect-ratio:1/1){
+  .pt-partida.ap-leccion .frame{max-width:max(300px,calc(100dvh - 336px))!important}
+  .ap-leccion .ap-texto{min-height:7rem;margin-top:.4rem;padding:.6rem .9rem .6rem}
+  .ap-leccion .ap-pasos{margin-bottom:.5rem}
+}
+/* tableta: tablero, explicación y controles caben juntos */
+@media(min-width:601px) and (max-width:880px) and (max-aspect-ratio:1/1){.pt-partida.ap-leccion .frame{max-width:max(400px,min(620px,calc(100dvh - 440px)))!important}}
+/* pantallas anchas: el índice siempre está a la vista */
+@media(min-width:881px),(min-aspect-ratio:1/1){#ap-ver,.ap-hero .ap-mini{display:none}.ap-leccion .pt-fila{grid-template-columns:1fr}.ap-hero{grid-template-columns:1fr}}
+/* teléfono acostado: tablero a la izquierda y lo demás a la derecha */
+@media(max-width:880px) and (min-aspect-ratio:1/1){
+  .pt-partida.ap-leccion{grid-template-columns:auto minmax(0,1fr);gap:1rem}
+  .pt-partida.ap-leccion .boardcol{width:max(270px,calc(100dvh - 125px));margin:0}
+  .pt-partida.ap-leccion .sidecol{max-width:none}
+  .en-partida .topbar .tabs,.en-partida .topbar .hdr-centro{display:none!important}
+}
+@media(min-width:881px){.pt-partida.ap-leccion .boardcol{max-width:max(400px,min(640px,calc(100dvh - 340px)))}}
+@media(max-width:374px){.ap-mini{width:74px;height:74px}.ap-carta{grid-template-columns:74px minmax(0,1fr) auto}[data-seccion="ap"] .tabs .tab{font-size:.74rem}}
+@media(prefers-reduced-motion:reduce){.ap-dicho p span,.ap-cab-t em,.ap-cab-t strong,.ap-casilla::after,.ap-dibujo .t.punteada,.ap-pasos i.aqui,.ap-mano svg,.ap-mano i{animation:none}}

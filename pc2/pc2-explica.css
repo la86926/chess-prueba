@@ -1,0 +1,63 @@
+/* Chess de L · Explicación de PC2 (pc2-explica.js) */
+#explain-modal .workspace-shell{width:min(1040px,100%)}
+#explain-modal .workspace-topbar{align-items:center;padding:.75rem 1.1rem .8rem;border-bottom:0!important}
+#explain-modal .workspace-topbar h2{font-size:clamp(1.22rem,5.300vw,1.75rem)!important;letter-spacing:-.03em!important;line-height:1.12!important;min-height:1.12em;text-wrap:balance}
+#explain-modal .workspace-topbar p{margin:.22rem 0 0;font-size:.82rem;color:var(--c-tinta2);max-width:none}
+#explain-modal .workspace-topbar p:empty{display:none}
+#explain-modal .workspace-eyebrow{margin-bottom:.22rem;font-size:.78rem!important}
+#explain-modal .explanation-topbar-actions{display:flex;gap:.45rem;align-items:center}
+#xp-video{display:grid;place-items:center;width:2.55rem;height:2.55rem;border:0;border-radius:50%;background:color-mix(in srgb,var(--c-sec) 14%,transparent);color:var(--c-sec-txt)}
+#xp-video[hidden]{display:none}
+#xp-video svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.xp{display:grid;gap:.7rem;padding:.2rem 1.1rem 1.2rem}
+.xp-tablero{min-width:0}
+#explain-modal .explain-board{position:relative;border-radius:14px}
+.xp-piezas,.xp-flechas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.xp-flechas{z-index:4}
+#explain-modal .xp-pc{position:absolute;z-index:3;width:12.5%;height:12.5%;padding:.45%;box-sizing:border-box;display:block;transition:left .34s var(--c-mov),top .34s var(--c-mov),opacity .2s}
+.xp-piezas.quieta .xp-pc{transition:none!important}
+.xp-pc.fuera{opacity:0;z-index:2!important}
+.xp-flechas path{stroke:none;opacity:.86}
+.xp-flechas .suya{fill:var(--c-sec)}.xp-flechas .rival{fill:#E0533D}
+#explain-modal .ex-sq::before{content:"";position:absolute;inset:0;z-index:1;opacity:0;transition:opacity .25s;pointer-events:none}
+#explain-modal .ex-sq.xp-foco::before{opacity:1;box-shadow:inset 0 0 0 3px var(--c-sec);background:color-mix(in srgb,var(--c-sec) 26%,transparent);border-radius:5px}
+#explain-modal .ex-sq.xp-de::before{opacity:.5;background:#F2C94C}
+#explain-modal .ex-sq.xp-a::before{opacity:.78;background:#F2C94C}
+#explain-modal .ex-sq.xp-pulso::before{animation:xpPulso .95s ease-out;background:color-mix(in srgb,var(--c-sec) 55%,transparent);box-shadow:inset 0 0 0 4px var(--c-sec)}
+@keyframes xpPulso{0%,55%{opacity:1}28%{opacity:.35}100%{opacity:0}}
+.xp-panel{display:flex;flex-direction:column;gap:.6rem;min-width:0}
+#xp-tabs{display:flex;padding:3px;border-radius:13px;background:var(--c-relleno)}
+#xp-tabs button{flex:1 1 auto;min-width:0;height:40px;padding:0 .5rem;border:0;border-radius:10px;background:none;color:var(--c-tinta2);font:570 .9rem var(--c-ft);letter-spacing:-.01em;white-space:nowrap;touch-action:manipulation}
+#xp-tabs button[aria-selected="true"]{background:var(--c-sup);color:var(--c-tinta);font-weight:640;box-shadow:0 0 0 .5px var(--c-linea),0 3px 8px rgba(20,20,40,.12)}
+html[data-modo="oscuro"] #xp-tabs button[aria-selected="true"]{background:var(--c-sup2)}
+#xp-tabs button[hidden]{display:none}
+.xp-mando{display:grid;grid-template-columns:52px 1fr 52px;gap:.45rem;align-items:center}
+.xp-mando>button{display:grid;place-items:center;height:46px;border:0;border-radius:14px;background:var(--c-tinta);color:var(--c-papel);touch-action:manipulation;transition:transform .15s,opacity .2s}
+.xp-mando>button:active{transform:scale(.94)}
+.xp-mando>button:disabled{opacity:.22}
+.xp-mando svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
+#xp-linea{position:relative;display:flex;align-items:center;gap:.1rem;height:46px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);padding:0 10px}
+#xp-linea::-webkit-scrollbar{display:none}
+#xp-linea button{flex:none;height:36px;padding:0 .5rem;border:0;border-radius:9px;background:none;color:var(--c-tinta2);font:560 .95rem var(--c-ft);font-variant-numeric:tabular-nums;touch-action:manipulation}
+#xp-linea button i{font-style:normal;font-weight:450;color:var(--c-tinta3);margin-right:.18rem}
+#xp-linea button.now{background:color-mix(in srgb,var(--c-sec) 16%,transparent);color:var(--c-sec-txt);font-weight:680}
+.xp-turno{margin:0 auto;color:var(--c-tinta2);font-size:.92rem;font-weight:520}
+#xp-texto{min-height:9.2rem;padding:.85rem 1.05rem .95rem;border-radius:20px;background:var(--c-sup);box-shadow:0 0 0 .5px var(--c-linea),var(--c-s1)}
+#xp-texto p{margin:0;font-size:1.05rem;line-height:1.48;letter-spacing:-.008em;color:var(--c-tinta);text-wrap:pretty}
+#xp-texto.entra p{animation:xpEntra .32s var(--c-mov)}
+@keyframes xpEntra{from{opacity:0;transform:translateY(5px)}}
+#xp-texto b[data-t]{font-weight:640;color:var(--c-sec-txt);cursor:pointer;touch-action:manipulation;border-radius:5px;-webkit-tap-highlight-color:transparent}
+.xp-j,#xp-texto b[data-t]{white-space:nowrap}
+.xp-barras{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;margin-top:.8rem;padding-top:.75rem;border-top:.5px solid var(--c-linea2)}
+.xp-barra{display:grid;grid-template-columns:1fr auto;gap:.38rem .5rem;font-size:.95rem}
+.xp-barra b{font-weight:640}.xp-barra em{font-style:normal;font-weight:640;font-variant-numeric:tabular-nums}
+.xp-barra span{grid-column:1/-1;height:6px;border-radius:9px;background:var(--c-relleno2);overflow:hidden}
+.xp-barra i{display:block;height:100%;border-radius:9px;background:var(--c-bien)}
+.xp-barra.mal em{color:var(--c-mal)}.xp-barra.bien em{color:var(--c-bien)}.xp-barra.mal i{background:var(--c-mal)}
+#xp-cine{display:grid;gap:.9rem}#xp-cine[hidden]{display:none}
+#xp-cine figure{margin:0}
+#xp-cine iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:16px;background:#000}
+#xp-cine figcaption{margin:.4rem .2rem 0;font-size:.86rem;color:var(--c-tinta2)}
+@media(max-width:480px){.xp{padding:0 .55rem .9rem;gap:.55rem}.xp-panel{padding:0 .2rem;gap:.5rem}#explain-modal .workspace-topbar{padding-top:.6rem;padding-bottom:.65rem}}
+@media(min-width:820px){.xp{grid-template-columns:minmax(0,1.050fr) minmax(300px,.95fr);gap:1.300rem;align-items:start;padding:.4rem 1.4rem 1.500rem}#xp-cine{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){#explain-modal .xp-pc,#xp-texto.entra p{transition:none;animation:none}}
