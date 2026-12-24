@@ -19,7 +19,7 @@
 })();
 </script>
 <link rel="preload" href="aperturas-datos.js?v=2" as="script">
-<link rel="preload" href="aperturas.js?v=4" as="script">
+<link rel="preload" href="aperturas.js?v=5" as="script">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0F1411">
@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="c17/tokens.css?v=9">
 <link rel="stylesheet" href="c17/piel.css?v=15">
 <link rel="stylesheet" href="partidas.css?v=7">
-<link rel="stylesheet" href="aperturas.css?v=4">
+<link rel="stylesheet" href="aperturas.css?v=5">
 <script src="c17/piel.js?v=9" defer></script>
 <script src="c17/fondos.js?v=5"></script>
 </head>
@@ -75,8 +75,9 @@
       <button class="pt-volver" id="pt-atras" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span></button>
       <button class="pt-fav pt-fav-g" id="pt-guardar" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.300S3.600 15.400 3.600 9.400A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.400 2.900c0 6-8.400 10.900-8.400 10.900z"/></svg><span></span></button>
     </div>
+    <div class="ap-rotulo" id="ap-rotulo"></div>
     <div class="frame"><div class="board" id="board"></div></div>
-    <div class="pt-ctrl sin-clave" role="group" aria-label="Controles de la lección">
+    <div class="pt-ctrl sin-clave" role="group" aria-label="Controles del tablero">
       <button type="button" id="b-ini" aria-label="Volver a empezar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 5l-8 7 8 7"/></svg></button>
       <button type="button" id="b-ant" aria-label="Jugada anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button type="button" id="b-play" class="play" aria-label="Reproducir"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg><svg class="i-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
@@ -86,24 +87,26 @@
     </div>
     <div class="pt-fila">
       <button type="button" class="pt-sf" id="b-motor" aria-pressed="false" aria-controls="engine-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="2.6"/><rect x="8.4" y="8.4" width="7.2" height="7.2" rx="1.2"/><path d="M6.5 1.5v3M9.3 1.5v3M12 1.5v3M14.7 1.5v3M17.5 1.5v3M6.5 19.5v3M9.3 19.5v3M12 19.5v3M14.7 19.5v3M17.5 19.5v3M1.5 6.5h3M1.5 9.3h3M1.5 12h3M1.5 14.7h3M1.5 17.5h3M19.5 6.5h3M19.5 9.3h3M19.5 12h3M19.5 14.7h3M19.5 17.5h3"/></svg>Stockfish</button>
-      <button type="button" class="pt-ir ap-ir" data-ir="previa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span><small></small><b></b></span></button>
-      <button type="button" class="pt-ir ap-ir" data-ir="proxima"><span><small></small><b></b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" class="pt-sf" id="ap-ver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M9 6.500h11M9 12h11M9 17.500h11M4.500 6.500h.01M4.500 12h.01M4.500 17.500h.01"/></svg>Apartados</button>
     </div>
     <div class="pt-motor" id="engine-box" hidden>
       <b id="eng-eval">—</b><div id="eng-line"></div>
-      <p id="pt-var"></p><button type="button" id="b-volver" hidden>Volver a la lección</button>
+      <p id="pt-var"></p><button type="button" id="b-volver" hidden>Volver al apartado</button>
     </div>
   </div>
   <aside class="sidecol">
-    <h2 class="ap-nombre" id="ap-nombre"></h2>
-    <div class="ap-caps" id="ap-caps" role="group" aria-label="Partes de la lección"></div>
-    <div class="ap-caps ap-tira" id="ap-tira" role="group" aria-label="Líneas" hidden></div>
+    <div class="ap-hero" id="ap-hero"></div>
     <div class="ap-texto" id="ap-texto">
       <div class="ap-pasos" id="ap-pasos" aria-hidden="true"></div>
       <div class="ap-dicho" id="ap-dicho" aria-live="polite"></div>
     </div>
-    <div class="panel-card pt-video" id="pt-video"></div>
-    <div class="ap-pie"><button class="pt-visto" id="pt-visto" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span></span></button></div>
+    <nav class="ap-indice" id="ap-indice" aria-label="Apartados"></nav>
+    <div class="ap-pie"><h3>Video</h3><div class="panel-card pt-video" id="pt-video"></div><button class="pt-visto" id="pt-visto" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span></span></button>
+      <div class="ap-vecinas">
+        <button type="button" data-ir="previa"><small>Anterior</small><b></b></button>
+        <button type="button" data-ir="proxima"><small>Siguiente</small><b></b></button>
+      </div>
+    </div>
   </aside>
 </section>
 
@@ -125,7 +128,7 @@
 <script src="aa-datos.js?v=20261224-aperturas"></script>
 <script src="aperturas-datos.js?v=2"></script>
 <script src="pt-comun.js?v=1"></script>
-<script src="aperturas.js?v=4"></script>
+<script src="aperturas.js?v=5"></script>
 <script src="pc-sistema.js?v=2"></script>
 <script>aperturasListas();</script>
 </body>

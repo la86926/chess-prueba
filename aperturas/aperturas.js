@@ -1,5 +1,5 @@
-/* Chess de L · Aperturas: lista, lección por capítulos y otras líneas.
-   Cada capítulo es una lista de pasos {h jugadas ya hechas, t texto, d señales, s signo}; las señales se explican en aperturas-datos.js.
+/* Chess de L · Aperturas: lista, índice de apartados de cada una y visor.
+   Cada apartado (línea principal, objetivo, error, truco, cada línea…) es una lista de pasos {h jugadas ya hechas, t texto, d señales, s signo}; las señales se explican en aperturas-datos.js.
    El tablero, Stockfish, la animación «!!» y el video están en pt-comun.js.
    Lo estudiado se guarda en aa_aperturas_v1 y lo favorito en aa_aperturas_favoritas_v1 (ver aa-datos.js); viajan con Mi ID. */
 'use strict';
@@ -7,7 +7,6 @@
   const CLAVE='aa_aperturas_v1',CLAVE_FAV='aa_aperturas_favoritas_v1',TODAS=window.APERTURAS,POR={};
   const {esc,svg,IC,CALMA,lugar,capa,ultima,llano,brillar,marcarClave}=PT;
   const ESTUDIO=PT.guardado(CLAVE),FAV=PT.guardado(CLAVE_FAV);
-  const CAPS=[['m','Línea principal'],['o','Objetivo'],['f','Fuertes'],['c','Débiles'],['x','Error'],['k','Truco'],['l','Líneas']];
   const NIVEL=['','Para empezar','Intermedia','Avanzada'];
   const partir=t=>t.trim().split(/\s+/);
   /* «jugada | texto | señales» por renglón; el signo (!, !!, ?, ??, ?!) va pegado a la jugada */
@@ -20,22 +19,29 @@
   }
   TODAS.forEach(a=>{POR[a.id]=a;a.jug=leerJugadas(a.m,[]);a.s=a.jug[a.jug.length-1].h;});
 
-  /* ---------- capítulos ---------- */
-  function pasos(a,cap,linea){
-    if(cap==='m')return [{h:[],t:a.i,d:''}].concat(a.jug);
-    if(cap==='x'||cap==='k'){
-      const e=a[cap],pre=partir(e.a),l=[{h:pre,t:e.i,d:'',n:e.n}].concat(leerJugadas(e.m,pre));
-      if(e.z)l.push({h:l[l.length-1].h,t:e.z,d:'',fin:true});
+  /* ---------- apartados: c tipo (y color) · g grupo del índice · r rótulo sobre el tablero · n nombre · s subtítulo · fin lo que se dice al acabar ---------- */
+  const plural=(n,u,v)=>n+' '+(n===1?u:v);
+  function apartados(a){
+    const L=[{id:'m',c:'m',g:'La base',r:'La base',n:'Línea principal',s:plural(Math.ceil(a.s.length/2),'jugada explicada','jugadas explicadas'),fin:'Fin de la línea principal'}];
+    [['o','Objetivo','Fin del objetivo'],['f','Puntos fuertes','Fin de los puntos fuertes'],['c','Puntos débiles','Fin de los puntos débiles']].forEach(x=>L.push({id:x[0],c:x[0],g:'La base',r:'La base',n:x[1],s:plural(a[x[0]].length,'idea','ideas'),fin:x[2]}));
+    L.push({id:'x',c:'x',g:'Error y truco',r:'Error',n:a.x.n,s:'Error que debes evitar',fin:'Fin del error'},{id:'k',c:'k',g:'Error y truco',r:'Truco',n:a.k.n,s:'Truco para ganar ventaja',fin:'Fin del truco'});
+    a.l.forEach((l,i)=>L.push({id:'l'+i,c:'l',i:i,g:'Otras líneas',r:'Línea '+(i+1)+' de '+a.l.length,n:l[0],s:l[2],fin:'Fin de la línea'}));
+    return L;
+  }
+  function pasos(a,p){
+    if(p.c==='m')return [{h:[],t:a.i,d:''}].concat(a.jug);
+    if(p.c==='x'||p.c==='k'){
+      const e=a[p.c],pre=partir(e.a),l=[{h:pre,t:e.i,d:''}].concat(leerJugadas(e.m,pre));
+      if(e.z)l.push({h:l[l.length-1].h,t:e.z,d:'',nota:true});
       return l;
     }
-    if(cap==='l'){
-      if(linea===null)return [{h:a.s,t:'',d:'',lista:true}];
-      const j=partir(a.l[linea][1]);let c=0;while(c<j.length-1&&j[c]===a.s[c])c++;
-      const l=[{h:j.slice(0,c),t:c?'Hasta aquí es igual a la línea principal.':'Se aparta desde la primera jugada.',d:'',n:a.l[linea][0]}];
-      for(let i=c;i<j.length;i++)l.push({h:j.slice(0,i+1),t:i===j.length-1?a.l[linea][2]:'',d:''});
+    if(p.c==='l'){
+      const j=partir(a.l[p.i][1]);let c=0;while(c<j.length-1&&j[c]===a.s[c])c++;
+      const l=[{h:j.slice(0,c),t:c?'Hasta aquí es igual a la línea principal.':'Se aparta desde la primera jugada.',d:''}];
+      for(let i=c;i<j.length;i++)l.push({h:j.slice(0,i+1),t:i===j.length-1?a.l[p.i][2]:'',d:''});
       return l;
     }
-    return a[cap].map(x=>({h:x[2]===undefined?a.s:a.s.slice(0,x[2]),t:x[0],d:x[1]||''}));
+    return a[p.c].map(x=>({h:x[2]===undefined?a.s:a.s.slice(0,x[2]),t:x[0],d:x[1]||''}));
   }
   const PIEZA={N:'El caballo',B:'El alfil',R:'La torre',Q:'La dama',K:'El rey'};
   /* lo que se dice cuando la jugada no trae explicación */
@@ -67,7 +73,6 @@
   /* ---------- lista ---------- */
   let pestana='w',listaDe=[],abierta=null,yLista=0;
   const TITULO={w:'Aperturas',b:'Defensas',e:'Estudiadas',f:'Favoritas'};
-  const contar=(n,u,v)=>n+' '+(n===1?u:v);
   function base(){return TODAS.filter(a=>pestana==='e'?ESTUDIO.tiene(a.id):pestana==='f'?FAV.tiene(a.id):a.t===pestana);}
   function pintarLista(){
     const b=base(),q=llano($('pt-busca').value).trim();
@@ -75,7 +80,7 @@
     listaDe=l.map(a=>a.id);
     $('pt-titulo').textContent=TITULO[pestana];
     $('pt-buscar').hidden=pestana!=='f'||!b.length;
-    $('pt-cuenta').textContent=pestana==='w'?'Las blancas eligen el plan':pestana==='b'?'Las negras responden':contar(b.length,'guardada','guardadas');
+    $('pt-cuenta').textContent=pestana==='w'?'Las blancas eligen el plan':pestana==='b'?'Las negras responden':plural(b.length,'guardada','guardadas');
     if(pestana==='e')$('pt-cuenta').textContent='Lecciones que ya terminaste: '+b.length+' de '+TODAS.length;
     let g='',h='';
     l.forEach(a=>{
@@ -103,65 +108,66 @@
     cerrar(true);pintarLista();scrollTo(0,0);
   }
 
-  /* ---------- lección ---------- */
-  let cap='m',linea=null,lista=[],k=0,reloj=null,vistos=new Set(),movs=[],esperas=[];
+  /* ---------- una apertura: índice de apartados y visor ----------
+     En el teléfono son dos pantallas (clase «viendo» = visor); en pantallas anchas se ven a la vez. */
+  const ANGOSTA=matchMedia('(max-width:880px) and (max-aspect-ratio:1/1)');
+  let partes=[],ap=null,lista=[],k=0,reloj=null,vistos=new Set(),movs=[],esperas=[],viendo=false,eligio=false,yIndice=0;
+  const FLECHA=svg('<path d="M9 5l7 7-7 7"/>');
+  /* apartados ya terminados: se recuerdan solo en este dispositivo */
+  const VISTOS='aa_aperturas_vistos';
+  function leerVistos(){try{return JSON.parse(localStorage.getItem(VISTOS))||{};}catch(e){return {};}}
   function abrir(id){
     const a=POR[id];if(!a)return;
     if(!abierta){yLista=scrollY;if(!listaDe.includes(id))listaDe=TODAS.filter(x=>x.t===a.t).map(x=>x.id);}
-    parar();V.prender(false);V.soltar();abierta=a;vistos=new Set();state.orient=a.t;
-    $('pt-guardar').dataset.id=id;$('ap-nombre').textContent=$('pt-total').textContent=a.n;pintarCorazones();pintarEstudio();
+    parar();V.prender(false);V.soltar();abierta=a;partes=apartados(a);vistos=new Set(leerVistos()[id]||[]);state.orient=a.t;yIndice=0;eligio=false;
+    $('pt-guardar').dataset.id=id;$('pt-total').textContent=a.n;
+    $('ap-hero').innerHTML=mini(a)+'<div><h2>'+esc(a.n)+'</h2><p>'+esc(a.i)+'</p><small>'+a.e+' · '+NIVEL[a.q]+'</small></div>';
     PT.video({v:a.v,que:a.n,buscar:'ajedrez '+a.n+' explicada en español',alVer:parar});
+    const i=listaDe.indexOf(id);
+    [['previa',i-1,'Anterior'],['proxima',i+1,'Siguiente']].forEach(x=>{const b=document.querySelector('[data-ir='+x[0]+']'),d=POR[listaDe[x[1]]];
+      b.hidden=!d;b.dataset.id=d?d.id:'';b.querySelector('b').textContent=d?d.n:'';b.setAttribute('aria-label',x[2]+(d?': '+d.n:''));});
     $('pt-lista').hidden=true;$('pt-partida').hidden=false;document.body.classList.add('en-partida');
-    capitulo('m');scrollTo(0,0);ponerMano();
+    cargar(partes[0]);ver(false);pintarCorazones();pintarEstudio();
     try{localStorage.setItem('aa_aperturas_ultima',id);}catch(e){}
   }
   function cerrar(sinLista){
     if(!abierta)return false;
-    parar();V.prender(false);PT.apagar();limpiar();V.soltar();quitarMano();abierta=null;total();$('pt-video').innerHTML='';
+    parar();V.prender(false);PT.apagar();limpiar();V.soltar();ponerMano(null);abierta=null;total();$('pt-video').innerHTML='';
     $('pt-partida').hidden=true;$('pt-lista').hidden=false;document.body.classList.remove('en-partida');
     if(!sinLista){pintarLista();scrollTo(0,yLista);}
     return true;
   }
-  function capitulo(c,l,alFinal){
-    cap=c;linea=l===undefined?null:l;lista=pasos(abierta,cap,linea);pintarCaps();pintarVecinas();
+  /* pasa del índice al visor o al revés */
+  function ver(si){
+    if(viendo&&!si){parar();V.prender(false);}
+    if(!viendo&&si)yIndice=scrollY;
+    viendo=si;$('pt-partida').classList.toggle('viendo',si);rotuloAtras();
+    if(ANGOSTA.matches)scrollTo(0,si?0:yIndice);
+    ponerMano(si||!ANGOSTA.matches?$('b-play'):document.querySelector('.ap-fila'));
+  }
+  const enVisor=()=>viendo&&ANGOSTA.matches;
+  function rotuloAtras(){$('pt-atras').querySelector('span').textContent=enVisor()?'Apartados':TITULO[pestana];}
+  ANGOSTA.addEventListener&&ANGOSTA.addEventListener('change',()=>{if(abierta)rotuloAtras();});
+  function volver(){if(abierta&&enVisor()){ver(false);return true;}return cerrar();}
+  function cargar(p){
+    ap=p;lista=pasos(abierta,p);
+    $('ap-rotulo').className='ap-rotulo c-'+p.c;$('ap-rotulo').innerHTML='<small>'+esc(p.r)+'</small><b>'+esc(p.n)+'</b>';
     $('ap-pasos').innerHTML=lista.length>1?lista.map(()=>'<i></i>').join(''):'';
-    ir(alFinal?lista.length-1:0,true);
+    pintarIndice();ir(0,true);
   }
-  function pintarCaps(){
-    $('ap-caps').innerHTML=CAPS.map(c=>'<button type="button" data-c="'+c[0]+'" class="c-'+c[0]+'" aria-pressed="'+(c[0]===cap)+'">'+(vistos.has(c[0])?svg(IC.bien):'')+c[1]+'</button>').join('');
-    centrar($('ap-caps'));
-    /* dentro de una línea, una segunda tira dice cuál se ve y cuáles hay */
-    const t=$('ap-tira');t.hidden=!enLinea();$('pt-partida').classList.toggle('en-linea',enLinea());
-    t.innerHTML=enLinea()?abierta.l.map((l,i)=>'<button type="button" data-l="'+i+'" aria-pressed="'+(i===linea)+'">'+'<i>'+(vistos.has('l'+i)?svg(IC.bien):i+1)+'</i>'+esc(l[0])+'</button>').join(''):'';
-    centrar(t);
-  }
-  const enLinea=()=>cap==='l'&&linea!==null;
-  function centrar(z){
-    const b=z.querySelector('[aria-pressed=true]');
-    if(b&&z.scrollWidth>z.clientWidth)z.scrollTo({left:b.offsetLeft-z.offsetLeft-(z.clientWidth-b.offsetWidth)/2,behavior:CALMA.matches?'auto':'smooth'});
-  }
-  /* «anterior» y «siguiente» dicen a dónde llevan: en el apartado Líneas, a otra línea; en lo demás, a otra apertura */
-  const corto=a=>a.n.replace(/^(Apertura|Sistema|Defensa( de los)?) /,'');
-  function pintarVecinas(){
-    const enL=cap==='l',i=listaDe.indexOf(abierta.id);
-    [['previa',-1,'Anterior','Línea anterior'],['proxima',1,'Siguiente','Siguiente línea']].forEach(x=>{
-      const b=document.querySelector('[data-ir='+x[0]+']'),n=enL?(linea===null?(x[1]>0?0:-1):linea+x[1]):i+x[1],d=enL?abierta.l[n]:POR[listaDe[n]];
-      b.disabled=!d;b.dataset.id=d&&!enL?d.id:'';b.dataset.l=d&&enL?n:'';
-      b.querySelector('small').textContent=enL?x[3]:x[2];b.querySelector('b').textContent=d?(enL?d[0]:corto(d)):'—';
-      b.setAttribute('aria-label',(enL?x[3]:x[2])+(d?': '+(enL?d[0]:d.n):''));
+  function elegir(p){parar();eligio=true;cargar(p);ver(true);}
+  const FICHA={m:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 12h16M12 4v16"/>',o:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',f:'<path d="M12 5v14M5 12h14"/>',c:'<path d="M5 12h14"/>'};
+  function pintarIndice(){
+    let g='',h='';
+    partes.forEach((p,i)=>{
+      if(p.g!==g){h+=(g?'</div>':'')+'<h3>'+p.g+'</h3><div class="ap-grupo">';g=p.g;}
+      const v=vistos.has(p.id);
+      h+='<button type="button" class="ap-fila c-'+p.c+'" data-p="'+i+'"'+(p===ap&&(eligio||!ANGOSTA.matches)?' aria-current="true"':'')+'><i>'+(FICHA[p.c]?svg(FICHA[p.c]):p.c==='l'?p.i+1:p.c==='x'?'??':'!!')+'</i><span><b>'+esc(p.n)+'</b><small>'+esc(p.s)+'</small></span>'+(v?'<em class="hecho">'+svg(IC.bien)+'<span class="pt-oculto">Terminado</span></em>':FLECHA)+'</button>';
     });
-    $('pt-atras').querySelector('span').textContent=enLinea()?'Todas las líneas':TITULO[pestana];
+    $('ap-indice').innerHTML=h+'</div>';
   }
-  /* capítulo que sigue o antecede; una línea termina en sí misma: la siguiente la elige la persona */
-  function contiguo(d){
-    if(enLinea())return d<0?['l']:null;
-    if(cap==='l'&&d>0)return null;
-    const i=CAPS.findIndex(c=>c[0]===cap)+d;return CAPS[i]?[CAPS[i][0]]:null;
-  }
-  function seguir(d){
-    if(lista[k+d]){ir(k+d);return;}
-    const c=contiguo(d);if(c)capitulo(c[0],c[1],d<0);
-  }
+  /* los botones ‹ › nunca salen del apartado: al llegar al final se apagan */
+  function seguir(d){if(lista[k+d])ir(k+d);}
   function ir(n,sinAnimar){
     const a=abierta;if(!a)return;
     const p=lista[n],antes=state.game.history(),deRama=V.soltar();state.sel=null;
@@ -181,34 +187,35 @@
     marcarReyMate();if(state.game.in_checkmate())caeRey(paso);
     dibujar(p.d,estrella?2300:paso?420:180);
     pintarTexto(p);botones();if(state.freemode)V.pintarRama();
-    if(n===lista.length-1&&!p.lista)terminado();
+    if(n===lista.length-1&&(n>0||sinAnimar!==true))terminado();
   }
   function terminado(){
-    const c=enLinea()?'l'+linea:cap;if(!vistos.has(c)){vistos.add(c);pintarCaps();}
-    if(CAPS.every(c=>c[0]==='l'||vistos.has(c[0]))&&ESTUDIO.poner(abierta.id,true))pintarEstudio();
+    if(!vistos.has(ap.id)){
+      vistos.add(ap.id);pintarIndice();
+      try{const t=leerVistos();t[abierta.id]=[...vistos];localStorage.setItem(VISTOS,JSON.stringify(t));}catch(e){}
+    }
+    if(partes.every(p=>p.c==='l'||vistos.has(p.id))&&ESTUDIO.poner(abierta.id,true))pintarEstudio();
   }
   function botones(){
     const r=V.rama();
-    $('b-ini').disabled=!r&&k===0;$('b-ant').disabled=!r&&k===0&&!contiguo(-1);
-    $('b-sig').disabled=r?r.n===r.m.length:k===lista.length-1&&!contiguo(1);
+    $('b-ini').disabled=$('b-ant').disabled=!r&&k===0;
+    $('b-sig').disabled=r?r.n===r.m.length:k===lista.length-1;
   }
 
   /* ---------- texto ---------- */
   const SIGNO={'!!':['brillante','Brillante'],'!':['buena','Buena'],'?':['mala','Error'],'??':['grave','Error grave'],'?!':['duda','Dudosa'],'!?':['duda','Interesante']};
   function pintarTexto(p){
     [...$('ap-pasos').children].forEach((e,i)=>e.className=i<k?'ya':i===k?'ya aqui':'');
-    const c=$('ap-dicho'),n=p.h.length,san=p.h[n-1],esJugada=k>0&&!p.fin&&'mxkl'.includes(cap);
-    $('ap-texto').className='ap-texto c-'+cap;
-    if(p.lista){
-      c.innerHTML='<div class="ap-lineas">'+abierta.l.map((l,i)=>'<button type="button" data-l="'+i+'"><b>'+esc(l[0])+'</b><small>'+esc(l[2])+'</small>'+svg('<path d="M9 5l7 7-7 7"/>')+'</button>').join('')+'</div>';return;
-    }
-    const s=SIGNO[p.s],nombre=lista[0].n,cab=esJugada?'<b class="ap-san">'+Math.ceil(n/2)+(n%2?'. ':'… ')+figurina(san)+'</b>'+(s?'<em class="s-'+s[0]+'">'+s[1]+'</em>':''):'<b>'+esc(p.fin?nombre:p.n||('ofc'.includes(cap)?{o:'Objetivo',f:'Punto fuerte',c:'Punto débil'}[cap]+' '+(k+1):abierta.n))+'</b>';
+    const n=p.h.length,san=p.h[n-1],idea='ofc'.includes(ap.c),esJugada=k>0&&!p.nota&&!idea,final=k===lista.length-1,s=SIGNO[p.s];
+    $('ap-texto').className='ap-texto c-'+ap.c;
+    const cab=esJugada?'<b class="ap-san">'+Math.ceil(n/2)+(n%2?'. ':'… ')+figurina(san)+'</b>'+(s?'<em class="s-'+s[0]+'">'+s[1]+'</em>':''):'<b>'+(idea?'Idea '+(k+1):p.nota?'Recuerda':'Inicio')+'</b>';
     const t=p.t||decir(san);let i=0;
-    c.innerHTML='<div class="ap-cab-t">'+cab+(enLinea()?'<small>Línea '+(linea+1)+' de '+abierta.l.length+'</small>':esJugada&&nombre?'<small>'+esc(nombre)+'</small>':'')+'</div><p'+(p.t?'':' class="simple"')+'>'+esc(t).split(' ').map(w=>'<span style="--i:'+(i++)+'">'+w+'</span>').join(' ')+'</p>'+(enLinea()&&k===lista.length-1?finDeLinea():'');
+    $('ap-dicho').innerHTML='<div class="ap-cab-t">'+cab+(final?'<strong>'+svg(IC.bien)+ap.fin+'</strong>':'<small>'+(k+1)+' de '+lista.length+'</small>')+'</div><p'+(p.t?'':' class="simple"')+'>'+esc(t).split(' ').map(w=>'<span style="--i:'+(i++)+'">'+w+'</span>').join(' ')+'</p>'+(final?alAcabar():'');
   }
-  function finDeLinea(){
-    const s=abierta.l[linea+1],boton=(d,t)=>'<button type="button" '+d+'>'+t+svg('<path d="M9 5l7 7-7 7"/>')+'</button>';
-    return '<div class="ap-fin">'+(s?boton('data-l="'+(linea+1)+'"','<span>Siguiente línea: <b>'+esc(s[0])+'</b></span>'):boton('data-todas','<span>Última línea. <b>Ver todas</b></span>'))+'</div>';
+  /* al acabar, la persona decide: repetir o abrir el apartado que sigue */
+  function alAcabar(){
+    const s=partes[partes.indexOf(ap)+1];
+    return '<div class="ap-fin"><button type="button" data-f="otra">Repetir</button>'+(s?'<button type="button" data-f="sigue"><span>Siguiente'+(s.c==='l'?' línea':'')+': <b>'+esc(s.n)+'</b></span>'+FLECHA+'</button>':'')+'</div>';
   }
 
   /* ---------- animaciones de la explicación ---------- */
@@ -287,50 +294,46 @@
     if(r)anima(r,[{transform:'rotate(0)'},{transform:'rotate(0)',offset:.3},{transform:'rotate(82deg)',offset:.75},{transform:'rotate(74deg)',offset:.87},{transform:'rotate(80deg)'}],{duration:1100,easing:'ease-in',fill:'forwards'});
   }
 
-  /* ---------- reproducir la lección, capítulo tras capítulo ---------- */
+  /* ---------- reproducir el apartado: se detiene al acabarlo ---------- */
   function parar(){clearTimeout(reloj);reloj=null;$('b-play').classList.remove('on');$('b-play').setAttribute('aria-label','Reproducir');}
   function duracion(p){
-    if(p.lista)return 0;
     const n=p.d?p.d.split(/\s+/).length:0;
-    return (p.t?1500+p.t.length*42:1250)+n*430+(p.d.includes('>')?1500:0)+(p.s==='!!'?1500:0)+(k===lista.length-1?700:0);
+    return (p.t?1500+p.t.length*42:1250)+n*430+(p.d.includes('>')?1500:0)+(p.s==='!!'?1500:0);
   }
   function tocar(){
-    quitarMano();
+    manoLista();
     if(reloj){parar();return;}
     if(V.rama())ir(k,true);
-    if(cap==='l'&&linea===null)capitulo('l',0);
-    else if(!lista[k+1]&&!contiguo(1))ir(0,true);
+    if(!lista[k+1]){if(lista.length>1)ir(0,true);else return;}
     $('b-play').classList.add('on');$('b-play').setAttribute('aria-label','Pausar');
     (function sigue(primera){reloj=setTimeout(()=>{
       if(!abierta)return;
-      if(lista[k+1])ir(k+1);
-      else{const c=contiguo(1);if(!c||c[0]==='l'){parar();return;}capitulo(c[0],c[1]);}
-      if(reloj)sigue();
-    },primera?500:duracion(lista[k]));})(k===0&&cap==='m');
+      ir(k+1);if(lista[k+1])sigue();else parar();
+    },primera?700:duracion(lista[k]));})(k===0);
   }
 
-  /* ---------- la primera vez, una mano enseña qué tocar ---------- */
-  function quitarMano(){const m=document.querySelector('.ap-mano');if(!m)return;m.remove();try{localStorage.setItem('aa_aperturas_mano','1');}catch(e){}}
-  function ponerMano(){
+  /* ---------- la primera vez, una mano enseña qué tocar: un apartado y luego ▶ ---------- */
+  function manoLista(){ponerMano(null);try{localStorage.setItem('aa_aperturas_mano','1');}catch(e){}}
+  function ponerMano(donde){
+    const ya=document.querySelector('.ap-mano');if(ya)ya.remove();
     let v='1';try{v=localStorage.getItem('aa_aperturas_mano');}catch(e){}
-    if(v==='1'||document.querySelector('.ap-mano'))return;
+    if(v==='1'||!donde)return;
     const m=document.createElement('span');m.className='ap-mano';m.setAttribute('aria-hidden','true');
     m.innerHTML='<i></i><svg viewBox="0 0 48 48"><path d="M19 27V11.500a3.500 3.500 0 0 1 7 0V22l9.500 2.200a5 5 0 0 1 3.800 5.600l-1.300 8.400A6 6 0 0 1 32 43.500h-7.500a7 7 0 0 1-5.400-2.600l-7.600-9.300a3.300 3.300 0 0 1 4.900-4.400z"/></svg>';
-    $('b-play').appendChild(m);
+    donde.appendChild(m);
   }
 
   /* ---------- toques ---------- */
   const V=PT.visor({sonido:'aa_partidas_sonido',abierto:()=>!!abierta,hechas:()=>lista[k].h,proxima:()=>{const s=lista[k+1];return s&&s.h.length===lista[k].h.length+1?s.h[s.h.length-1]:null;},
-    seguir:d=>{quitarMano();seguir(d);},reponer:()=>ir(k,true),pintar:()=>{limpiar();botones();},tocar:tocar,parar:parar});
+    seguir:d=>{manoLista();seguir(d);},reponer:()=>ir(k,true),pintar:()=>{limpiar();botones();},tocar:tocar,parar:parar});
   document.querySelectorAll('#tabs .tab').forEach(t=>{t.onclick=()=>irPestana(t.dataset.v);});
   $('pt-busca').addEventListener('input',pintarLista);
-  document.addEventListener('click',e=>{const b=e.target.closest('.pt-fav');if(!b)return;FAV.poner(b.dataset.id,!FAV.tiene(b.dataset.id));pintarCorazones();if(pestana==='f'&&!abierta)$('pt-cuenta').textContent=contar(base().length,'guardada','guardadas');});
-  $('pt-rejilla').addEventListener('click',e=>{const c=e.target.closest('.pt-carta');if(c)abrir(c.dataset.id);});
-  $('ap-caps').addEventListener('click',e=>{const b=e.target.closest('button');if(b){parar();quitarMano();capitulo(b.dataset.c);}});
-  $('ap-dicho').addEventListener('click',e=>{const b=e.target.closest('button');if(b){parar();capitulo('l',b.dataset.l===undefined?undefined:+b.dataset.l);}});
-  $('ap-tira').addEventListener('click',e=>{const b=e.target.closest('button');if(b){parar();capitulo('l',+b.dataset.l);}});
-  document.querySelectorAll('[data-ir]').forEach(b=>{b.onclick=()=>{if(b.dataset.l){parar();capitulo('l',+b.dataset.l);}else if(b.dataset.id)abrir(b.dataset.id);};});
-  const volver=()=>{if(abierta&&enLinea()){parar();capitulo('l');return true;}return cerrar();};
+  document.addEventListener('click',e=>{const b=e.target.closest('.pt-fav');if(!b)return;FAV.poner(b.dataset.id,!FAV.tiene(b.dataset.id));pintarCorazones();if(pestana==='f'&&!abierta)$('pt-cuenta').textContent=plural(base().length,'guardada','guardadas');});
+  $('pt-rejilla').addEventListener('click',e=>{const c=e.target.closest('.pt-carta');if(c){abrir(c.dataset.id);scrollTo(0,0);}});
+  $('ap-indice').addEventListener('click',e=>{const b=e.target.closest('.ap-fila');if(b)elegir(partes[+b.dataset.p]);});
+  $('ap-dicho').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f==='otra'){parar();ir(0,true);}else elegir(partes[partes.indexOf(ap)+1]);});
+  $('ap-ver').onclick=()=>ver(false);
+  document.querySelectorAll('[data-ir]').forEach(b=>{b.onclick=()=>{if(b.dataset.id){abrir(b.dataset.id);scrollTo(0,0);}};});
   $('pt-atras').onclick=volver;
   $('pt-visto').onclick=()=>{ESTUDIO.poner(abierta.id,!ESTUDIO.tiene(abierta.id));pintarEstudio();};
   $('b-ini').onclick=()=>{parar();ir(0,true);};
@@ -348,6 +351,6 @@
     });
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented)volver();});
   };
-  window.apAbrir=function(id,c,l){const a=POR[id];if(!a)return false;irPestana(a.t);abrir(id);if(c)capitulo(c,l);return true;};
+  window.apAbrir=function(id,c,l){const a=POR[id];if(!a)return false;irPestana(a.t);abrir(id);if(c)elegir(partes.find(p=>p.id===(c==='l'?'l'+(l||0):c)));return true;};
   window.apIr=n=>{parar();ir(n,true);}; /* para las pruebas */
 })();

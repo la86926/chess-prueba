@@ -80,7 +80,7 @@ const LOCAL_KEYS = [
   'wp_banner','aa_banner',
   'pc_l3_active_app','pc_tab_ultimo_l1','pc_tab_ultimo_l2',
   'wp_ultimo','wp2_ultimo',
-  'aa_ultimo','aa_tab_ultimo','aa_ultimo_v1','aa_finales_ultimo_v1','aa_partidas_ultima','aa_aperturas_ultima','aa_aperturas_mano',
+  'aa_ultimo','aa_tab_ultimo','aa_ultimo_v1','aa_finales_ultimo_v1','aa_partidas_ultima','aa_aperturas_ultima','aa_aperturas_mano','aa_aperturas_vistos',
   PAGE1_KEY,PAGE2_KEY
 ];
 function isExcludedKey(key){
