@@ -38,7 +38,8 @@
     if(p.c==='l'){
       const j=partir(a.l[p.i][1]);let c=0;while(c<j.length-1&&j[c]===a.s[c])c++;
       const l=[{h:j.slice(0,c),t:c?'Hasta aquí es igual a la línea principal.':'Se aparta desde la primera jugada.',d:''}];
-      for(let i=c;i<j.length;i++)l.push({h:j.slice(0,i+1),t:i===j.length-1?a.l[p.i][2]:'',d:''});
+      const notas=a.l[p.i][3]||{};
+      for(let i=c;i<j.length;i++){const x=(notas[i+1]||'').split('|');l.push({h:j.slice(0,i+1),t:x[0].trim()||(i===j.length-1?a.l[p.i][2]:''),d:(x[1]||'').trim()});}
       return l;
     }
     return a[p.c].map(x=>({h:x[2]===undefined?a.s:a.s.slice(0,x[2]),t:x[0],d:x[1]||''}));

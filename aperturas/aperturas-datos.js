@@ -5,7 +5,7 @@
    r  nombre de la línea principal · m  línea principal, una jugada por renglón:  jugada | explicación | señales
    o, f, c  objetivo, puntos fuertes y puntos débiles: [texto, señales, media jugada (si no es la posición final)]
    x, k  error y truco: {n nombre, a jugadas previas, i presentación, m jugadas (con !, !!, ?, ??), z final}
-   l  otras líneas: [nombre, jugadas, idea]
+   l  otras líneas: [nombre, jugadas, idea, {media jugada:'explicación | señales'} si hace falta]
    Señales: e2e4 flecha · -e2e4 flecha del rival · ~g2d5 mira a través de otras piezas (-~ rival) · >b1d2f1 la pieza recorre el camino (-> rival) · *e4 casilla propia · !f7 casilla débil */
 window.APERTURAS=[
 {id:'italiana',t:'w',g:'Con 1.e4',n:'Apertura Italiana',p:5,e:'Natural',q:1,i:'Piezas fuera, rey seguro y la mira puesta en f7.',v:'4wZQ6p-WV1M',
@@ -458,39 +458,35 @@ Qxa1 | …y pierde la torre.`,z:'Mejor para las blancas: Cbd2 y devolver el alfi
 l:[['Variante del Avance','e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6','Todo gira alrededor de d4.'],['Variante Tarrasch','e4 e6 d4 d5 Nd2 Nf6 e5 Nfd7','El caballo en d2 evita la clavada.'],['Variante Clásica','e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7','Las negras deshacen la clavada.'],['Variante del Cambio','e4 e6 d4 d5 exd5 exd5','Simétrica: el alfil de c8 queda libre.']]},
 
 {id:'caro-kann',t:'b',g:'Contra 1.e4',n:'Defensa Caro-Kann',p:2,e:'Sólida',q:1,i:'Como la Francesa, pero sin encerrar el alfil.',v:'C0Voll2z-tM',
-r:'Avance, variante Short',m:`e4
+r:'Avance, Botvinnik-Carls',m:`e4
 c6 | Prepara d5. | >d7d5
 d4
 d5 | Discute el centro. | d5e4
-e5 | La variante del Avance: la más jugada. Gana espacio. | -e5d6 -e5f6
-Bf5 | El alfil sale antes de cerrar con e6. Es la gran idea. | f5c2 *f5
+e5 | La variante del Avance: gana espacio. | -e5d6 -e5f6
+c5 | Golpea el centro enseguida. | c5d4 !d4
 Nf3
-e6 | Ahora sí: el alfil ya está fuera. | e6d5
-Be2
-Nd7 | Mira a e5 y apoya el golpe c5. | d7e5 d7c5
-O-O
-Ne7 | Deja libre el camino a g6. | >e7g6
+Bg4 | La idea de esta línea: clava el caballo contra la dama. | ~g4d1 *g4
+dxc5 | Las blancas ganan un peón, por ahora.
+Nc6 | Desarrolla y apunta a e5. | c6e5
+c3 | Prepara b4 para sostener el peón. | -b2b4
+e6 | Le abre paso al otro alfil. | f8c5
+Be3 | Defiende el peón. | -e3c5
+a6 | Cuida la casilla b5. Ahora sí amenaza tomar en e5. | a6b5 c6e5
 Nbd2
-h6 | Le abre una casa al alfil en h7. | *h7
-Nb3 | Las blancas frenan c5. | -b3c5
-g5 | Gana espacio y prepara Cg6 contra e5. | >e7g6 !e5`,
-o:[['Atacar el peón de e5 con los dos caballos.','d7e5 >e7g6 !e5'],['Golpear el centro con c5 en buen momento.','>c6c5 !d4']],
-f:[['El alfil está fuera de la cadena de peones.','f5c2 *f5'],['El centro es muy firme.','c6d5 e6d5 *d5']],
-c:[['El peón de e5 te quita espacio.','-e5d6 -e5f6'],['Los peones blancos pueden perseguir al alfil.','->g2g4 !f5'],['El rey tarda en ponerse a salvo.','!e8']],
-x:{n:'El alfil atrapado',a:'e4 c6 d4 d5 e5 Bf5 h4',i:'Las blancas avanzan h4. ¿Seguir con e6, como siempre?',m:`e6?? | Aquí no: el alfil se queda sin salida.
-g4! | Lo ataca. | -g4f5
-Be4
-f3 | Otra vez. | -f3e4
-Bg6
-h5 | El alfil no tiene a dónde ir. | -h5g6 !g6`,z:'Mejor: responder h5 y frenar g4.'},
-k:{n:'Contra la variante Fantasía',a:'e4 c6 d4 d5 f3 dxe4 fxe4',i:'Las blancas abrieron la diagonal de su rey.',m:`e5!! | Ofrece un peón. | e5d4
-dxe5? | Si lo comen…
-Qh4+ | …jaque. | h4e1
-g3
-Qxe4+ | Doble ataque. | e4e1 e4h1
-Qe2
-Qxh1 | Torre ganada.`,z:'Mejor para las blancas: Cf3.'},
-l:[['Avance, Botvinnik-Carls','e4 c6 d4 d5 e5 c5 Nf3 Bg4 dxc5 Nc6','Golpea el centro ya en la tercera y el alfil sale a g4.'],['Variante Clásica','e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7','El alfil sale con ganancia de tiempo y se guarda en h7.'],['Variante del Cambio','e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6','Juego simple y parejo.'],['Ataque Panov','e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3','Las blancas buscan piezas activas.'],['Avance Short con c5','e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Be3 cxd4 Nxd4 Ne7','Golpea el centro enseguida.'],['Variante Karpov: trampa de mate','e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6 Nd6#','¡Cuidado! El peón de e7 está clavado y es mate.']]},
+Nxe5 | Peón recuperado. | *e5`,
+o:[['Golpear el centro ya en la tercera jugada.','c5d4 !d4',6],['Clavar el caballo que cuida el centro.','~g4d1 !f3',8],['Recuperar los peones de e5 y c5.','f8c5 *e5 !c5']],
+f:[['El alfil sale antes de cerrar con e6.','g4f3 *g4',8],['Tienes dos peones en el centro; las blancas, ninguno.','e6d5 *d5 *e6']],
+c:[['El peón de c gasta dos jugadas para llegar a c5.','>c7c6c5',6],['Las blancas pueden avanzar en el lado de la dama.','-b2b4'],['El rey sigue en el centro: cuidado con Da4+.','-d1a4 !e8']],
+x:{n:'Tomar en e5 antes de tiempo',a:'e4 c6 d4 d5 e5 c5 Nf3 Bg4 dxc5 Nc6 c3 e6 Be3',i:'El peón de e5 parece libre. ¿Lo tomas ya?',m:`Nxe5?? | Todavía no: falta a6.
+Qa4+! | Jaque, y a la vez ataca el alfil. | -a4e8 -a4g4
+Nc6
+Qxg4 | Las blancas se llevan el alfil. | !g4`,z:'Mejor: primero a6. Así, tras Da4+, puedes tapar con Dd7.'},
+k:{n:'Doble ataque con d4',a:'e4 c6 d4 d5 e5 c5 Nf3 Bg4 dxc5 Nc6 Be3 e6',i:'Las blancas quieren sacar el otro caballo.',m:`Nc3? | Parece natural…
+d4! | …pero un peón ataca dos piezas. | d4c3 d4e3
+Nxd4? | Si toman el peón…
+Bxd1 | …cae la dama: el caballo estaba clavado. | *d1
+Rxd1`,z:'Aunque no lo tomen, las blancas pierden una pieza.'},
+l:[['Avance, variante Short','e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 Nd7 O-O Ne7 Nbd2 h6 Nb3 g5','Gana espacio y prepara Cg6 contra e5.',{6:'La más jugada: el alfil sale antes de cerrar con e6. | f5c2 *f5',8:'Ahora sí: el alfil ya está fuera. | e6d5',10:'Mira a e5 y apoya el golpe c5. | d7e5 d7c5',12:'Deja libre el camino a g6. | >e7g6',14:'Le abre una casa al alfil en h7. | *h7',15:'Las blancas frenan c5. | -b3c5'}],['Avance Short con c5','e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Be3 cxd4 Nxd4 Ne7','Golpea el centro enseguida.'],['Avance, variante Tal: trampa','e4 c6 d4 d5 e5 Bf5 h4 e6 g4 Be4 f3 Bg6 h5','¡Cuidado! Con e6 el alfil queda atrapado. Mejor es h5.'],['Variante Clásica','e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7','El alfil sale con ganancia de tiempo y se guarda en h7.'],['Variante del Cambio','e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6','Juego simple y parejo.'],['Ataque Panov','e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3','Las blancas buscan piezas activas.'],['Variante Fantasía: truco','e4 c6 d4 d5 f3 dxe4 fxe4 e5 dxe5 Qh4+ g3 Qxe4+ Qe2 Qxh1','Si toman en e5, la dama entra con jaque y gana la torre.'],['Variante Karpov: trampa de mate','e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6 Nd6#','¡Cuidado! El peón de e7 está clavado y es mate.']]},
 
 {id:'escandinava',t:'b',g:'Contra 1.e4',n:'Defensa Escandinava',p:2,e:'Directa',q:1,i:'Ataca e4 en la primera jugada.',v:'U6ykjD2-g5E',
 r:'Variante Mieses',m:`e4
