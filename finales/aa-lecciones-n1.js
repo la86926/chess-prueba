@@ -670,16 +670,18 @@ L['N1-035']={
 /* N1-036 · La regla del cuadrado */
 L['N1-036']={
   objetivo:'Vas a saber, sin calcular jugada por jugada, si un rey alcanza a un peón.',
-  idea:'Dibuja un **cuadrado** desde el peón hasta la casilla de coronación. Si el rey rival puede **entrar en el cuadrado** en su turno, alcanza al peón; si no, el peón corona.',
+  idea:'Traza la **diagonal** del peón hasta la última fila: de ella salen los lados del **cuadrado**. Si al rey rival le toca y puede **entrar**, alcanza al peón; si no, el peón corona.',
   descubre:{fen:'8/8/8/8/1P6/5k2/8/K7 b - - 0 1',di:'Juegan las negras. ¿Alcanzará el rey al peón de b4 antes de que corone?'},
   observa:[
-    {marcas:[['b4','clave'],['e4','clave'],['e8','clave'],['b8','clave']],di:'El peón está a 4 casillas de coronar. El cuadrado va de b4 a e4 y sube hasta b8 y e8.',sencillo:'Imagina un cuadrado: del peón a la casilla donde corona, y el mismo tamaño hacia el lado.'},
-    {jugada:'f3e4',marcas:[['e4','clave']],di:'…Re4: el rey **entra en el cuadrado**. Ahora alcanzará al peón.',sencillo:'El rey entró al cuadrado: llegará a tiempo.'},
-    {jugada:'b4b5',marcas:[['b5','clave'],['e5','clave'],['e8','clave'],['b8','clave']],di:'Si el peón avanza, el cuadrado se achica (b5–e5–e8–b8), pero el rey sigue dentro.',sencillo:'El cuadrado se hace más pequeño, pero el rey no sale de él.'},
-    {jugada:'e4d5',di:'…Rd5 y luego …Rc6: el peón cae.',sencillo:'El rey llega justo y se come el peón.'}
+    {flechas:[['b4','f8','cuadrado']],di:'Primero la **diagonal** del peón, de b4 a f8. De ella salen los cuatro lados del cuadrado.',sencillo:'Primero la diagonal, de b4 a f8. Después, los cuatro lados.'},
+    {flechas:[['b4','f8','cuadrado','ya'],['f3','e4','mov']],di:'Les toca a las negras. ¿Puede el rey pisar el cuadrado? Sí, por e4 o por f4.',sencillo:'El rey está a un paso del cuadrado.'},
+    {jugada:'f3e4',flechas:[['b4','f8','cuadrado','ya']],marcas:[['e4','buena']],di:'…Re4: el rey **entra en el cuadrado**. Alcanzará al peón.',sencillo:'El rey entró en el cuadrado: llegará a tiempo.'},
+    {jugada:'b4b5',flechas:[['b5','e8','cuadrado']],di:'El peón avanza y la diagonal se acorta: de b5 a e8. El cuadrado es más chico, pero le toca al rey.',sencillo:'Nueva diagonal, cuadrado más chico. Le toca al rey.'},
+    {jugada:'e4d5',flechas:[['b5','e8','cuadrado','ya']],di:'…Rd5: otra vez dentro. Si el peón sigue, …Rc6 y cae.',sencillo:'El rey está dentro y se comerá al peón.'}
   ],
-  comprende:{di:'La regla del cuadrado te ahorra calcular: cuenta el cuadrado y mira si el rey entra.'},
-  practica:{fen:'8/8/8/8/1P6/5k2/8/K7 b - - 0 1',linea:['f3e4'],objetivoEquilibrio:true,di:'Juegas con negras. Entra en el cuadrado para alcanzar al peón.',pistas:['El cuadrado del peón de b4 va de la columna b a la e, filas 4 a 8.'],bien:'¡Bien! Dentro del cuadrado, el peón no se escapa.'},
+  comprende:{di:'Traza la diagonal, forma el cuadrado y mira si el rey entra. No hace falta calcular más.'},
+  practica:{tipo:'diagonal',fen:'8/8/8/8/1P6/5k2/8/K7 b - - 0 1',de:'b4',a:'f8',di:'Traza con el dedo la diagonal del peón, desde b4 hasta la última fila.',pista:'Arrastra desde el peón, casilla por casilla en diagonal, hasta f8.',bien:'¡Eso es! De la diagonal b4–f8 salió el cuadrado.'},
+  hazlo:{fen:'8/8/8/8/1P6/5k2/8/K7 b - - 0 1',linea:['f3e4'],acepta:{'0':['f3f4']},objetivoEquilibrio:true,di:'Juegas con negras. Entra en el cuadrado para alcanzar al peón.',pistas:['La diagonal del peón va de b4 a f8: el cuadrado llega hasta la columna f.'],bien:'¡Bien! Dentro del cuadrado, el peón no se escapa.'},
   comprueba:{fen:'8/8/8/8/1P6/5k2/8/K7 w - - 0 1',linea:['b4b5','f3e4','b5b6','e4d5','b6b7','d5c6','b7b8q'],concepto:true,
     di:'Misma posición, pero ahora **mueves tú**. Avanza el peón: tras b5 el rey negro queda fuera del cuadrado.',pistas:['Mueve el peón en cada jugada, sin detenerte.','Al llegar a b8, corónalo en dama.'],
     mal:{'*':'Si no avanzas el peón, el rey negro entra en el cuadrado y lo alcanza.'},bien:'¡Coronaste! Con el turno a tu favor, el rey negro no pudo entrar en el cuadrado.'}
@@ -694,9 +696,9 @@ L['N1-037']={
     {marcas:[['e4','clave'],['e3','clave']],di:'Tu rey está delante del peón. Primero debe ganar terreno.',sencillo:'El rey es como un guardaespaldas que va delante.'},
     {jugada:'e4f5',di:'Rf5: el rey avanza en diagonal y aleja al rey negro de la columna e.',sencillo:'El rey se adelanta.'},
     {jugada:'d6d7',di:'…Rd7',sencillo:'El rey negro intenta acercarse.'},
-    {jugada:'f5e5',flechas:[['e5','d6','linea']],di:'Re5: el rey blanco ocupa casillas clave delante del peón.',sencillo:'Tu rey sigue abriendo camino.'},
+    {jugada:'f5e5',marcas:[['d5','clave'],['e5','clave'],['f5','clave']],di:'Re5: el rey blanco ocupa una casilla clave delante del peón (d5, e5 o f5).',sencillo:'Tu rey sigue abriendo camino.'},
     {jugada:'d7e7',di:'…Re7',sencillo:'El rey negro se pone delante.'},
-    {jugada:'e3e4',di:'e4: ahora sí avanza el peón, protegido por el rey. El rey negro no podrá detenerlo.',sencillo:'Cuando el rey ya ganó espacio, el peón avanza seguro.'}
+    {jugada:'e3e4',flechas:[['e5','e4','defensa']],di:'e4: ahora sí avanza el peón, protegido por el rey. El rey negro no podrá detenerlo.',sencillo:'Cuando el rey ya ganó espacio, el peón avanza seguro.'}
   ],
   comprende:{di:'Rey delante del peón, ganando casillas; el peón avanza después, protegido.'},
   practica:{fen:'4k3/8/3K4/3P4/8/8/8/8 w - - 0 1',linea:['d6c7'],acepta:{0:['d6e6','d6c6']},di:'Gana este final: mueve el rey para abrirle camino al peón.',pistas:['El rey debe seguir delante del peón, no detrás.'],bien:'¡Bien! El rey controla las casillas por donde pasará el peón.'},

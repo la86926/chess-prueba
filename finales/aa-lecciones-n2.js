@@ -771,7 +771,7 @@ L['N2-033']={
   idea:'En una **carrera**, cuenta las jugadas que necesita cada peón. Si coronas primero, mira si tu nueva dama puede **vigilar** la casilla donde corona el rival.',
   descubre:{fen:'8/6k1/8/P7/7p/8/8/2K5 w - - 0 1',di:'Los dos peones corren. ¿Quién corona primero? Cuenta las jugadas.'},
   observa:[
-    {marcas:[['a8','clave'],['h1','clave']],di:'El peón de a5 necesita 3 jugadas; el de h4, también 3. Mueven las blancas: coronan primero.',sencillo:'Cuenta: 3 contra 3, y empiezas tú.'},
+    {flechas:[['a5','a8','camino',['a6','a7']],['h4','h1','camino',['h3','h2']]],di:'El peón de a5 necesita 3 jugadas; el de h4, también 3. Mueven las blancas: coronan primero.',sencillo:'Cuenta: 3 contra 3, y empiezas tú.'},
     {jugada:'a5a6',di:'a6',sencillo:'Primera jugada.'},
     {jugada:'h4h3',di:'…h3',sencillo:'El peón negro también corre.'},
     {jugada:'a6a7',di:'a7',sencillo:'Segunda.'},
@@ -798,7 +798,7 @@ L['N2-034']={
   idea:'Cuando quedan pocas piezas, el rey ya no corre peligro: llévalo al **centro**. Un rey activo ataca peones y apoya a los tuyos.',
   descubre:{fen:'8/pp3kpp/8/8/8/8/PP4PP/6K1 w - - 0 1',di:'Solo quedan reyes y peones. ¿Qué hace tu rey en la esquina?'},
   observa:[
-    {marcas:[['g1','clave'],['f7','clave']],di:'El rey negro de f7 está más cerca del centro que el tuyo.',sencillo:'El rey negro está más activo.'},
+    {marcas:[['d4','clave'],['e4','clave'],['d5','clave'],['e5','clave']],di:'El rey negro de f7 está más cerca del centro que el tuyo.',sencillo:'El rey negro está más activo.'},
     {jugada:'g1f2',flechas:[['f2','e3','mov']],di:'Rf2: tu rey va hacia el centro.',sencillo:'Tu rey sale de la esquina.'},
     {jugada:'f7e6',di:'…Re6: el negro hace lo mismo.',sencillo:'El rey negro también se acerca.'},
     {jugada:'f2e3',di:'Re3: los dos reyes llegan al centro. El que llegue primero tendrá ventaja.',sencillo:'Los reyes llegan al centro.'}
@@ -825,7 +825,7 @@ L['N2-035']={
   idea:'Hay **oposición** cuando los reyes están frente a frente con **una casilla en medio**. Quien **no** tiene que mover gana la pelea: el otro rey debe ceder el paso.',
   descubre:{fen:'8/4k3/8/8/4PK2/8/8/8 w - - 0 1',di:'Tu rey quiere avanzar y el rey negro quiere frenarlo. ¿Dónde lo pondrías?'},
   observa:[
-    {jugada:'f4e5',marcas:[['e5','clave'],['e7','clave']],di:'Re5: los reyes quedan frente a frente con una casilla en medio. Las blancas tienen la oposición.',sencillo:'Los reyes se miran con una casilla en medio.'},
+    {jugada:'f4e5',flechas:[['e5','e7','oposicion']],di:'Re5: los reyes quedan frente a frente con una casilla en medio. Las blancas tienen la oposición.',sencillo:'Los reyes se miran con una casilla en medio.'},
     {jugada:'e7f7',di:'…Rf7: el rey negro no puede quedarse quieto y tiene que ceder el paso.',sencillo:'El rey negro tiene que apartarse.'},
     {jugada:'e5d6',di:'Rd6: tu rey entra y el peón coronará.',sencillo:'Tu rey pasa y el peón ganará.'}
   ],
@@ -851,7 +851,7 @@ L['N2-036']={
   idea:'Con rey y peón contra rey, tu **rey va delante del peón** para abrirle camino. Si empujas el peón demasiado pronto, el rey rival lo frena.',
   descubre:{fen:'8/3k4/8/8/3PK3/8/8/8 w - - 0 1',di:'¿Avanzarías el peón o el rey?'},
   observa:[
-    {jugada:'e4d5',marcas:[['d5','clave']],di:'Rd5: el rey se pone delante del peón y frente al rey negro.',sencillo:'El rey va delante del peón.'},
+    {jugada:'e4d5',flechas:[['d5','d7','oposicion']],di:'Rd5: el rey se pone delante del peón y frente al rey negro.',sencillo:'El rey va delante del peón.'},
     {jugada:'d7e7',di:'…Re7',sencillo:'El rey negro se aparta.'},
     {jugada:'d5c6',di:'Rc6: el rey sigue abriendo camino.',sencillo:'Tu rey avanza otra vez.'},
     {jugada:'e7e6',di:'…Re6',sencillo:'El rey negro intenta volver.'},

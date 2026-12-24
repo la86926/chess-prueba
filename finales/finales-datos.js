@@ -2,7 +2,7 @@
    t  'g' se gana, 's' se salva (tablas) · y  de quién es la idea: 'w' o 'b' (el tablero se ve desde ese lado) · F  posición de partida
    o, f, c  la clave, cuándo sirve y cuidado: [texto, señales, media jugada (0 si no se pone), posición propia si es otra]
    x, k  llevan su propia F si salen de otra posición · l  otras posiciones: [nombre, jugadas, idea, notas, posición propia si es otra]
-   Señales nuevas: #a5d8 zona del tablero, de esquina a esquina (-# del rival) · =e5e7 los reyes frente a frente
+   Señales nuevas: #a5d8 cuadrado del peón: primero la diagonal y de ella los lados (-# del rival) · ?a4e8 lo traza la persona con el dedo · =e5e7 los reyes frente a frente
    Comprobar después de cada cambio: python3 tools/finales/validar.py --motor RUTA_DE_STOCKFISH */
 window.FINALES=[
 {id:'cuadrado',t:'g',y:'w',g:'Rey y peón',n:'La regla del cuadrado',e:'Básico',q:1,i:'Mira de un vistazo si el rey alcanza al peón.',v:'fByhSvM87eA',
@@ -13,7 +13,7 @@ Kd7
 a7 | Falta un paso y el rey aún no entra. | #a7b8
 Kc7
 a8=Q | Corona sin ayuda del rey blanco.`,
-o:[['Dibuja un cuadrado desde el peón hasta la última fila.','#a4e8'],['Si al rey rival le toca y no puede entrar, el peón corona.','a4a5 #a5d8']],
+o:[['Traza con el dedo la diagonal del peón, hasta la última fila.','?a4e8'],['De esa diagonal salen los cuatro lados: ya tienes el cuadrado.','#a4e8'],['Si al rey rival le toca y no puede entrar, el peón corona.','a4a5 #a5d8']],
 f:[['Sirve cuando el peón corre sin nadie que lo ayude.','#a4e8 *a4'],['Te ahorra contar jugada por jugada.','a4a5 #a5d8']],
 c:[['Si les toca a las negras, el rey entra en e5 y alcanza al peón.','-f5e5 #a4e8'],['Desde su casilla inicial el peón da un paso doble: cuenta como si estuviera en la tercera fila.','a2a4 #a3f8',0,'8/8/8/8/6k1/8/P7/7K w']],
 x:{n:'Perder una jugada',a:'',i:'El peón tiene que correr ya.',m:`Kg2?? | Acercar el rey regala la jugada que faltaba.
@@ -481,7 +481,7 @@ Kb8 | El rey blanco sale y el peón corona. | -a6a7`,z:'Mejor: Rd4, camino de c7
 l:[['Si el rey blanco elige otra ruta','Kd4 Kd7 Kd5 Kc7 Kc5 Kb7 Kd6 Kxa7 Kc7','La puerta se cierra igual.']]},
 
 {id:'reti',t:'s',y:'w',g:'El rey trabaja',n:'La maniobra de Réti',e:'Con el rey',q:3,i:'Un rey que persigue dos cosas a la vez.',
-F:'7K/8/k1P5/7p/8/8/8/8 w',r:'Estudio de Réti, 1921',m:`Kg7! | Parece lejísimos de todo. | #h5e1 !h5
+F:'7K/8/k1P5/7p/8/8/8/8 w',r:'Estudio de Réti, 1921',m:`Kg7! | Parece lejísimos de todo. | #h5d1 !h5
 h4
 Kf6! | Se acerca a los dos peones a la vez. | >f6e6d7 >f6g5h4
 Kb6 | Las negras van a comer c6.

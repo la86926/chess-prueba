@@ -92,77 +92,33 @@ A.velocidad=(function(){var v=Number(prefs().velocidad);return VELOCIDADES.index
 
 /* =====================================================================
    2. Capa de señales sobre el tablero
-   Significados fijos en todas las lecciones (y nunca solo por color):
-     mov      jugada               dorado, línea continua
-     ataque   ataque propio        rojo, línea gruesa
-     amenaza  amenaza del rival    rojo, discontinua
-     defensa  defensa              verde, punteada
-     linea    línea de influencia  azul, trazos largos
-   Marcas: amenazada (anillo rojo + «!»), defendida (verde + «✓»),
-   indefensa (naranja discontinuo + «?»), clave (rombo dorado),
-   jaque (resplandor rojo + «+»), escape (punto azul), bloqueada (× gris).
+   Se escriben en cada lección como flechas [desde,hasta,tipo] y marcas [casilla,tipo] y las anima
+   pc-escena.js (allí se explica cada tipo). Verde: lo tuyo · rojo: lo del rival · azul: defensa ·
+   violeta: casillas y líneas de las que se habla. Además se deduce de la posición quién da el jaque,
+   por qué el rey no tiene salida y a qué casillas nombradas llega la pieza que se movió.
    ===================================================================== */
-var SENAL={
-  mov:{n:'Jugada',c:'var(--aa-mov)',w:.17,d:''},
-  ataque:{n:'Ataque',c:'var(--aa-ataque)',w:.2,d:''},
-  amenaza:{n:'Amenaza',c:'var(--aa-ataque)',w:.15,d:'.28 .18'},
-  defensa:{n:'Defensa',c:'var(--aa-defensa)',w:.15,d:'.04 .2'},
-  linea:{n:'Línea',c:'var(--aa-linea)',w:.13,d:'.5 .22'}
-};
-var MARCA={
-  amenazada:{n:'Amenazada',g:'!'},defendida:{n:'Defendida',g:'✓'},indefensa:{n:'Sin defensa',g:'?'},
-  clave:{n:'Clave',g:''},jaque:{n:'Jaque',g:'+'},escape:{n:'Escape',g:''},bloqueada:{n:'Cerrada',g:'×'}
-};
-function coord(sq){var f='abcdefgh'.indexOf(sq[0]),r=Number(sq[1]);return state.orient==='w'?{x:f+.5,y:8-r+.5}:{x:7-f+.5,y:r-1+.5};}
-function svgFlecha(f,i,animar){
-  var tipo=SENAL[f[2]]?f[2]:'mov',S=SENAL[tipo];
-  var a=coord(f[0]),b=coord(f[1]);
-  var dx=Math.abs(b.x-a.x),dy=Math.abs(b.y-a.y),pts=[a,b];
-  if(tipo==='mov'&&((Math.round(dx)===1&&Math.round(dy)===2)||(Math.round(dx)===2&&Math.round(dy)===1)))pts=Math.round(dy)===2?[a,{x:a.x,y:b.y},b]:[a,{x:b.x,y:a.y},b];
-  var p0=pts[0],p1=pts[1],ax=p1.x-p0.x,ay=p1.y-p0.y,la=Math.hypot(ax,ay);if(!la)return '';
-  var ini={x:p0.x+ax/la*.28,y:p0.y+ay/la*.28};
-  var pn=pts[pts.length-1],pm=pts[pts.length-2],bx=pn.x-pm.x,by=pn.y-pm.y,lb=Math.hypot(bx,by);
-  var ux=bx/lb,uy=by/lb,L=.4,W=.5,base={x:pn.x-ux*L,y:pn.y-uy*L},qx=-uy*W/2,qy=ux*W/2;
-  var d='M'+ini.x+' '+ini.y;for(var k=1;k<pts.length-1;k++)d+=' L'+pts[k].x+' '+pts[k].y;d+=' L'+base.x+' '+base.y;
-  var largo=0,prev=ini;pts.slice(1,-1).concat([base]).forEach(function(p){largo+=Math.hypot(p.x-prev.x,p.y-prev.y);prev=p;});
-  var anim=animar&&!reducirMov;
-  return '<g class="aa-flecha t-'+tipo+(anim?' anim':'')+'" style="--largo:'+largo.toFixed(3)+';animation-delay:'+(anim?0:0)+'s">'+
-    '<path d="'+d+'" fill="none" stroke="'+S.c+'" stroke-width="'+S.w+'" stroke-linecap="'+(S.d?'round':'butt')+'" stroke-linejoin="round"'+(S.d?' stroke-dasharray="'+S.d+'"':'')+' opacity=".86"/>'+
-    '<polygon points="'+pn.x+','+pn.y+' '+(base.x+qx)+','+(base.y+qy)+' '+(base.x-qx)+','+(base.y-qy)+'" fill="'+S.c+'" opacity=".92"/></g>';
+/* de quién es la lección: sus piezas van en verde y las del rival en rojo, aunque se gire el tablero */
+function heroe(){
+  if(A.tarea&&A.tarea.def&&A.tarea.def.fen)return A.tarea.def.orient||ladoDe(A.tarea.def.fen);
+  var d=A.modo==='leccion'&&A.lec&&A.lec.descubre;
+  return d?((A.lec.observa&&A.lec.observa[0].orient)||d.orient||ladoDe(d.fen)):state.orient;
 }
-function svgMarca(m,animar){
-  var tipo=MARCA[m[1]]?m[1]:'clave',c=coord(m[0]),cls='aa-marca t-'+tipo+(animar&&!reducirMov?' anim':'');
-  var g='';
-  if(tipo==='clave')g='<rect x="'+(c.x-.17)+'" y="'+(c.y-.17)+'" width=".34" height=".34" transform="rotate(45 '+c.x+' '+c.y+')" fill="var(--aa-mov)" opacity=".82"/><rect x="'+(c.x-.47)+'" y="'+(c.y-.47)+'" width=".94" height=".94" rx=".08" fill="none" stroke="var(--aa-mov)" stroke-width=".05" opacity=".75"/>';
-  else if(tipo==='escape')g='<circle cx="'+c.x+'" cy="'+c.y+'" r=".13" fill="var(--aa-linea)" opacity=".85"/>';
-  else if(tipo==='bloqueada')g='<path d="M'+(c.x-.18)+' '+(c.y-.18)+'L'+(c.x+.18)+' '+(c.y+.18)+'M'+(c.x+.18)+' '+(c.y-.18)+'L'+(c.x-.18)+' '+(c.y+.18)+'" stroke="var(--aa-gris)" stroke-width=".07" stroke-linecap="round"/>';
-  else{
-    var col=tipo==='defendida'?'var(--aa-defensa)':tipo==='indefensa'?'var(--aa-indefensa)':'var(--aa-ataque)';
-    var dash=tipo==='indefensa'?' stroke-dasharray=".14 .09"':'';
-    if(tipo==='jaque')g+='<circle cx="'+c.x+'" cy="'+c.y+'" r=".46" fill="url(#aaJaque)"/>';
-    g+='<circle cx="'+c.x+'" cy="'+c.y+'" r=".44" fill="none" stroke="'+col+'" stroke-width=".065"'+dash+'/>';
-    var glifo=MARCA[tipo].g;
-    if(glifo)g+='<circle cx="'+(c.x+.32)+'" cy="'+(c.y-.32)+'" r=".15" fill="'+col+'"/><text x="'+(c.x+.32)+'" y="'+(c.y-.32)+'" text-anchor="middle" dominant-baseline="central" font-size=".2" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">'+glifo+'</text>';
-  }
-  return '<g class="'+cls+'">'+g+'</g>';
-}
+/* dibuja la escena (pc-escena.js); devuelve cuánto dura */
 function pintarCapa(animar){
-  var vieja=boardEl.querySelector('.aa-capa');if(vieja)vieja.remove();
-  var F=A.capa.flechas||[],M=A.capa.marcas||[];
-  if(F.length||M.length){
-    var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('viewBox','0 0 8 8');svg.setAttribute('class','aa-capa');svg.setAttribute('aria-hidden','true');
-    svg.innerHTML='<defs><radialGradient id="aaJaque"><stop offset="0" stop-color="#e0533d" stop-opacity=".55"/><stop offset="1" stop-color="#e0533d" stop-opacity="0"/></radialGradient></defs>'+
-      M.map(function(m){return svgMarca(m,animar);}).join('')+F.map(function(f,i){return svgFlecha(f,i,animar);}).join('');
-    boardEl.appendChild(svg);
-  }
+  var C=A.capa;
+  return PCEscena.pintar({flechas:C.flechas,marcas:C.marcas,completar:C.completar,jugada:C.jugada,nombradas:C.nombradas,texto:C.texto,
+    anima:!!animar,heroe:heroe(),espera:C.jugada?430:120,velocidad:A.velocidad*(A.sencillo?.62:1),pausa:A.sencillo?620:230});
 }
-function fijarCapa(flechas,marcas,animar){A.capa={flechas:(flechas||[]).slice(),marcas:(marcas||[]).slice()};pintarCapa(animar);}
+function fijarCapa(flechas,marcas,animar,mas){
+  A.capa={flechas:(flechas||[]).slice(),marcas:(marcas||[]).slice()};
+  for(var k in (mas||{}))A.capa[k]=mas[k];
+  A.escenaMs=pintarCapa(animar)||0;
+}
 function limpiarCapa(){A.capaPista=false;fijarCapa([],[]);}
 
 /* Cada vez que el entrenador vuelve a dibujar el tablero, se repinta la capa. */
 var renderBoardBase=renderBoard;
-renderBoard=function(){var r=renderBoardBase.apply(this,arguments);try{pintarCapa(false);if(A.tarea&&A.tarea.tipo==='casilla')pintarCasillasElegidas();pintarMenciones();}catch(e){}return r;};
+renderBoard=function(){var r=renderBoardBase.apply(this,arguments);try{pintarCapa(false);if(A.traza&&A.tarea&&A.tarea.tipo==='diagonal')ponerTraza(A.tarea.def);if(A.tarea&&A.tarea.tipo==='casilla')pintarCasillasElegidas();pintarMenciones();}catch(e){}return r;};
 
 /* En la demostración, la lista de jugadas muestra lo que ya ocurrió en el tablero. */
 var renderMovesBase=renderMoves;
@@ -200,6 +156,7 @@ function mostrarPosicion(fen,opc){
 /* En demostraciones y preguntas el tablero no admite jugadas (ni premoves). */
 boardEl.addEventListener('pointerdown',function(e){
   if(anot().modo)return;
+  if(A.traza)return;
   if(A.tarea&&A.tarea.tipo==='casilla'){e.preventDefault();e.stopImmediatePropagation();tocarCasilla(e);return;}
   if(A.bloqueado){e.preventDefault();e.stopImmediatePropagation();}
 },true);
@@ -256,7 +213,8 @@ function pintarMenciones(reiniciar){
   try{
     var previas=boardEl.querySelectorAll('.sq.aa-mencion');
     var visibles=(A.modo==='leccion'||A.modo==='descubre')&&!(A.tarea&&A.tarea.tipo==='casilla'&&!A.resuelta);
-    var lista=visibles?(A.menciones||[]):[];
+    var yaVistas=PCEscena.tocadas();
+    var lista=visibles?(A.menciones||[]).filter(function(q){return !yaVistas.has(q);}):[]; /* lo que ya cuenta la escena no se repite */
     previas.forEach(function(c){if(reiniciar||lista.indexOf(c.getAttribute('data-sq'))<0)c.classList.remove('aa-mencion');});
     if(!lista.length)return;
     if(reiniciar)void boardEl.offsetWidth; /* reinicia la animación aunque la casilla ya estuviera resaltada */
@@ -264,6 +222,15 @@ function pintarMenciones(reiniciar){
     var t=-Math.min(Math.max(Date.now()-(A.mencionT||0),0),60000)+'ms';
     lista.forEach(function(sq){var c=boardEl.querySelector('.sq[data-sq="'+sq+'"]');if(c){c.style.setProperty('--aa-m-t',t);c.classList.add('aa-mencion');}});
   }catch(e){}
+}
+/* las palabras del globo entran una tras otra */
+function revelar(raiz){
+  var w=document.createTreeWalker(raiz,NodeFilter.SHOW_TEXT),l=[],n,i=0;while((n=w.nextNode()))l.push(n);
+  l.forEach(function(t){
+    var f=document.createDocumentFragment();
+    t.nodeValue.split(/(\s+)/).forEach(function(x){if(!x)return;if(/^\s+$/.test(x)){f.appendChild(document.createTextNode(x));return;}var e=document.createElement('span');e.className='aa-pal';e.style.setProperty('--i',Math.min(i++,60));e.textContent=x;f.appendChild(e);});
+    t.parentNode.replaceChild(f,t);
+  });
 }
 function tutor(texto,tono){
   var nuevas=casillasDelTexto(texto),cambio=String(texto)!==A.mencionTexto;
@@ -275,6 +242,7 @@ function tutor(texto,tono){
   tutorTexto.innerHTML=conCasillas(rico(texto)+recordar);
   /* el globo tiene siempre 4 renglones (los botones no se mueven): si el recordatorio no cabe, se omite */
   if(recordar&&tutorTexto.scrollHeight>tutorTexto.clientHeight+2)tutorTexto.innerHTML=conCasillas(rico(texto));
+  if(cambio&&!reducirMov)revelar(tutorTexto);
   tutorTexto.scrollTop=0;
   tutorCaja.dataset.tono=tono||'';
   tutorCaja.classList.remove('habla');void tutorCaja.offsetWidth;tutorCaja.classList.add('habla');
@@ -586,7 +554,7 @@ function irAEtapa(etapa,opc){
   if(!ETAPAS.some(function(e){return e.k===etapa;})&&extrasDe(A.lec).indexOf(etapa)<0)etapa='descubre';
   /* si la lección ya no tiene esa etapa (p. ej. se quitó un ejercicio), va a la siguiente que tenga */
   if(etapasDe(A.lec).indexOf(etapa)<0){var orden=ETAPAS.map(function(e){return e.k;}).concat(extrasDe(A.lec)),i0=Math.max(0,orden.indexOf(etapa));etapa=orden.slice(i0).filter(function(k){return etapasDe(A.lec).indexOf(k)>=0;})[0]||'descubre';}
-  pararDemo();el('aa-reintentar').hidden=true;
+  pararDemo();quitarTraza();el('aa-reintentar').hidden=true;
   A.etapa=etapa;A.tarea=null;A.sencillo=!!opc.sencillo;A.consigna=null;
   el('aa-opciones').hidden=true;el('aa-opciones').innerHTML='';
   if(etapa==='descubre')etapaDescubre();
@@ -635,27 +603,15 @@ function etapaObserva(paso,opc){
   var p=A.demo[A.paso];
   mostrarPosicion(p.fen,{jugadas:p.jugadas,orient:o,sinAnimar:true});
   ejercicioActual=comoEjercicio({fen:state.game.fen(),orient:o},A.id);
-  mostrarPasoDemo(false);
+  mostrarPasoDemo(null);
   if(A.sencillo)reproducirDemo();
 }
 function mostrarPasoDemo(animarJugada){
   var p=A.demo[A.paso],S=p.paso;
   clearTimeout(A.revelar);
   var texto=(A.sencillo&&S.sencillo)?S.sencillo:S.di;
-  var flechas=S.flechas||[],marcas=S.marcas||[];
-  if(A.sencillo&&(flechas.length+marcas.length)>1){
-    /* Explícame otra vez: cada amenaza y cada flecha aparece por separado */
-    var todo=marcas.map(function(m){return {m:m};}).concat(flechas.map(function(f){return {f:f};}));
-    var vis={f:[],m:[]},i=0;
-    fijarCapa([],[]);
-    var espera=Math.round(1150/A.velocidad);
-    (function sig(){
-      if(i>=todo.length)return;
-      var x=todo[i++];if(x.f)vis.f.push(x.f);else vis.m.push(x.m);
-      fijarCapa(vis.f,vis.m,true);
-      A.revelar=setTimeout(sig,espera);
-    })();
-  }else fijarCapa(flechas,marcas,true);
+  /* la escena: lo escrito en la lección más lo que se deduce de la posición; en «Explícame otra vez», más despacio */
+  fijarCapa(S.flechas,S.marcas,true,{completar:true,jugada:animarJugada||null,nombradas:casillasDelTexto(texto),texto:texto});
   tutor(texto,A.sencillo?'sencillo':'');
   el('aa-paso-n').textContent=(A.paso+1)+' / '+A.demo.length;
   el('aa-paso-ant').disabled=A.paso===0;
@@ -673,25 +629,25 @@ function irPasoDemo(n,animado){
   quitarMascota();
   n=Math.max(0,Math.min(n,A.demo.length-1));
   if(n===A.paso&&!animado)return;
-  var adelante=n===A.paso+1,p=A.demo[n];
+  var adelante=n===A.paso+1,p=A.demo[n],mv=null;
   A.paso=n;
   if(adelante&&p.paso.jugada&&!p.paso.fen){
-    var u=p.paso.jugada,mv=state.game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});
+    var u=p.paso.jugada;mv=state.game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});
     if(mv){if(mv.captured)sndCapture();else sndMove();}
-    renderBoard();renderMoves();
+    A.capa={flechas:[],marcas:[]};state.mover='.46s cubic-bezier(.3,.7,.2,1)';
+    try{renderBoard();renderMoves();}finally{state.mover='';}
     if(state.game.in_checkmate())marcarReyMate();
   }else{
     var g=new Chess(p.fen);p.jugadas.forEach(function(x){g.move({from:x.slice(0,2),to:x.slice(2,4),promotion:x[4]||'q'});});
-    state.game=g;state.sinAnimacion=!adelante;try{renderBoard();renderMoves();}finally{state.sinAnimacion=false;}
+    A.capa={flechas:[],marcas:[]};state.game=g;state.sinAnimacion=!adelante;try{renderBoard();renderMoves();}finally{state.sinAnimacion=false;}
     if(g.in_checkmate())marcarReyMate();
   }
   ejercicioActual=comoEjercicio({fen:state.game.fen(),orient:state.orient},A.id);
-  mostrarPasoDemo(true);
+  mostrarPasoDemo(mv);
 }
 function duracionPaso(){
   var S=A.demo[A.paso].paso,t=plano((A.sencillo&&S.sencillo)?S.sencillo:S.di);
-  var base=1700+t.length*48+((S.flechas||[]).length+(S.marcas||[]).length)*(A.sencillo?1150:250);
-  return Math.round(base/A.velocidad);
+  return Math.round(Math.max((1700+t.length*48)/A.velocidad,(A.escenaMs||0)+1300));
 }
 /* ---- Reproducción automática ----
    Toda la lección avanza sola: Teoría (lectura + demostración paso a paso + resumen) → Práctica → Repaso.
@@ -803,7 +759,7 @@ function etapaComprende(){
   var demo=posicionesDemo(),ult=demo[demo.length-1];
   var fen=c.fen||ult.fen,jug=c.fen?[]:ult.jugadas;
   mostrarPosicion(fen,{jugadas:jug,orient:A.lec.descubre.orient||ladoDe(A.lec.descubre.fen),sinAnimar:true});
-  fijarCapa(c.flechas||[],c.marcas||[],true);
+  fijarCapa(c.flechas||[],c.marcas||[],true,{completar:true});
   ejercicioActual=comoEjercicio({fen:state.game.fen(),orient:state.orient},A.id);
   A.resuelta=false;A.tarea=null;
   /* cierre de la Teoría: tu tutor resume la idea sobre la última posición (sin preguntas) */
@@ -823,6 +779,14 @@ function iniciarTarea(etapa,t,opc){
     ejercicioActual=comoEjercicio({fen:state.game.fen(),orient:state.orient},A.id);
     A.consigna=null;tutor('**Elige la respuesta correcta.** '+t.texto);A.consigna=t.texto;
     pintarOpciones(t);botonContinuar('Saltar ejercicio',true,true);
+    return;
+  }
+  if(A.tarea.tipo==='diagonal'){
+    modoControles('casilla');
+    mostrarPosicion(t.fen,{orient:t.orient||ladoDe(t.fen),sinAnimar:true});
+    limpiarCapa();ejercicioActual=comoEjercicio({fen:t.fen,orient:t.orient},A.id);
+    ponerTraza(t);
+    A.consigna=null;tutor(t.di);A.consigna=null;botonContinuar('Saltar ejercicio',true,true);
     return;
   }
   if(A.tarea.tipo==='casilla'){
@@ -858,6 +822,13 @@ function iniciarTarea(etapa,t,opc){
   botonContinuar('Saltar ejercicio',true,true);
   renderHead();
 }
+/* la persona traza la diagonal del peón con el dedo y el cuadrado se forma solo */
+function ponerTraza(t){
+  quitarTraza();
+  A.traza=PCEscena.trazar(t.de,t.a,{color:'var(--es-clave)',paso:function(){sndMove();},listo:function(){
+    A.traza=null;A.capa={flechas:[[t.de,t.a,'cuadrado']],marcas:[]};tareaResuelta();}});
+}
+function quitarTraza(){if(A.traza){A.traza.quitar();A.traza=null;}}
 function registrarIntento(){
   if(A.intentoRegistrado)return;A.intentoRegistrado=true;
   if(A.modo==='leccion')D.actualizarLeccion(A.id,function(r){r.intentos++;});
@@ -996,6 +967,7 @@ el('b-hint').onclick=function(){
   if(!A.tarea){tutor('Las pistas están disponibles en los ejercicios de Práctica y Repaso.');return;}
   var t=A.tarea.def;
   if(A.tarea.tipo==='pregunta'){tutor(t.pista||'Lee cada opción y compárala con lo que ves en el tablero.');contarPista();return;}
+  if(A.tarea.tipo==='diagonal'){contarPista();tutor(A.tarea.def.pista);return;}
   if(A.tarea.tipo==='casilla'){
     contarPista();
     var falta=t.casillas.filter(function(s){return A.casillasElegidas.indexOf(s)<0;})[0];
@@ -1879,6 +1851,7 @@ actualizarBotonSolucion=function(rep){
 (function(){
   var so=el('b-sol');if(!so)return;var base=so.onclick;
   so.onclick=function(){
+    if(A.modo==='leccion'&&A.traza){A.traza.solo();return;}
     if(A.modo==='leccion'&&A.tarea&&A.tarea.tipo==='casilla'&&!A.resuelta){
       contarPista();
       A.capa.marcas=A.tarea.def.casillas.map(function(x){return [x,'clave'];});pintarCapa(false);

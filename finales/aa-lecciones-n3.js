@@ -463,7 +463,8 @@ L['N3-028']={
   idea:'Las **casillas clave** de un peón son las que, si tu rey llega a ellas, **coronas seguro**. Para un peón en la cuarta fila, son las tres casillas **dos filas por delante**.',
   descubre:{fen:'8/8/8/8/4P3/8/4K3/7k w - - 0 1',di:'¿Adónde tiene que llegar tu rey para que el peón de e4 corone seguro?'},
   observa:[
-    {marcas:[['d6','clave'],['e6','clave'],['f6','clave']],di:'Las casillas clave del peón de e4 son d6, e6 y f6.',sencillo:'Si tu rey llega a una de ellas, ganas.'}
+    {marcas:[['d6','clave'],['e6','clave'],['f6','clave']],di:'Las casillas clave del peón de e4 son d6, e6 y f6.',sencillo:'Si tu rey llega a una de ellas, ganas.'},
+    {flechas:[['e2','d6','camino',['d3','d4','d5']]],di:'Tu rey sube primero hasta d6; el peón lo espera en e4.',sencillo:'Primero camina el rey. El peón espera.'}
   ],
   comprende:{di:'No hace falta correr con el peón: lleva tu rey a una casilla clave y el peón coronará.'},
   practica:{tipo:'casilla',fen:'8/8/8/8/4P3/8/4K3/7k w - - 0 1',casillas:['d6','e6','f6'],
@@ -756,9 +757,9 @@ L['N3-029']={
   idea:'Hay **zugzwang** cuando al rival le toca mover y **cualquier jugada lo empeora**. En los finales de peones, con la oposición, el rey rival tiene que ceder el paso.',
   descubre:{fen:'8/8/3k4/8/4PK2/8/8/8 w - - 0 1',di:'¿Dónde pondrías tu rey para que al rey negro le toque ceder?'},
   observa:[
-    {jugada:'f4f5',marcas:[['f5','clave']],di:'Rf5: tu rey se acerca a las casillas clave (e6, f6 y g6).',sencillo:'Tu rey avanza.'},
+    {jugada:'f4f5',marcas:[['d6','clave'],['e6','clave'],['f6','clave']],di:'Rf5: tu rey se acerca a las casillas clave del peón: d6, e6 y f6.',sencillo:'Tu rey avanza.'},
     {jugada:'d6e7',di:'…Re7: el rey negro se pone delante.',sencillo:'El rey negro se defiende.'},
-    {jugada:'f5e5',marcas:[['e5','clave'],['e7','clave']],di:'Re5: oposición. Ahora el negro está en **zugzwang**: si se aparta, tu rey entra.',sencillo:'Al negro le toca mover y debe ceder.'}
+    {jugada:'f5e5',flechas:[['e5','e7','oposicion']],di:'Re5: oposición. Ahora el negro está en **zugzwang**: si se aparta, tu rey entra.',sencillo:'Al negro le toca mover y debe ceder.'}
   ],
   comprende:{di:'Busca posiciones en las que al rival le toque mover y no tenga jugadas buenas.'},
   practica:{fen:'8/8/3k4/8/4PK2/8/8/8 w - - 0 1',linea:['f4f5'],

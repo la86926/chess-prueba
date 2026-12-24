@@ -22,7 +22,7 @@
 <link rel="preload" href="pc-tactica.css?v=1" as="style">
 <link rel="preload" href="pc-diseno.css?v=1" as="style">
 <link rel="preload" href="pc-ajedrez.js?v=1" as="script">
-<link rel="preload" href="pc-tablero.js?v=5" as="script">
+<link rel="preload" href="pc-tablero.js?v=6" as="script">
 <link rel="preload" href="pc-tactica.js?v=6" as="script">
 <link rel="preload" href="pc-sistema.js?v=2" as="script">
 <link rel="preload" href="c17/tokens.css?v=10" as="style">
@@ -30,16 +30,16 @@
 <link rel="preload" href="c17/piel.js?v=9" as="script">
 <link rel="preload" href="c17/fondos.js?v=5" as="script">
 <!-- las lecciones y la app se piden desde el principio, junto con la página -->
-<link rel="preload" href="aa-app.css?v=20261021-aa69" as="style">
+<link rel="preload" href="aa-app.css?v=20261224-aa72" as="style">
 <link rel="preload" href="aa-catalogo.js?v=20261021-aa69" as="script">
 <link rel="preload" href="aa-datos.js?v=20261224-finales" as="script">
-<link rel="preload" href="aa-lecciones-n1.js?v=20261021-aa69" as="script">
-<link rel="preload" href="aa-lecciones-n2.js?v=20261021-aa69" as="script">
-<link rel="preload" href="aa-lecciones-n3.js?v=20261021-aa69" as="script">
-<link rel="preload" href="aa-lecciones-n4.js?v=20261021-aa69" as="script">
-<link rel="preload" href="aa-lecciones-n5.js?v=20261021-aa69" as="script">
+<link rel="preload" href="aa-lecciones-n1.js?v=20261224-aa72" as="script">
+<link rel="preload" href="aa-lecciones-n2.js?v=20261224-aa72" as="script">
+<link rel="preload" href="aa-lecciones-n3.js?v=20261224-aa72" as="script">
+<link rel="preload" href="aa-lecciones-n4.js?v=20261224-aa72" as="script">
+<link rel="preload" href="aa-lecciones-n5.js?v=20261224-aa72" as="script">
 <link rel="preload" href="aa-lecciones-n6.js?v=20261021-aa69" as="script">
-<link rel="preload" href="aa-app.js?v=20261223-aa71" as="script">
+<link rel="preload" href="aa-app.js?v=20261224-aa72" as="script">
 <link rel="preload" href="pc-compartir.js?v=3" as="script">
 <link rel="preload" href="pc-mascota.js?v=24" as="script">
 <meta charset="UTF-8">
@@ -61,7 +61,8 @@
 <link rel="stylesheet" href="pc-tactica.css?v=1">
 <link rel="stylesheet" href="pc-diseno.css?v=1">
 
-<link rel="stylesheet" href="aa-app.css?v=20261021-aa69">
+<link rel="stylesheet" href="pc-escena.css?v=1">
+<link rel="stylesheet" href="aa-app.css?v=20261224-aa72">
 <link rel="stylesheet" href="c17/fuentes.css?v=3">
 <link rel="stylesheet" href="c17/tokens.css?v=10">
 <link rel="stylesheet" href="c17/piel.css?v=16">
@@ -346,7 +347,8 @@
   <p>Cada número junto al tablero es <strong>un paso</strong> de la lección: primero exploras la posición, luego ves la demostración paso a paso y un resumen de la idea, y al final resuelves los ejercicios en el tablero. Cada número se pone verde cuando lo terminas. Toca cualquiera para ir a él, aunque no hayas hecho los anteriores.</p>
 
   <h2><span class="k">02</span> Señales sobre el tablero</h2>
-  <p>Las señales significan siempre lo mismo y no dependen solo del color: la <strong>flecha continua dorada</strong> es una jugada; la <strong>roja con trazo grueso</strong>, un ataque; la <strong>roja discontinua</strong>, una amenaza del rival; la <strong>verde punteada</strong>, una defensa; la <strong>azul a trazos largos</strong>, una línea de influencia. Un anillo con <strong>!</strong> marca una pieza amenazada; con <strong>✓</strong>, una pieza defendida; con <strong>?</strong>, una pieza indefensa; un rombo marca una casilla clave. Debajo del tablero siempre ves la leyenda de lo que aparece.</p>
+  <p>Cada señal se dibuja cuando le toca y el color dice de quién es: <strong>verde</strong>, lo tuyo; <strong>rojo</strong>, lo del rival; <strong>azul</strong>, una defensa; <strong>violeta</strong>, las casillas y líneas de las que se habla.</p>
+  <p>La pieza que <strong>recorre los puntos</strong> muestra una jugada. La <strong>flecha que termina en una mira</strong> es un ataque; la que termina en un <strong>escudo</strong>, una defensa. Las <strong>ondas</strong> alrededor del rey son un jaque, y una <strong>✕</strong> es una casilla a la que el rey no puede ir. El <strong>?</strong> señala una pieza sin defensa.</p>
 
   <h2><span class="k">03</span> La lección avanza sola</h2>
   <p>Cada lección se reproduce sola y se detiene en los ejercicios hasta que muevas o toques en el tablero. Con <strong>Pausar</strong> la detienes, y así quedan todas las lecciones hasta que toques <strong>Reproducir</strong>; con <strong>‹</strong> y <strong>›</strong> pasas al número anterior o al siguiente. Al terminar la lección, el botón de la <strong>lección siguiente</strong> (abajo, a la derecha) se ilumina: tócalo para seguir.</p>
@@ -607,7 +609,7 @@
 >
 
 <script src="pc-ajedrez.js?v=1"></script>
-<script src="pc-tablero.js?v=5"></script>
+<script src="pc-tablero.js?v=6"></script>
 <script src="pc-motor.js?v=1"></script>
 <script>/* Aprende no usa el libro de ejercicios: posición neutra; las lecciones están en aa-lecciones-*.js */
 window.PC_EJERCICIOS=[{"n":0,"lv":"F","fen":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","o":"w","ln":[],"u":[],"w":"","b":"","ev":"","tg":[],"v":0,"full":""}];</script>
@@ -618,13 +620,14 @@ window.PC_EJERCICIOS=[{"n":0,"lv":"F","fen":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/
 <script src="pc-compartir.js?v=3"></script>
 <script src="aa-catalogo.js?v=20261021-aa69"></script>
 <script src="aa-datos.js?v=20261224-finales"></script>
-<script src="aa-lecciones-n1.js?v=20261021-aa69"></script>
-<script src="aa-lecciones-n2.js?v=20261021-aa69"></script>
-<script src="aa-lecciones-n3.js?v=20261021-aa69"></script>
-<script src="aa-lecciones-n4.js?v=20261021-aa69"></script>
-<script src="aa-lecciones-n5.js?v=20261021-aa69"></script>
+<script src="aa-lecciones-n1.js?v=20261224-aa72"></script>
+<script src="aa-lecciones-n2.js?v=20261224-aa72"></script>
+<script src="aa-lecciones-n3.js?v=20261224-aa72"></script>
+<script src="aa-lecciones-n4.js?v=20261224-aa72"></script>
+<script src="aa-lecciones-n5.js?v=20261224-aa72"></script>
 <script src="aa-lecciones-n6.js?v=20261021-aa69"></script>
-<script src="aa-app.js?v=20261223-aa71"></script>
+<script src="pc-escena.js?v=1"></script>
+<script src="aa-app.js?v=20261224-aa72"></script>
 <script src="pc-mascota.js?v=24"></script>
 </body>
 </html>

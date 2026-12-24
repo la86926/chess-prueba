@@ -157,12 +157,12 @@ L['N5-026']={
   idea:'En la **triangulación** tu rey da una vuelta por **tres casillas** y vuelve a la misma posición. El rival no puede imitarlo y le toca mover a él: **zugzwang**.',
   descubre:{fen:'8/1p1k4/1P6/2PK4/8/8/8/8 w - - 0 1',di:'Si jugaran las negras, perderían. Pero te toca a ti. ¿Cómo le pasas el turno?'},
   observa:[
-    {marcas:[['d5','clave'],['e5','clave'],['d4','clave']],di:'Tu rey hará un triángulo: d5, e5, d4 y de vuelta a d5.',sencillo:'Un triángulo con el rey.'},
+    {marcas:[['d5','clave'],['e5','clave'],['d4','clave']],flechas:[['d5','d5','camino',['e5','d4']]],di:'Tu rey hará un triángulo: d5, e5, d4 y de vuelta a d5.',sencillo:'Un triángulo con el rey.'},
     {jugada:'d5e5',di:'Re5',sencillo:'Primer paso.'},
     {jugada:'d7c6',di:'…Rc6',sencillo:'El rey negro vigila.'},
     {jugada:'e5d4',di:'Rd4!',sencillo:'Segundo paso.'},
     {jugada:'c6d7',di:'…Rd7 (no tiene una casilla equivalente para imitarte).',sencillo:'El rey negro vuelve.'},
-    {jugada:'d4d5',marcas:[['d7','clave']],di:'Rd5: la misma posición, pero ahora **juegan las negras**. Están en zugzwang y pierden.',sencillo:'Ahora le toca al rival.'}
+    {jugada:'d4d5',flechas:[['d5','d7','oposicion']],di:'Rd5: la misma posición, pero ahora **juegan las negras**. Están en zugzwang y pierden.',sencillo:'Ahora le toca al rival.'}
   ],
   comprende:{di:'Si la posición es buena para ti pero te toca mover, da un rodeo de tres casillas con el rey.'},
   practica:{fen:'8/1p1k4/1P6/2PK4/8/8/8/8 w - - 0 1',linea:['d5e5','d7c6','e5d4','c6d7','d4d5'],concepto:true,
@@ -183,7 +183,7 @@ L['N5-027']={
   descubre:{fen:'8/8/8/3Kp3/4Pk2/8/8/8 w - - 0 1',di:'Cada rey ataca el peón rival. ¿Te gustaría que te tocara mover?'},
   observa:[
     {flechas:[['d5','e5','ataque'],['f4','e4','ataque']],di:'Tu rey ataca e5 y el rey negro ataca e4. Ninguno puede capturar todavía.',sencillo:'Los dos peones están atacados.'},
-    {marcas:[['d5','clave']],di:'Si mueve el rey blanco, deja de defender e4 y pierde su peón. Si mueve el negro, pierde el suyo.',sencillo:'Quien mueve, pierde.'},
+    {flechas:[['d5','e4','defensa'],['f4','e5','defensa']],di:'Si mueve el rey blanco, deja de defender e4 y pierde su peón. Si mueve el negro, pierde el suyo.',sencillo:'Quien mueve, pierde.'},
     {jugada:'d5c5',di:'Te toca y tienes que alejarte…',sencillo:'El rey blanco se aparta.'},
     {jugada:'f4e4',di:'…Rxe4: las negras ganan el peón y la partida.',sencillo:'Las negras ganan.'}
   ],

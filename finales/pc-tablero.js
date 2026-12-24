@@ -1275,7 +1275,7 @@ piezaAnimada.style.cssText=
   'z-index:20;'+
   'pointer-events:none;'+
   'transform:translate3d(0,0,0);'+
-  'transition:transform .15s linear;';
+  'transition:transform '+(state.mover||'.15s linear')+';';
 
 const svgAnimado=piezaAnimada.querySelector('svg');
 if(svgAnimado){
@@ -1306,7 +1306,7 @@ if(capturada && piezaQueLlega && capturada.color!==piezaQueLlega.color){
     'z-index:19;'+
     'pointer-events:none;'+
     'opacity:1;'+
-    'transition:opacity .14s ease-out .08s;';
+    'transition:opacity .14s ease-out '+(state.mover?'.3s':'.08s')+';';
 
   const svgCapturada=piezaCapturada.querySelector('svg');
   if(svgCapturada){
@@ -1342,7 +1342,7 @@ const terminar=()=>{
 };
 
     piezaAnimada.addEventListener('transitionend',terminar,{once:true});
-    setTimeout(terminar,380);
+    setTimeout(terminar,state.mover?760:380);
   });
 }
 function dibujarPremoveVisual(from, to) {

@@ -176,9 +176,9 @@ L['N4-035']={
   idea:'En la **oposición distante** los reyes están en la misma columna con **tres casillas** (o cinco) en medio. Quien la tiene podrá tomar después la oposición directa.',
   descubre:{fen:'8/8/4k3/8/8/8/3KP3/8 b - - 0 1',di:'Defiendes con negras. El rey blanco está en d2. ¿Dónde pones tu rey?'},
   observa:[
-    {jugada:'e6d6',marcas:[['d6','clave'],['d2','clave']],di:'…Rd6: los reyes en la misma columna con tres casillas en medio: oposición distante.',sencillo:'Los reyes, frente a frente desde lejos.'},
+    {jugada:'e6d6',flechas:[['d6','d2','oposicion']],di:'…Rd6: los reyes en la misma columna con tres casillas en medio: oposición distante.',sencillo:'Los reyes, frente a frente desde lejos.'},
     {jugada:'d2d3',di:'Rd3',sencillo:'El rey blanco se acerca.'},
-    {jugada:'d6d5',di:'…Rd5: ahora es oposición directa. El rey blanco no puede pasar.',sencillo:'Ya están frente a frente.'}
+    {jugada:'d6d5',flechas:[['d5','d3','oposicion']],di:'…Rd5: ahora es oposición directa. El rey blanco no puede pasar.',sencillo:'Ya están frente a frente.'}
   ],
   comprende:{di:'Si los reyes están lejos, ponte en su misma columna con un número impar de casillas en medio.'},
   practica:{fen:'8/8/4k3/8/8/8/3KP3/8 b - - 0 1',linea:['e6d6'],objetivoEquilibrio:true,
@@ -318,9 +318,9 @@ L['N4-033']={
   idea:'Un **peón pasado alejado** obliga al rey rival a ir a frenarlo. Mientras tanto, **tu rey** se come los peones del otro lado.',
   descubre:{fen:'8/8/4k1p1/8/P3K3/6P1/8/8 w - - 0 1',di:'Tu peón de a4 está lejos de todo. ¿Para qué sirve?'},
   observa:[
-    {jugada:'a4a5',di:'a5: el peón avanza y el rey negro tiene que ir a frenarlo.',sencillo:'El peón corre.'},
+    {jugada:'a4a5',flechas:[['a5','a8','camino',['a6','a7']]],di:'a5: el peón avanza y el rey negro tiene que ir a frenarlo.',sencillo:'El peón corre.'},
     {jugada:'e6d6',di:'…Rd6',sencillo:'El rey negro va a por él.'},
-    {jugada:'e4f4',di:'Rf4: mientras, tu rey va a por el peón de g6.',sencillo:'Tu rey va al otro lado.'}
+    {jugada:'e4f4',flechas:[['f4','g6','camino',['g5']]],di:'Rf4: mientras, tu rey va a por el peón de g6.',sencillo:'Tu rey va al otro lado.'}
   ],
   comprende:{di:'El peón alejado distrae al rey rival; tu rey gana en el otro flanco.'},
   practica:{fen:'8/8/4k1p1/8/P3K3/6P1/8/8 w - - 0 1',linea:['a4a5'],acepta:{0:['e4f4']},concepto:true,

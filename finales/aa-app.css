@@ -51,30 +51,6 @@ html[data-modo="oscuro"] .aa-corazon.lleno svg{fill:#F5F5F5}
 .aa-etapa.activa.hecha i{color:#fff}
 .aa-etapa-repasa{cursor:default;opacity:.75}
 
-/* ---------- capa de señales ---------- */
-.aa-capa{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;overflow:visible}
-.aa-flecha.anim path{stroke-dasharray:var(--largo) var(--largo);stroke-dashoffset:var(--largo);animation:aaTrazo .55s ease-out forwards}
-.aa-flecha.t-amenaza.anim path,.aa-flecha.t-defensa.anim path,.aa-flecha.t-linea.anim path{stroke-dasharray:none;stroke-dashoffset:0;animation:none}
-.aa-flecha.anim{animation:aaAparece .35s ease-out both}
-.aa-marca.anim{animation:aaAparece .35s ease-out both}
-@keyframes aaTrazo{to{stroke-dashoffset:0}}
-@keyframes aaAparece{from{opacity:0}to{opacity:1}}
-.aa-marca.t-jaque circle:first-child{animation:aaPulso 1.6s ease-in-out infinite}
-@keyframes aaPulso{50%{opacity:.45}}
-@media (prefers-reduced-motion:reduce){.aa-flecha.anim,.aa-marca.anim,.aa-flecha.anim path,.aa-marca.t-jaque circle:first-child{animation:none!important;stroke-dashoffset:0!important}}
-
-/* leyenda: el significado nunca depende solo del color */
-.aa-leyenda{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem .8rem;max-width:620px;margin:.45rem auto 0;font-size:.72rem;color:var(--muted)}
-.aa-ley{display:inline-flex;align-items:center;gap:.3rem}
-.aa-ley svg{width:30px;height:10px}
-.aa-ley-marca{font-style:normal;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:.6rem;font-weight:700;color:#fff;border:2px solid currentColor}
-.aa-ley-marca.t-amenazada,.aa-ley-marca.t-jaque{background:var(--aa-ataque);border-color:var(--aa-ataque)}
-.aa-ley-marca.t-defendida{background:var(--aa-defensa);border-color:var(--aa-defensa)}
-.aa-ley-marca.t-indefensa{background:var(--aa-indefensa);border:2px dashed var(--aa-indefensa)}
-.aa-ley-marca.t-clave{background:transparent;border-color:var(--aa-mov);border-radius:3px;transform:rotate(45deg) scale(.8)}
-.aa-ley-marca.t-escape{background:var(--aa-linea);border-color:var(--aa-linea);transform:scale(.6)}
-.aa-ley-marca.t-bloqueada{background:transparent;border-color:var(--aa-gris);color:var(--aa-gris)}
-
 /* ---------- tutor ---------- */
 .aa-tutor{display:flex;align-items:flex-start;gap:.7rem;max-width:620px;margin:.7rem auto 0;width:100%}
 .aa-tutor-cara{width:58px;height:58px;flex:0 0 58px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18));transform-origin:50% 100%}
@@ -594,20 +570,6 @@ html[data-modo="oscuro"] .aa-app .aa-etapa.activa i{--panel2:#1b1f1c}
   .aa-app .aa-etapa.activa i b{animation:aaNumeroColor 1.5s ease-in-out infinite}
 }
 
-/* Leyenda de señales: una fila de alto fijo, siempre reservada (con o sin leyenda), en un solo
-   renglón que se desliza de lado si no cabe. Así el globo del tutor nunca sube ni baja. */
-.aa-app .aa-leyenda,.aa-app .aa-leyenda[hidden]{display:flex!important;flex-wrap:nowrap;justify-content:flex-start;align-items:center;
-  height:28px;margin:.4rem auto 0;padding:0 2px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.aa-app .aa-leyenda::-webkit-scrollbar{display:none}
-.aa-app .aa-leyenda .aa-ley{flex:0 0 auto}
-.aa-app .aa-leyenda .aa-ley:first-child{margin-left:auto}
-.aa-app .aa-leyenda .aa-ley:last-child{margin-right:auto}
-@media (max-width:600px){
-  .aa-app .aa-leyenda{gap:.25rem .55rem;font-size:.68rem}
-  .aa-app .aa-leyenda .aa-ley svg{width:22px}
-  .aa-app .aa-leyenda .aa-ley-marca{width:14px;height:14px}
-}
-
 /* =====================================================================
    Mascota: en la Sección 1 no aparece la grande sobre el tablero; la del tutor festeja
    ===================================================================== */
@@ -677,8 +639,6 @@ html:not([data-modo="claro"]) .aa-app .aa-fv-mini.peligro{color:#ff7a6e}
   .aa-app .boardcol>*{grid-column:2}
   .aa-app .aa-boardhead{grid-area:head;margin:0;padding-top:4px;--aa-bh-pt:4px}
   .aa-app .aa-tablero-fila{grid-area:tab;grid-column:1;width:calc(100dvh - 104px + 50px);max-width:min(780px,58vw);min-width:380px;margin:0}
-  .aa-app .aa-leyenda,.aa-app .aa-leyenda[hidden]{grid-area:ley;max-width:none;margin:.5rem 0 0}
-  .aa-app .aa-leyenda .aa-ley:first-child{margin-left:0}
   .aa-app .aa-tutor{grid-area:tutor;max-width:none;margin:.6rem 0 0}
   .aa-app .aa-tutor-texto{height:calc(1.5em * 6)}
   .aa-app .aa-fila-nav{grid-area:nav;max-width:none;margin:.9rem 0 0;flex-wrap:wrap;row-gap:.6rem}
@@ -686,8 +646,6 @@ html:not([data-modo="claro"]) .aa-app .aa-fv-mini.peligro{color:#ff7a6e}
   .aa-app #aa-controles .aa-ctrl{min-height:46px}
 }
 /* leyenda: un solo renglón bajo, con pocas señales */
-.aa-app .aa-leyenda,.aa-app .aa-leyenda[hidden]{height:20px;margin-top:.3rem;font-size:.7rem;gap:.7rem}
-.aa-app .aa-leyenda .aa-ley{display:inline-flex;align-items:center;gap:.3rem;line-height:1}
 @media (orientation:landscape) and (min-width:900px) and (min-height:500px){
   .aa-app .aa-fila-nav-izq,.aa-app .aa-fila-nav-der{display:flex;flex:1 1 100%;gap:.6rem}
   .aa-app .aa-fila-nav-izq>.btn,.aa-app .aa-fila-nav-der>.btn{flex:1 1 0;justify-content:center}
@@ -772,24 +730,16 @@ html:not([data-modo="claro"]) .aa-app .aa-fv-mini.peligro{color:#ff7a6e}
 .aa-fv-lista>li>.aa-fv-fila{flex:1 1 auto;min-width:0}
 .aa-fv-lista .aa-fv-nombre{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .aa-fv-editar{flex:0 0 40px}
-/* Flechas de jugada: se dibujan de la cola a la cabeza; la punta aparece cuando el trazo llega */
-.aa-flecha.anim:not(.t-amenaza):not(.t-defensa):not(.t-linea) polygon{opacity:0;animation:aaPunta .14s ease-out .5s forwards}
-@keyframes aaPunta{to{opacity:.92}}
-@media (prefers-reduced-motion:reduce){.aa-flecha.anim polygon{animation:none!important;opacity:.92!important}}
-/* Casillas que menciona el tutor: entran con un pequeño "pop", laten tres veces y quedan marcadas. */
-.aa-app #board .sq.aa-mencion::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
-  background:rgba(138,84,250,.34);box-shadow:inset 0 0 0 3px rgba(112,56,230,.9);
-  animation:aaMencionEntra .45s cubic-bezier(.2,.9,.3,1.3) var(--aa-m-t,0ms) both,
-            aaMencionLatido .9s ease-in-out calc(var(--aa-m-t,0ms) + .45s) 3 both}
+/* Casillas que nombra el tutor y que la escena no ha señalado ya: un marco discreto, una tras otra */
+.aa-app #board .sq.aa-mencion::before{content:'';position:absolute;inset:4%;pointer-events:none;z-index:1;border-radius:18%;
+  background:color-mix(in srgb,var(--es-clave) 20%,transparent);box-shadow:inset 0 0 0 clamp(2px,.5vw,3px) color-mix(in srgb,var(--es-clave) 85%,transparent);
+  animation:aaMencionEntra .5s cubic-bezier(.22,1,.36,1) var(--aa-m-t,0ms) both}
 .aa-app #board .sq.aa-mencion .pc{position:relative;z-index:2}
-@keyframes aaMencionEntra{
-  0%{opacity:0;transform:scale(.35);border-radius:50%}
-  70%{opacity:1;transform:scale(1.04);border-radius:12%}
-  100%{opacity:1;transform:scale(1);border-radius:0}}
-@keyframes aaMencionLatido{
-  0%,100%{background:rgba(138,84,250,.34);box-shadow:inset 0 0 0 3px rgba(112,56,230,.9)}
-  50%{background:rgba(138,84,250,.62);box-shadow:inset 0 0 0 6px rgba(112,56,230,1)}}
-@media (prefers-reduced-motion:reduce){.aa-app #board .sq.aa-mencion::before{animation:none}}
+@keyframes aaMencionEntra{from{opacity:0;transform:scale(1.5)}}
+/* el globo del tutor: las palabras entran una tras otra */
+.aa-pal{animation:aaPal .34s cubic-bezier(.22,1,.36,1) calc(var(--i)*26ms) both}
+@keyframes aaPal{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.aa-app #board .sq.aa-mencion::before,.aa-pal{animation:none}}
 /* Temario: la cabecera del nivel abierto queda fija bajo las pestañas mientras recorres sus lecciones */
 .aa-nivel{overflow:hidden;overflow:clip}
 .aa-nivel.abierto>.aa-nivel-cab{position:sticky;top:var(--aa-barra-alto,58px);z-index:6;background:var(--panel);

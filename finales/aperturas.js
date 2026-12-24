@@ -254,10 +254,11 @@
   }
 
   /* ---------- animaciones de la explicación ---------- */
-  const NS='http://www.w3.org/2000/svg',centro=q=>{const l=lugar(q);return [l[0]/12.5+.5,l[1]/12.5+.5];};
+  let traza=null;const NS='http://www.w3.org/2000/svg',centro=q=>{const l=lugar(q);return [l[0]/12.5+.5,l[1]/12.5+.5];};
   function limpiar(){
     esperas.forEach(clearTimeout);esperas=[];movs.forEach(m=>{try{m.cancel();}catch(e){}});movs=[];
     boardEl.querySelectorAll('.ap-capa').forEach(e=>e.remove());
+    if(traza){traza.quitar();traza=null;}if(window.PCEscena)PCEscena.limpiar();
   }
   const luego=(ms,f)=>{if(CALMA.matches)f();else esperas.push(setTimeout(f,ms));};
   function anima(e,cuadros,op){if(!CALMA.matches&&e.animate)movs.push(e.animate(cuadros,op));}
@@ -269,6 +270,7 @@
       const rival=x[0]==='-';if(rival)x=x.slice(1);const cl=rival?'rival':'mia';
       if(x[0]==='*'||x[0]==='!')casilla(x.slice(1),x[0]==='!'?'floja':'buena');
       else if(x[0]==='#')zona(x.slice(1).match(/../g),cl);
+      else if(x[0]==='?')ponerTraza(x.slice(1).match(/../g));
       else if(x[0]==='=')enfrente(dib,x.slice(1).match(/../g));
       else if(x[0]==='>')camino(dib,x.slice(1).match(/../g),cl);
       else flecha(dib,x.replace('~',''),cl,x[0]==='~');
@@ -278,12 +280,14 @@
     const l=lugar(q),e=capa('ap-capa ap-casilla '+cl,l[0],l[1]);boardEl.appendChild(e);
     anima(e,[{opacity:0,transform:'scale(1.9)'},{opacity:1,transform:'scale(.88)',offset:.6},{opacity:1,transform:'scale(1)'}],{duration:460,easing:'cubic-bezier(.3,1.4,.5,1)'});
   }
-  /* zona de esquina a esquina: el cuadrado del peón */
+  /* el cuadrado del peón: primero su diagonal y de ella salen los lados (pc-escena.js) */
   function zona(q,cl){
-    const a=lugar(q[0]),b=lugar(q[1]),x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]),e=capa('ap-capa ap-zona '+cl,x,y);
-    e.style.width=Math.abs(a[0]-b[0])+12.5+'%';e.style.height=Math.abs(a[1]-b[1])+12.5+'%';
-    e.style.transformOrigin=(a[0]<=b[0]?'0':'100%')+' '+(a[1]<=b[1]?'0':'100%');boardEl.appendChild(e);
-    anima(e,[{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(1.02)',offset:.8},{opacity:1,transform:'none'}],{duration:620,easing:'cubic-bezier(.22,1,.36,1)'});
+    PCEscena.cuadrado(PCEscena.capaSvg('es-bajo ap-capa ap-zona'),q[0],q[1],{anima:!CALMA.matches,t:0,k:.9,color:cl==='rival'?'var(--es-rival)':'var(--es-tuya)'});
+  }
+  /* aquí la diagonal la traza la persona; con ▶ se traza sola */
+  function ponerTraza(q){
+    traza=PCEscena.trazar(q[0],q[1],{paso:()=>sndMove(),listo:()=>{if(soundOn)beep(784,.2,.05);}});
+    if(reloj)luego(1100,()=>{if(traza)traza.solo();});
   }
   /* los reyes frente a frente: una línea entre los dos y un punto en cada casilla de en medio */
   function enfrente(dib,q){
@@ -350,7 +354,7 @@
   function parar(){clearTimeout(reloj);reloj=null;$('b-play').classList.remove('on');$('b-play').setAttribute('aria-label','Reproducir');}
   function duracion(p){
     const n=p.d?p.d.split(/\s+/).length:0;
-    return (p.t?1950+p.t.length*47:1700)+n*430+(p.d.includes('>')?1500:0)+(p.s==='!!'?1600:0);
+    return (p.t?1950+p.t.length*47:1700)+n*430+(p.d.includes('>')?1500:0)+(p.d.includes('#')?1300:0)+(p.d.includes('?')?2600:0)+(p.s==='!!'?1600:0);
   }
   function tocar(){
     manoLista();
@@ -358,10 +362,11 @@
     if(V.rama())ir(k,true);
     if(!lista[k+1]){if(lista.length>1)ir(0,true);else return;}
     $('b-play').classList.add('on');$('b-play').setAttribute('aria-label','Pausar');
+    const porTrazar=traza&&!traza.hecho();if(porTrazar)traza.solo();
     (function sigue(primera){reloj=setTimeout(()=>{
       if(!abierta)return;
       ir(k+1);if(lista[k+1])sigue();else parar();
-    },primera?900:duracion(lista[k]));})(k===0);
+    },primera?(porTrazar?2900:900):duracion(lista[k]));})(k===0);
   }
 
   /* ---------- la primera vez, una mano enseña qué tocar: un apartado y luego ▶ ---------- */
