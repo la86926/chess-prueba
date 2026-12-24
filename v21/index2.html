@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="es" data-piel data-seccion="pc2">
+<head><meta name="robots" content="noindex"><script>
+/* Copia de prueba: su propio almacenamiento, separado del de la web publicada */
+(function(){
+  var real=window.localStorage,P='prueba:';
+  if(!real.getItem(P+'__copiado')){
+    for(var ks=[],i=0;i<real.length;i++)ks.push(real.key(i));
+    ks.forEach(function(k){if(/^(wp2?_|aa_|pc_|c17_)/.test(k)&&k.indexOf('pc_cloud_')!==0)real.setItem(P+k,real.getItem(k));});
+    real.setItem(P+'__copiado','1');
+  }
+  function llaves(){for(var o=[],i=0;i<real.length;i++){var k=real.key(i);if(k.indexOf(P)===0&&k!==P+'__copiado')o.push(k.slice(P.length));}return o;}
+  var s={getItem:function(k){return real.getItem(P+k);},setItem:function(k,v){real.setItem(P+k,v);},removeItem:function(k){real.removeItem(P+k);},key:function(i){var l=llaves();return i<l.length?l[i]:null;},clear:function(){llaves().forEach(function(k){real.removeItem(P+k);});},get length(){return llaves().length;}};
+  Object.defineProperty(window,'localStorage',{value:s,configurable:true});
+  window.addEventListener('storage',function(e){
+    if(!e.isTrusted)return;e.stopImmediatePropagation();
+    if(e.key&&e.key.indexOf(P)===0)window.dispatchEvent(new StorageEvent('storage',{key:e.key.slice(P.length),oldValue:e.oldValue,newValue:e.newValue}));
+  },true);
+})();
+</script>
+<link rel="preload" href="pc-base.css?v=1" as="style">
+<link rel="preload" href="pc-posicional.css?v=1" as="style">
+<link rel="preload" href="pc-diseno.css?v=1" as="style">
+<link rel="preload" href="pc-ajedrez.js?v=1" as="script">
+<link rel="preload" href="pc-tablero.js?v=3" as="script">
+<link rel="preload" href="pc-sistema.js?v=2" as="script">
+<!-- la piel se pide desde el principio, en paralelo con la página -->
+<link rel="preload" href="c17/tokens.css?v=8" as="style">
+<link rel="preload" href="c17/piel.css?v=15" as="style">
+<link rel="preload" href="c17/piel.js?v=9" as="script">
+<link rel="preload" href="c17/fondos.js?v=5" as="script">
+<!-- los ejercicios se piden desde el principio, junto con la página -->
+<link rel="preload" href="pc2-ejercicios.js?v=3" as="script">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<meta name="theme-color" content="#0F1411">
+<title>Método PC2</title>
+<script>window.PC_SECCION='2';window.PC_CLAVE='wp2_';window.PC_CLAVE_PESTANA='pc_tab_ultimo_l2';</script>
+<script src="pc-inicio.js?v=1"></script>
+<link rel="icon" type="image/png" sizes="16x16" href="c17/fav-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="c17/fav-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="c17/fav-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="c17/fav-96.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="c17/logo.svg?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="c17/apple-touch-icon.png">
+<link rel="stylesheet" href="pc-base.css?v=1">
+<link rel="stylesheet" href="pc-posicional.css?v=1">
+<link rel="stylesheet" href="pc-diseno.css?v=1">
+
+<style id="pc-android-bridge-style">
+.pc-io-bg{
+  position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;
+  padding:1rem;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)
+}
+.pc-io-bg.open{display:flex;animation:pcIoFade .18s ease}
+@keyframes pcIoFade{from{opacity:0}to{opacity:1}}
+.pc-io-box{
+  width:min(620px,100%);max-height:92vh;overflow:auto;border:1px solid var(--line);
+  border-radius:16px;background:linear-gradient(160deg,var(--panel2),var(--panel));
+  box-shadow:0 24px 70px #000c;padding:1rem
+}
+.pc-io-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:.75rem}
+.pc-io-head h3{margin:0;font-family:var(--serif);font-size:1.15rem;color:var(--gold)}
+.pc-io-head p{margin:.25rem 0 0;color:var(--muted);font-size:.78rem;line-height:1.45}
+.pc-io-close{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;width:2.2rem;height:2.2rem;flex:none}
+.pc-io-area{
+  width:100%;min-height:230px;resize:vertical;border:1px solid var(--line);border-radius:11px;
+  padding:.8rem;background:#131815;color:var(--ink);font-family:var(--mono);font-size:.82rem;line-height:1.55;
+  user-select:text!important;-webkit-user-select:text!important;-webkit-touch-callout:default!important
+}
+.pc-io-area:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px #d9a44122}
+.pc-io-name{font-family:var(--mono);font-size:.76rem;color:#f0d59a;margin:.35rem 0 .7rem;word-break:break-all}
+.pc-io-actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.75rem}
+.pc-io-actions .btn{flex:1 1 130px;justify-content:center;padding:.65rem}
+.pc-io-help{margin:.7rem 0 0;color:var(--muted2);font-size:.73rem;line-height:1.45}
+</style>
+
+<link rel="stylesheet" href="c17/fuentes.css?v=3">
+<link rel="stylesheet" href="c17/tokens.css?v=8">
+<link rel="stylesheet" href="c17/piel.css?v=15">
+<script src="c17/piel.js?v=9" defer></script>
+<script src="c17/fondos.js?v=5"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="hdr-marca">
+    <button class="home-icon" id="b-home" type="button" aria-label="Ir al inicio"> <span class="crest c17-logo" role="img" aria-label="Chess de L"></span> </button>
+    <span class="titulo"><b>El Método PC2</b><small>1000 ejercicios posicionales</small></span>
+  </div>
+  <div class="hdr-centro">
+    <div class="pc-modo" id="pc-modo" role="group" aria-label="Apariencia">
+        <button type="button" data-modo="claro" aria-pressed="false" title="Claro" aria-label="Apariencia: Claro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"/></svg></button>
+        <button type="button" data-modo="oscuro" aria-pressed="false" title="Oscuro" aria-label="Apariencia: Oscuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.1A8.3 8.3 0 1 1 11 3.2a6.6 6.6 0 0 0 9.8 9.9z"/></svg></button>
+        <button type="button" data-modo="sistema" aria-pressed="false" title="Como el sistema" aria-label="Apariencia: Como el sistema"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.8" width="17.6" height="11.6" rx="1.7"/><path d="M8.6 19.6h6.8"/></svg></button>
+    </div>
+    <button class="pc-tablero" id="pc-tablero-btn" type="button" aria-haspopup="dialog" aria-label="Cambiar el tema del tablero">
+      <i class="pc-muestra" aria-hidden="true"></i><span id="pc-tablero-nombre">Cielo</span>
+    </button>
+  </div>
+  <button class="gift-btn" id="b-gift" type="button" aria-label="Un regalo"><img src="regalo2.png" alt="Regalo" style="width:1.5rem;height:1.5rem;object-fit:contain;display:block"></button>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-v="train">Entrenar</button>
+    <button class="tab" data-v="guide">Guía</button>
+    <button class="tab" data-v="method">Método</button>
+    <button class="tab" data-v="motifs">Motivos</button>
+  </nav>
+</header>
+
+<section class="view active" id="v-train">
+ <div class="train">
+  <div class="boardcol">
+
+  <div class="boardhead">
+      <div class="boardhead-left">
+        <div class="exno">Ejercicio <span id="exno">1</span></div>
+        <div style="display:flex;gap:.5rem;align-items:center;white-space:nowrap;">
+          <span class="chip" id="chip">Fácil</span>
+          <span class="toplay" id="toplay">Juegan: <b>Blancas</b></span>
+        </div>
+      </div>
+
+      <div class="boardhead-center">
+        <button class="engine-banner-toggle" id="b-banner" type="button" aria-pressed="false">Ocultar</button>
+      </div>
+
+      <div class="boardhead-right">
+        <button class="btn" id="b-prev-top" style="justify-content:center;padding:.55rem .8rem;font-weight:600;">◂ Ant</button>
+        <button class="btn" id="b-next-top" style="justify-content:center;padding:.55rem .8rem;font-weight:600;">Sig ▸</button>
+      </div>
+    </div>
+
+ <div class="frame">
+      <div class="board" id="board"></div>
+    </div>
+
+    <div style="display:flex; gap:.5rem; width:100%; max-width:620px; margin:.7rem auto 0;">
+      <button class="btn" id="b-reset" style="flex:1; justify-content:center; padding:.6rem .4rem; font-size:0.95rem; font-weight:600;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg>Reiniciar</button>
+      <button class="btn" id="b-edit" style="flex:1; justify-content:center; padding:.6rem .4rem; font-size:0.95rem; font-weight:600;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="2.6"/><rect x="8.4" y="8.4" width="7.2" height="7.2" rx="1.2"/><path d="M6.5 1.5v3M9.3 1.5v3M12 1.5v3M14.7 1.5v3M17.5 1.5v3M6.5 19.5v3M9.3 19.5v3M12 19.5v3M14.7 19.5v3M17.5 19.5v3M1.5 6.5h3M1.5 9.3h3M1.5 12h3M1.5 14.7h3M1.5 17.5h3M19.5 6.5h3M19.5 9.3h3M19.5 12h3M19.5 14.7h3M19.5 17.5h3"/></svg>Stockfish</button>
+      <button class="btn" id="b-anotar" type="button" aria-pressed="false" style="flex:1; justify-content:center; padding:.6rem .4rem; font-size:0.95rem; font-weight:600;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L19 5"/><path d="M11 5h8v8"/></svg>Flechas</button>
+      <button class="btn" id="b-ana-prev" style="flex:1; justify-content:center; align-items:center; padding:0 .4rem; height:2.55rem; display:none;"><svg viewBox="0 0 24 24" style="width:1.9rem;height:1.9rem" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg></button>
+      <button class="btn" id="b-ana-next" style="flex:1; justify-content:center; align-items:center; padding:0 .4rem; height:2.55rem; display:none;"><svg viewBox="0 0 24 24" style="width:1.9rem;height:1.9rem" fill="currentColor"><path d="M8 4l10 8-10 8z"/></svg></button>    </div>    
+
+    <div id="engine-box" style="display:none;max-width:620px;margin:.7rem auto 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem">
+        <b id="eng-eval" style="font-family:var(--mono);font-size:1rem">—</b>
+
+        <button class="btn" id="b-engine" style="padding:.35rem .6rem;font-size:.78rem">
+
+  Analizar
+</button>
+
+      </div>
+      <div id="eng-line" style="margin-top:.35rem;color:var(--muted);font-family:var(--mono);font-size:.8rem;line-height:1.8">Stockfish apagado.</div>
+    </div>
+
+    <div class="status" id="status"><span class="ico">♟</span><span id="statustext">Encuentra la mejor jugada.</span></div>
+
+    <div class="actions pc-fila-controles" id="pc-fila-controles">
+      <button class="btn btn-icono" id="b-hint" type="button" aria-label="Pista" title="Pista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c.7.7 1 1.5 1 2h6c0-.5.3-1.3 1-2a6 6 0 0 0-4-10z"/></svg></button>
+      <button class="btn" id="b-sol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9V3z"/></svg>Solución</button>
+      <button class="btn" id="b-flip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4v16M7 4l-3 4M7 4l3 4M17 20V4M17 20l3-4M17 20l-3-4"/></svg>Girar</button>
+      <button class="btn btn-icono" id="b-sound" type="button" aria-label="Sonido" title="Sonido"><svg id="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><svg id="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg><span id="txt-sound" class="pc-oculto">Sonido</span></button>
+      <button class="btn btn-icono" id="b-explain" type="button" aria-label="Explicación" title="Explicación"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.6C10.3 5.2 7.6 4.6 4.6 5v13.2c3-.4 5.7.2 7.4 1.6 1.7-1.4 4.4-2 7.4-1.6V5c-3-.4-5.7.2-7.4 1.6Z"/><path d="M12 6.6v13.2"/><path d="M4.6 7.2H2.6V20h18.8V7.2h-2"/></svg></button>
+      <button class="btn btn-icono" id="b-share" type="button" aria-label="Compartir" title="Compartir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button>
+    </div>
+
+    <div class="actions pc-backup-actions" id="pc-backup-actions" style="justify-content:center">
+      <button class="btn" id="b-backup-export" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Exportar copia</button>
+      <button class="btn" id="b-backup-import" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21V9"/><path d="M7 14l5-5 5 5"/><path d="M5 3h14"/></svg>Importar copia</button>
+      <input id="pc-backup-file" type="file" accept="application/json,.json" hidden>
+    </div>
+
+    <div class="moves" id="movelist"><span style="color:var(--muted2)">La línea principal aparecerá aquí conforme aciertes.</span></div>
+  </div>
+
+  <aside class="sidecol">
+
+   <div class="panel-card">
+      <h3>Navegación</h3>
+      <button class="btn" id="b-random" style="width:100%;justify-content:center;margin-bottom:.6rem">🎲 Ejercicio aleatorio</button>
+
+      <div class="jump">
+        <input id="jump" inputmode="numeric" placeholder="N.º (1–1000)…">
+        <button class="btn primary" id="b-go">Ir</button>
+      </div>
+      <div class="filters" id="filters">
+        <button class="fbtn active" data-f="all">Todos<small id="c-all">1000</small></button>
+        <button class="fbtn" data-f="F">Fácil<small>339</small></button>
+        <button class="fbtn" data-f="I">Intermedio<small>400</small></button>
+        <button class="fbtn" data-f="A">Avanzado<small>261</small></button>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h3>Progreso</h3>
+      <div class="prog">
+        <div class="cell"><div class="big" id="p-num">0</div><div class="lbl">resueltos</div></div>
+        <div class="cell"><div class="big" id="p-pct">0%</div><div class="lbl">del total</div></div>
+        <div class="cell"><div class="big" id="p-streak">0</div><div class="lbl">racha</div></div>
+      </div>
+      <div class="bar"><i id="p-bar"></i></div>
+
+  <div class="prog-actions">
+  <button class="btn" id="b-export">Exportar PGN</button>
+  <button class="btn" id="b-export-fen">Exportar FEN</button>
+  <button class="btn" id="b-import">Importar PGN/FEN</button>
+  <button class="btn" id="b-hist-open">Historial</button>
+</div>
+    </div>
+
+    <div class="panel-card">
+      <h3>El ejercicio</h3>
+      <div class="ref">
+        <div class="vs" id="ref-vs">—</div>
+        <div class="ev" id="ref-ev"></div>
+        <div class="tags" id="ref-tags"></div>
+        <div class="note" id="ref-note" style="display:none"></div>
+        <details class="expl" id="expl"><summary>Explicación del libro</summary>
+          <div class="body" id="ref-full"></div>
+        </details>
+      </div>
+    </div>
+  </aside>
+ </div>
+</section>
+
+<section class="view" id="v-guide">
+ <div class="reading">
+  <h1>Cómo usar este entrenador</h1>
+  <p class="lead">Mil ejercicios posicionales de <em>The WPMethod 2</em>, listos para resolver sobre un tablero interactivo y con la notación visible adaptada al español.</p>
+
+  <h2><span class="k">01</span> Resuelve sobre el tablero</h2>
+  <p>En cada ejercicio te indicamos quién mueve (<b>Juegan: Blancas</b> o <b>Negras</b>). Toca una de tus piezas: se iluminan sus casillas legales. Arrástrala o toca la casilla de destino para jugar. Si tu jugada coincide con la línea principal del libro, la posición avanza y el rival responde solo. Si fallas, las casillas se marcan en rojo, suena un aviso y la pieza vuelve a su sitio. Al resolverlo, la mascota que está sobre el tablero baila con su guitarra. Con el botón de su carita, junto a la pesa, eliges entre 11 mascotas o la quitas; también con doble toque sobre ella.</p>
+
+  <h2><span class="k">02</span> Pista, solución y reinicio</h2>
+  <p><strong>Pista</strong> (💡) resalta la casilla de la pieza que debe mover. <strong>Solución</strong> reproduce la línea completa. <strong>Explicación</strong> abre una lectura posicional construida localmente desde el FEN y la línea del ejercicio, sin perder el estado del tablero. <strong>Reiniciar</strong> devuelve el ejercicio a la posición inicial y <strong>Girar</strong> cambia la orientación.</p>
+
+    <h2><span class="k">03</span> Analiza y comparte</h2>
+  <p><strong>Stockfish</strong> (el chip) enciende el motor de ajedrez: solo entonces aparecen la evaluación de la posición y la mejor línea. <strong>Flechas</strong> te deja dibujar flechas sobre el tablero. <strong>Compartir</strong> envía la imagen del ejercicio con su enlace: quien lo toque llega directo a ese ejercicio. El parlante activa o silencia el sonido y <strong>Ocultar</strong> esconde el encabezado de arriba para que el tablero tenga más espacio (<strong>Mostrar</strong> lo vuelve a poner).</p>
+
+  <h2><span class="k">04</span> Navega y filtra</h2>
+  <p>Avanza con <span class="kbd">◂</span> y <span class="kbd">▸</span>, salta a cualquier número, o filtra por nivel: <strong>Fácil</strong> (1–339), <strong>Intermedio</strong> (340–739) y <strong>Avanzado</strong> (740–1000). También puedes usar el teclado: flechas <span class="kbd">←</span> <span class="kbd">→</span> para cambiar de ejercicio, <span class="kbd">H</span> para pista, <span class="kbd">S</span> solución, <span class="kbd">R</span> reiniciar, <span class="kbd">F</span> girar, <span class="kbd">E</span> explicación.</p>
+
+  <h2><span class="k">05</span> Tu progreso se guarda</h2>
+  <p>Cada ejercicio resuelto queda guardado y, cuando vuelves, continúas en el ejercicio donde te quedaste en ese dispositivo. Con tu <strong>ID</strong> (en «Mi ID», en el menú) tu avance se guarda en la nube: entra con el mismo ID en otro dispositivo y recuperas tus ejercicios resueltos. También puedes <strong>exportar</strong> una copia de tu progreso a un archivo e <strong>importarla</strong> después. Lo ideal del método es repetir el mismo bloque varias veces: el progreso te ayuda a llevar la cuenta, pero el verdadero objetivo es la velocidad y la automatización (lee la pestaña <strong>Método</strong>).</p>
+
+  <div class="callout">Consejo: no muevas las piezas para «tantear». Calcula primero en tu cabeza la secuencia completa y solo entonces ejecútala. Así entrenas el cálculo, la comparación de planes y la comprensión posicional.</div>
+ </div>
+</section>
+
+<section class="view" id="v-method">
+ <div class="reading">
+  <h1>El Método PC2</h1>
+  <p class="lead">La idea es sencilla y exigente: resolver un mismo conjunto de ejercicios una y otra vez, cada vez más rápido, hasta que el reconocimiento de patrones se vuelva automático.</p>
+
+  <p>El nombre viene del PC (<em>wp</em>): golpe tras golpe sobre el mismo punto. En esta versión, ese «mismo punto» son los patrones posicionales que se repiten —estructuras de peones, casillas débiles, piezas mal ubicadas, rupturas y cambios favorables— y la repetición deliberada es lo que los graba en la memoria.</p>
+
+  <h2><span class="k">›</span> El ciclo de repetición</h2>
+  <ol class="steps">
+    <li><strong>Elige un bloque.</strong> Por ejemplo todo el nivel Fácil, o un tramo de 100–200 ejercicios. Debe ser un conjunto fijo que repetirás entero.</li>
+    <li><strong>Primera vuelta.</strong> Resuélvelos todos con calma, calculando de verdad. Anota cuánto tardas y cuántos aciertas. No importa si es lento.</li>
+    <li><strong>Repite el mismo bloque.</strong> En la segunda vuelta reconocerás posiciones; irás más rápido y fallarás menos.</li>
+    <li><strong>Acelera en cada ciclo.</strong> El objetivo es reducir el tiempo de forma sostenida —idealmente acercándote a la mitad— manteniendo la precisión muy alta.</li>
+    <li><strong>Hasta automatizar.</strong> Terminas cuando recorres el bloque entero con rapidez y casi sin errores: las soluciones «se ven» sin calcular.</li>
+  </ol>
+
+  <h2><span class="k">›</span> Por qué funciona</h2>
+  <p>Evaluar cada posición desde cero es lento. Pero el cerebro reconoce patrones que ya ha visto muchas veces de forma casi instantánea. Al repetir el mismo material, conviertes el análisis lento en <strong>intuición posicional</strong>: en una partida real, la estructura aparece y tu mente identifica antes los planes candidatos.</p>
+
+  <h2><span class="k">›</span> Recomendaciones prácticas</h2>
+  <p>Resuelve en tu cabeza la línea completa antes de mover. Sé honesto: solo cuenta como acertado si viste la idea principal, no solo el primer golpe. Repite el bloque con días de descanso entre ciclos. La constancia —pocos ejercicios al día, pero todos los días— rinde más que sesiones largas y esporádicas.</p>
+
+  <div class="callout">Los autores diseñaron el libro precisamente para esto: un conjunto cerrado de ejercicios pensado para repetirse. Este entrenador te da el mismo material con validación interactiva; el método lo pones tú.</div>
+ </div>
+</section>
+
+<section class="view" id="v-motifs">
+ <div class="reading">
+  <h1>Motivos posicionales</h1>
+  <p class="lead">Ideas que se repiten en los ejercicios. Reconocerlas ayuda a comparar planes y elegir mejores jugadas.</p>
+  <div class="motif-grid">
+    <div class="motif"><h4>Mejorar la peor pieza</h4><p>Antes de iniciar acciones concretas, identifica qué pieza participa menos y busca una casilla más útil.</p></div>
+    <div class="motif"><h4>Casilla débil</h4><p>Una casilla que ya no puede ser protegida por peones puede convertirse en un puesto estable para una pieza.</p></div>
+    <div class="motif"><h4>Ruptura de peones</h4><p>Un avance o cambio de peones transforma la estructura, abre líneas o crea nuevas debilidades.</p></div>
+    <div class="motif"><h4>Peón pasado</h4><p>Un peón sin peones enemigos delante ni en columnas vecinas obliga al rival a dedicar recursos para detenerlo.</p></div>
+    <div class="motif"><h4>Mayoría de peones</h4><p>Una superioridad numérica en un sector puede producir un peón pasado mediante avances y cambios precisos.</p></div>
+    <div class="motif"><h4>Columna abierta</h4><p>Las torres aumentan su actividad en columnas sin peones, especialmente cuando pueden penetrar en la séptima fila.</p></div>
+    <div class="motif"><h4>Profilaxis</h4><p>Comprender el plan del rival y limitarlo antes de ejecutar el propio evita contrajuego innecesario.</p></div>
+    <div class="motif"><h4>Restricción</h4><p>Reducir las casillas y rupturas del rival puede ser más fuerte que buscar una ganancia inmediata.</p></div>
+    <div class="motif"><h4>Cambio favorable</h4><p>Intercambiar la pieza defensora adecuada puede mejorar una estructura, ganar una casilla o facilitar un final.</p></div>
+    <div class="motif"><h4>Alfil bueno y malo</h4><p>El valor del alfil depende de la ubicación de los peones y de si sus diagonales están abiertas o bloqueadas.</p></div>
+    <div class="motif"><h4>Pareja de alfiles</h4><p>Dos alfiles suelen crecer en posiciones abiertas y pueden controlar ambos colores desde larga distancia.</p></div>
+    <div class="motif"><h4>Caballo contra alfil</h4><p>El caballo busca puestos estables y estructuras cerradas; el alfil prefiere diagonales abiertas y juego en ambos flancos.</p></div>
+    <div class="motif"><h4>Actividad del rey</h4><p>En el final, el rey deja de ser solo una pieza que proteger y se convierte en una pieza activa.</p></div>
+    <div class="motif"><h4>Dos debilidades</h4><p>Cuando una sola debilidad puede defenderse, crear una segunda obliga al rival a dividir sus piezas.</p></div>
+  </div>
+ </div>
+</section>
+
+<footer>
+  Material: <em>The wp Method 2</em> · AS. Entrenador interactivo en español ·
+  motor de legalidad <a href="https://github.com/jhlywa/chess.js">chess.js</a>. Sitio hecho por LA.
+</footer>
+
+<div id="hist-modal" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Historial de resueltos</h3>
+      <button class="modal-x" id="b-hist-close" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div class="hist-list" id="hist-list"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:1rem">
+      <h3 style="margin:0;font-family:var(--serif);font-size:.95rem">Actividad</h3>
+      <div class="tabs" style="padding:2px;flex:0 0 auto;width:max-content">
+        <button class="gtab active" id="g-sem" type="button">Semanas</button>
+        <button class="gtab" id="g-dia" type="button">Días</button>
+      </div>
+    </div>
+    <div id="grafica" style="display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:.6rem"></div>
+    <div class="prog-actions" style="margin-top:.8rem">
+
+      <button class="btn" id="b-hist-reset" style="flex:1">Resetear historial</button>
+      <button class="btn" id="b-hist-recover" style="flex:1">Recuperar historial</button>
+    </div>
+  </div>
+</div>
+
+<div id="aviso-modal" class="confirm-bg">
+  <div class="confirm-box">
+    <p id="aviso-text">Listo.</p>
+    <button class="btn primary" id="aviso-ok" style="width:100%;justify-content:center;padding:.7rem">Cerrar</button>
+  </div>
+</div>
+
+<div id="confirm-modal" class="confirm-bg">
+
+  <div class="confirm-box">
+    <p id="confirm-text">¿Confirmar?</p>
+    <div class="confirm-acts">
+      <button class="btn" id="confirm-no">Cancelar</button>
+      <button class="btn primary" id="confirm-yes">Aceptar</button>
+    </div>
+  </div>
+</div>
+
+<div id="random-modal" class="confirm-bg">
+  <div class="confirm-box">
+    <p>Ejercicio aleatorio, ¿de qué nivel?</p>
+    <div style="display:flex;flex-direction:column;gap:.5rem">
+      <button class="btn" data-rl="F">Fácil</button>
+      <button class="btn" data-rl="I">Intermedio</button>
+      <button class="btn" data-rl="A">Avanzado</button>
+      <button class="btn primary" data-rl="all">Cualquiera (todos)</button>
+      <button class="btn" id="b-random-close" style="margin-top:.3rem;color:var(--muted)">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="promo-modal" class="confirm-bg">
+  <div class="confirm-box">
+    <p>¿A qué pieza coronas?</p>
+    <div style="display:flex;gap:.5rem;justify-content:center" id="promo-opts">
+      <button class="btn" data-promo="q" style="width:4.8rem;height:4.8rem;padding:.25rem"></button>
+      <button class="btn" data-promo="r" style="width:4.8rem;height:4.8rem;padding:.25rem"></button>
+      <button class="btn" data-promo="b" style="width:4.8rem;height:4.8rem;padding:.25rem"></button>
+      <button class="btn" data-promo="n" style="width:4.8rem;height:4.8rem;padding:.25rem"></button>
+    </div>
+  </div>
+</div>
+
+<div id="gift-modal" class="workspace-bg" aria-hidden="true">
+  <section class="workspace-shell plan-shell" role="dialog" aria-modal="true" aria-labelledby="plan-title">
+    <header class="workspace-topbar">
+      <div>
+        <span class="workspace-eyebrow">EL MÉTODO PC2</span>
+        <h2 id="plan-title">Tu entrenamiento</h2>
+        <p>Continúa con intención, repasa tus errores y cumple una meta posible cada día.</p>
+      </div>
+      <div class="pc-modo pc-modo-mini" role="group" aria-label="Apariencia"><button type="button" data-modo="claro" aria-pressed="false" title="Claro" aria-label="Apariencia: Claro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"/></svg></button><button type="button" data-modo="oscuro" aria-pressed="false" title="Oscuro" aria-label="Apariencia: Oscuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.1A8.3 8.3 0 1 1 11 3.2a6.6 6.6 0 0 0 9.8 9.9z"/></svg></button><button type="button" data-modo="sistema" aria-pressed="false" title="Como el sistema" aria-label="Apariencia: Como el sistema"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.8" width="17.6" height="11.6" rx="1.7"/><path d="M8.6 19.6h6.8"/></svg></button></div>
+      <button class="workspace-close" id="b-gift-close" type="button" aria-label="Cerrar plan de entrenamiento">✕</button>
+    </header>
+
+    <div class="plan-layout">
+      <section class="plan-hero-card">
+        <div class="goal-ring" id="goal-ring" style="--goal:0deg">
+          <div><strong id="plan-today">0</strong><span id="plan-goal-label">de 10 hoy</span></div>
+        </div>
+        <div class="plan-hero-copy">
+          <span class="plan-pill" id="plan-message">Una sesión breve también cuenta.</span>
+          <h3 id="plan-next-title">Tu siguiente paso</h3>
+          <p id="plan-next-text">Retoma el último ejercicio o revisa una posición que te costó.</p>
+          <div class="plan-main-actions">
+            <button class="plan-primary" id="plan-continue" type="button">Continuar donde quedé</button>
+            <button class="plan-secondary" id="plan-recommended" type="button">Ejercicio recomendado</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="plan-stat-grid">
+        <article class="plan-stat"><span>Meta diaria</span><strong id="plan-goal">10</strong><div class="goal-stepper"><button id="b-goal-minus" type="button" aria-label="Reducir meta">−</button><button id="b-goal-plus" type="button" aria-label="Aumentar meta">+</button></div></article>
+        <article class="plan-stat"><span>Racha de días</span><strong id="plan-day-streak">0</strong><small>con actividad</small></article>
+        <article class="plan-stat"><span>Por resolver</span><strong id="plan-unresolved">0</strong><small>del libro</small></article>
+        <article class="plan-stat"><span>Errores pendientes</span><strong id="plan-errors">0</strong><small>para dominar</small></article>
+      </section>
+
+      <section class="error-book">
+        <div class="section-heading">
+          <div><span class="workspace-eyebrow">CUADERNO DE ERRORES</span><h3>Posiciones para volver a mirar</h3></div>
+          <button class="text-action" id="plan-errors-start" type="button">Practicar la primera</button>
+        </div>
+        <p class="error-book-intro">Aquí entran los ejercicios con una jugada incorrecta, una pista o la solución vista. Se consideran dominados después de resolverlos limpiamente dos veces.</p>
+        <div class="error-list" id="error-list"></div>
+      </section>
+    </div>
+  </section>
+</div>
+
+<div id="explain-modal" class="workspace-bg explanation-bg" aria-hidden="true" data-theme-mode="system" data-resolved-theme="light">
+  <article class="workspace-shell explanation-shell" role="dialog" aria-modal="true" aria-labelledby="explain-title">
+    <header class="workspace-topbar explanation-topbar">
+      <div>
+        <span class="workspace-eyebrow" id="explain-kicker">ANÁLISIS POSICIONAL</span>
+        <h2 id="explain-title">Por qué funciona la jugada</h2>
+        <p id="explain-subtitle">Lectura local de la posición y de la línea principal.</p>
+      </div>
+      <div class="explanation-topbar-actions">
+        <div class="pc-modo pc-modo-mini" role="group" aria-label="Apariencia"><button type="button" data-modo="claro" aria-pressed="false" title="Claro" aria-label="Apariencia: Claro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"/></svg></button><button type="button" data-modo="oscuro" aria-pressed="false" title="Oscuro" aria-label="Apariencia: Oscuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.1A8.3 8.3 0 1 1 11 3.2a6.6 6.6 0 0 0 9.8 9.9z"/></svg></button><button type="button" data-modo="sistema" aria-pressed="false" title="Como el sistema" aria-label="Apariencia: Como el sistema"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.8" width="17.6" height="11.6" rx="1.7"/><path d="M8.6 19.6h6.8"/></svg></button></div>
+        <div class="explain-theme-switch" id="explain-theme-switch" role="group" aria-label="Apariencia de la explicación">
+          <button type="button" data-explain-theme="light">Claro</button>
+          <button type="button" data-explain-theme="dark">Oscuro</button>
+          <button type="button" data-explain-theme="system">Sistema</button>
+        </div>
+        <button class="workspace-close" id="b-explain-close" type="button" aria-label="Cerrar explicación">✕</button>
+      </div>
+    </header>
+
+    <main class="explanation-content">
+      <section class="explanation-hero">
+        <div class="move-orb"><span>Jugada clave</span><strong id="explain-move">—</strong></div>
+        <div class="explanation-lead">
+          <div class="explain-chips" id="explain-chips"></div>
+          <h3 id="explain-objective">Idea principal</h3>
+          <p id="explain-summary">La explicación aparecerá aquí.</p>
+        </div>
+      </section>
+
+      <section class="explain-section snapshot-section">
+        <div class="snapshot-board-wrap">
+          <div class="explain-board" id="explain-board" role="img" aria-label="Posición inicial del ejercicio"></div>
+        </div>
+        <div class="snapshot-copy">
+          <span class="workspace-eyebrow">POSICIÓN ORIGINAL</span>
+          <h3>El tablero antes de realizar la jugada</h3>
+          <div class="snapshot-meta" id="explain-board-meta"></div>
+          <p class="snapshot-fen" id="explain-fen"></p>
+        </div>
+      </section>
+
+      <section class="explain-grid" id="explain-grid"></section>
+
+      <section class="explain-section">
+        <div class="section-heading compact"><div><span class="workspace-eyebrow">SECUENCIA</span><h3>Línea del ejercicio</h3></div></div>
+        <div class="line-flow" id="explain-line"></div>
+      </section>
+
+      <section class="explain-section source-section">
+        <div class="section-heading compact"><div><span class="workspace-eyebrow">MATERIAL ORIGINAL</span><h3>Variantes incluidas en el ejercicio</h3></div></div>
+        <p id="explain-source"></p>
+      </section>
+
+      <p class="local-note">Esta explicación se construye dentro del navegador mediante reglas de ajedrez, el FEN y la línea principal. No envía información a Internet ni utiliza inteligencia artificial.</p>
+    </main>
+  </article>
+</div>
+
+<input
+  type="file"
+  id="filein"
+  accept=".pgn,.fen,.txt,.json,text/plain,application/json,application/x-chess-pgn"
+  hidden
+>
+
+<script src="pc-ajedrez.js?v=1"></script>
+<script src="pc-tablero.js?v=3"></script>
+<script src="pc2-ejercicios.js?v=3"></script>
+<script>
+const PUZZLES = window.PC_EJERCICIOS;
+
+const $=id=>document.getElementById(id);
+const boardEl=$('board');
+
+let state={ filter:'all', list:[], i:0, game:null, fen:'', uci:[], san:[], step:0, orient:'w', sel:null, busy:false, freemode:false, premove:null, lastMove:null, };
+
+let solved=loadSolved();
+
+  let solvedAt=loadSolvedAt();
+let histLog=loadHistLog();
+
+let lastStreak=0;
+
+/* Resueltos: nunca se pierde uno. Se leen los guardados y, además, todo ejercicio que aparezca
+   en el historial (fechas, registro y sus copias), porque solo se anota ahí al resolverlo. */
+function leerResueltosGuardados(){
+  const out=new Set(),max=PUZZLES.length;
+  const poner=x=>{const n=Number(x);if(Number.isInteger(n)&&n>=1&&n<=max)out.add(n);};
+  const leer=k=>{try{const r=localStorage.getItem(k);return r?JSON.parse(r):null;}catch(e){return null;}};
+  const lista=leer('wp2_solved');
+  if(Array.isArray(lista))lista.forEach(poner);else if(lista&&typeof lista==='object')Object.keys(lista).forEach(poner);
+  ['wp2_solved_at','wp2_solved_at_backup'].forEach(k=>{const o=leer(k);if(o&&typeof o==='object'&&!Array.isArray(o))Object.keys(o).forEach(poner);});
+  ['wp2_hist_log','wp2_hist_log_backup'].forEach(k=>{const a=leer(k);if(Array.isArray(a))a.forEach(e=>{if(e&&typeof e==='object')poner(e.n);});});
+  return out;
+}
+function loadSolved(){
+  const s=leerResueltosGuardados();
+  try{const r=localStorage.getItem('wp2_solved'),a=r?JSON.parse(r):[];if(!Array.isArray(a)||a.length!==s.size)localStorage.setItem('wp2_solved',JSON.stringify([...s]));}catch(e){}
+  return s;
+}
+
+function saveSolved(){
+  /* lo que ya estaba guardado (por ejemplo, lo que trajo la nube de otro dispositivo) se conserva */
+  try{leerResueltosGuardados().forEach(n=>solved.add(n));}catch(e){}
+  try{localStorage.setItem('wp2_solved',JSON.stringify([...solved]));}catch(e){}
+}
+
+boardEl.addEventListener('pointerdown',e=>{
+  const cell=e.target.closest('.sq'); if(!cell)return;
+  const sq=cell.dataset.sq;
+
+  if(state.busy && !state.freemode){
+    const pc=state.game.get(sq);
+
+    if(!state.sel){
+      if(pc && pc.color===state.orient){
+        state.premove=null;
+        renderBoard();
+
+        state.sel=sq;
+        const c=cellOf(sq);
+        if(c)c.classList.add('sel');
+
+        setStatus('ok','Elijo el destino de mi premove.');
+      }
+      return;
+    }
+
+    if(sq===state.sel){
+      state.sel=null;
+      state.premove=null;
+      renderBoard();
+      setStatus('ok','Premove cancelado.');
+      return;
+    }
+
+    guardarPremove(state.sel,sq);
+    return;
+  }
+
+  if(!myTurn() && !state.freemode){return;}
+
+  if(state.destPend){
+    var destino=state.destPend;
+    state.destPend=null;
+    if(sq===destino){ clearMarks(); paintLast(); return; }
+    var alcanza=state.game.moves({square:sq,verbose:true}).some(function(m){return m.to===destino;});
+    if(alcanza){ state.sel=null; clearMarks(); tryMove(sq,destino); return; }
+    clearMarks(); paintLast();
+  }
+  if(state.sel){
+
+    if(sq===state.sel){state.sel=null;clearMarks();paintLast();return;}
+    const legal=state.game.moves({square:state.sel,verbose:true}).some(m=>m.to===sq);
+    if(legal){ tryMove(state.sel,sq); state.sel=null; return; }
+  }
+
+  if(canSelect(sq)){
+    var movimientosPieza=state.game.moves({square:sq,verbose:true});
+    var escritorio=window.innerWidth>=769 && e.isPrimary!==false;
+
+    if(escritorio){
+      state.sel=sq; showDests(sq);
+      startDrag(e,sq,movimientosPieza);
+      return;
+    }
+
+    if(window.PC_JUGADA_UNICA && !state.busy && movimientosPieza.length===1){
+      state.sel=null; clearMarks();
+      tryMove(sq,movimientosPieza[0].to);
+      return;
+    }
+    state.sel=sq; showDests(sq);
+  }
+  else {
+    if(window.PC_JUGADA_UNICA && !state.busy && !state.sel){
+      var hacia=state.game.moves({verbose:true}), origenes=[];
+      for(var z=0;z<hacia.length;z++){
+        if(hacia[z].to===sq && origenes.indexOf(hacia[z].from)<0) origenes.push(hacia[z].from);
+      }
+      if(origenes.length===1){
+        clearMarks();
+        tryMove(origenes[0],sq);
+        return;
+      }
+      if(origenes.length>1){
+        state.destPend=sq;
+        clearMarks();
+        var cd=cellOf(sq); if(cd) cd.classList.add('sel');
+        for(var w=0;w<origenes.length;w++){
+          var co=cellOf(origenes[w]);
+          if(co){ var anillo=document.createElement('span'); anillo.className='cap'; co.appendChild(anillo); }
+        }
+        return;
+      }
+    }
+    state.sel=null; clearMarks(); paintLast();
+  }
+
+});
+
+function renderRef(p){
+  $('ref-vs').textContent = 'Ejercicio ' + p.n;
+  $('ref-ev').textContent = LV[p.lv] + ' · ' + p.ev;
+
+  $('ref-full').textContent = (p.full || '').trim() || '(sin texto de explicación)';
+
+  if(p.note){ $('ref-note').textContent = p.note; $('ref-note').style.display='block'; }
+  else { $('ref-note').style.display='none'; }
+  $('expl').open=false; /* mostraría la jugada: se abre al resolver o al pedir la solución */
+}
+
+function jumpToNumber(n){
+  n=parseInt(n,10); if(!n||n<1||n>PUZZLES.length)return;
+  detenerSolucion();
+  detenerMotor();
+
+  let idx=state.list.findIndex(p=>p.n===n);
+  if(idx<0){ setFilter('all'); idx=state.list.findIndex(p=>p.n===n); }
+  if(idx>=0){ state.i=idx; load(curr()); }
+}
+
+$('b-go').onclick=()=>jumpToNumber($('jump').value);
+$('jump').addEventListener('keydown',e=>{if(e.key==='Enter')jumpToNumber(e.target.value);});
+document.querySelectorAll('.fbtn').forEach(b=>b.onclick=()=>setFilter(b.dataset.f));
+
+$('b-flip').onclick=()=>{state.orient=state.orient==='w'?'b':'w';state.sinAnimacion=true;renderBoard();state.sinAnimacion=false;renderMoves();};
+
+$('b-reset').onclick=()=>{const p=curr();const o=state.orient;load(p);state.orient=o;renderBoard();renderMoves();};
+
+  
+$('b-edit').onclick=()=>{
+  stockfishPedido=true;
+
+  if(motorOn){
+    motorOn=false;
+
+    clearTimeout(analizarPosicion.espera);
+
+    if(motor) motor.postMessage('stop');
+
+    const flecha=boardEl.querySelector('.eng-arrow');
+    if(flecha) flecha.remove();
+
+    actualizarBotonEditar(false);
+    $('eng-line').textContent='Análisis pausado.';
+
+    return;
+  }
+
+  if(!state.freemode){
+    state.freemode=true;
+    state.busy=false;
+    state.premove=null;
+    state.sel=null;
+    state.anaMoves=state.game.history({verbose:true});
+    state.anaPtr=state.anaMoves.length;
+  }
+
+  mostrarBarraAnalisis(true);
+  renderBoard();
+
+  if(!motorOn){
+  if(!motor && !iniciarMotor()){
+    $('eng-line').textContent='No se pudo iniciar Stockfish.';
+    return;
+  }
+
+  motorOn=true;
+actualizarBotonEditar(true);
+}
+
+actualizarBotonMotor(true);
+$('eng-line').textContent='Analizando posición…';
+analizarPosicion();
+
+};
+
+$('movelist').addEventListener('click',e=>{
+  const p=e.target.closest('.ply[data-k]'); if(!p)return;
+  const ptr=Number(p.dataset.k)+1;
+  if(state.freemode){ irAJugada(ptr); return; }
+  verJugadaLive(ptr);
+});
+
+$('b-ana-prev').onclick=()=>irAJugada(state.anaPtr-1);
+$('b-ana-next').onclick=()=>irAJugada(state.anaPtr+1);
+
+$('b-hint').onclick=()=>{
+  if(state.freemode||state.step>=state.uci.length)return;
+  if(!state.attemptUsedHint){
+    state.attemptUsedHint=true;
+    registrarIncidenciaEntrenamiento('hint');
+  }
+  const from=state.uci[state.step].slice(0,2);
+  const c=cellOf(from); if(c){c.classList.add('sel');setStatus('idle','Pista: mueve la pieza de '+from+'.');}
+};
+
+let temporizadorSolucion=null;
+let reproduciendoSolucion=false;
+
+$('b-sol').onclick=()=>{
+  $('expl').open=true;
+  if(reproduciendoSolucion){
+    detenerSolucion();
+    setStatus('idle','Solución pausada. Puedes continuarla con Solución.');
+    return;
+  }
+
+  if(!state.attemptUsedSolution){
+    state.attemptUsedSolution=true;
+    registrarIncidenciaEntrenamiento('solution');
+  }
+  playSolution();
+};
+
+$('b-prev-top').onclick = ()=>go(-1);
+$('b-next-top').onclick = ()=>go(1);
+$('b-home').onclick=()=>{ document.querySelector('.tab[data-v="train"]').click(); };
+
+$('b-share').onclick=compartirTablero;
+
+async function compartirLogro(){
+  try{
+    const W=1080,H=1080;
+    const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    const ctx=cv.getContext('2d');
+    const gr=ctx.createLinearGradient(0,0,W,H);
+    gr.addColorStop(0,'#33271C'); gr.addColorStop(1,'#121714');
+    ctx.fillStyle=gr; ctx.fillRect(0,0,W,H);
+
+    ctx.strokeStyle='#d9a441';
+    ctx.lineWidth=6;
+    ctx.strokeRect(40,40,W-80,H-80);
+
+    ctx.textAlign='center';
+    ctx.font='120px serif'; ctx.fillText('🏆',W/2,260);
+    ctx.fillStyle='#ece6d8'; ctx.font='600 64px Georgia';
+    ctx.fillText('El Método PC2',W/2,390);
+    ctx.fillStyle='#d9a441'; ctx.font='700 150px Georgia';
+    ctx.fillText(solved.size,W/2,590);
+    ctx.fillStyle='#ece6d8'; ctx.font='500 52px Georgia';
+    ctx.fillText('ejercicios posicionales resueltos',W/2,670);
+    ctx.fillStyle='#A9B2A7'; ctx.font='40px Georgia';
+    ctx.fillText(Math.round(solved.size/PUZZLES.length*100)+'% del libro · racha actual: '+lastStreak,W/2,760);
+    ctx.fillStyle='#cf4d2e'; ctx.font='italic 42px Georgia';
+    ctx.fillText('«Un error enseña más que cien victorias.»',W/2,900);
+
+    if(window.PuenteAndroid && (PuenteAndroid.compartirImagen || PuenteAndroid.guardarImagen)){
+      const b64=cv.toDataURL('image/png').split(',')[1];
+      if(PuenteAndroid.compartirImagen)PuenteAndroid.compartirImagen(b64,'logro-pc2.png');
+      else PuenteAndroid.guardarImagen(b64,'logro-pc2.png');
+      return;
+    }
+    const blob=await new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('sin blob')),'image/png'));
+    const archivo=new File([blob],'logro-wp.png',{type:'image/png'});
+
+    if(navigator.share && (!navigator.canShare || navigator.canShare({files:[archivo]}))){
+      await navigator.share({files:[archivo],title:'Mi progreso',text:'Mi progreso en El Método PC2 ♟️'});
+    }else{
+      descargarBlob(blob,'logro-wp.png');
+      setStatus('ok','Tarjeta descargada, lista para compartir.');
+    }
+  }catch(err){
+    if(err && err.name==='AbortError')return;
+    console.error(err); setStatus('no','No pude generar la tarjeta.');
+  }
+}
+
+var ES_APK_ANDROID=(location.protocol==='file:' && location.href.indexOf('/android_asset/')!==-1);
+var pcIoModal=null;
+
+window.pcAndroidResultadoBase64=function(tipo64,mensaje64){
+  var tipo=pcDecodificarBase64Utf8(tipo64);
+  var mensaje=pcDecodificarBase64Utf8(mensaje64);
+  setStatus(tipo==='error'?'no':'ok',mensaje||'Operación completada.');
+};
+
+window.pcRecibirPortapapelesBase64=function(contenido64){
+  var contenido=pcDecodificarBase64Utf8(contenido64);
+  var area=document.getElementById('pc-io-area');
+  if(!area){setStatus('no','No encontré el cuadro donde pegar el contenido.');return;}
+  area.value=contenido;
+  area.focus();
+  try{area.setSelectionRange(area.value.length,area.value.length);}catch(e){}
+  setStatus('ok',contenido?'Contenido pegado desde el portapapeles.':'El portapapeles está vacío.');
+};
+
+window.pcRecibirArchivoAndroidBase64=function(nombre64,contenido64){
+  var nombre=pcDecodificarBase64Utf8(nombre64)||'archivo';
+  var contenido=pcDecodificarBase64Utf8(contenido64);
+  try{
+    importarTextoAjedrez(contenido);
+    var m=document.getElementById('pc-io-modal');
+    if(m)m.classList.remove('open');
+    setStatus('ok','Importé correctamente '+nombre+'.');
+  }catch(error){
+    console.error(error);
+    setStatus('no','No pude importar '+nombre+': revisa que sea un PGN o FEN válido.');
+  }
+};
+
+function asegurarModalIntercambio(){
+  if(pcIoModal)return pcIoModal;
+  var fondo=document.createElement('div');
+  fondo.className='pc-io-bg';fondo.id='pc-io-modal';
+  fondo.innerHTML=''
+    +'<div class="pc-io-box" role="dialog" aria-modal="true">'
+    +'<div class="pc-io-head"><div><h3 id="pc-io-title">Intercambiar partida</h3><p id="pc-io-sub"></p></div>'
+    +'<button type="button" class="pc-io-close" id="pc-io-x" aria-label="Cerrar">✕</button></div>'
+    +'<div class="pc-io-name" id="pc-io-name"></div>'
+    +'<textarea class="pc-io-area" id="pc-io-area" spellcheck="false"></textarea>'
+    +'<div class="pc-io-actions" id="pc-io-actions"></div>'
+    +'<p class="pc-io-help" id="pc-io-help"></p>'
+    +'</div>';
+  document.body.appendChild(fondo);
+  fondo.querySelector('#pc-io-x').onclick=function(){fondo.classList.remove('open');};
+  fondo.addEventListener('click',function(e){if(e.target===fondo)fondo.classList.remove('open');});
+  pcIoModal=fondo;return fondo;
+}
+
+function copiarTextoSeguro(texto,area){
+  if(window.PuenteAndroid && PuenteAndroid.copiarPortapapeles){
+    try{PuenteAndroid.copiarPortapapeles(String(texto||''));return true;}catch(e){console.error(e);}
+  }
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(String(texto||'')).then(function(){setStatus('ok','Contenido copiado.');}).catch(function(){
+        try{area.focus();area.select();area.setSelectionRange(0,area.value.length);var ok=document.execCommand('copy');setStatus(ok?'ok':'free',ok?'Contenido copiado.':'Mantén pulsado el texto y elige Copiar.');}
+        catch(e2){setStatus('free','Mantén pulsado el texto y elige Copiar.');}
+      });return true;
+    }
+    area.focus();area.select();area.setSelectionRange(0,area.value.length);
+    var ok=document.execCommand('copy');if(ok){setStatus('ok','Contenido copiado.');return true;}
+  }catch(e){}
+  setStatus('free','Mantén pulsado el texto y elige Copiar.');return false;
+}
+
+function mostrarExportacionTexto(texto,nombre){
+  var m=asegurarModalIntercambio(),area=m.querySelector('#pc-io-area');
+  var esPgn=/\.pgn$/i.test(nombre);
+  m.querySelector('#pc-io-title').textContent='Exportar '+(esPgn?'PGN':'FEN');
+  m.querySelector('#pc-io-sub').textContent='Guarda un archivo real, compártelo o copia su contenido.';
+  m.querySelector('#pc-io-name').textContent='Nombre del archivo: '+nombre;
+  area.readOnly=true;area.value=texto;
+  m.querySelector('#pc-io-help').textContent='«Guardar archivo» permite elegir la carpeta. «Compartir archivo» envía el archivo completo.';
+  var acts=m.querySelector('#pc-io-actions');acts.innerHTML='';
+  var guardar=document.createElement('button');guardar.className='btn primary';guardar.type='button';guardar.textContent='Guardar archivo';
+  guardar.onclick=function(){
+    if(window.PuenteAndroid&&PuenteAndroid.guardarArchivo)PuenteAndroid.guardarArchivo(nombre,texto);
+    else descargarBlob(new Blob([texto],{type:esPgn?'application/x-chess-pgn':'text/plain'}),nombre);
+  };acts.appendChild(guardar);
+  var compartir=document.createElement('button');compartir.className='btn';compartir.type='button';compartir.textContent='Compartir archivo';
+  compartir.onclick=function(){
+    if(window.PuenteAndroid&&PuenteAndroid.compartirArchivo){PuenteAndroid.compartirArchivo(nombre,texto);return;}
+    if(navigator.share){try{var tipo=esPgn?'application/x-chess-pgn':'text/plain';var archivo=new File([texto],nombre,{type:tipo});if(!navigator.canShare||navigator.canShare({files:[archivo]})){navigator.share({title:nombre,files:[archivo]}).catch(function(err){if(!err||err.name!=='AbortError')copiarTextoSeguro(texto,area);});return;}}catch(e){}}
+    copiarTextoSeguro(texto,area);
+  };acts.appendChild(compartir);
+  var copiar=document.createElement('button');copiar.className='btn';copiar.type='button';copiar.textContent='Copiar contenido';copiar.onclick=function(){copiarTextoSeguro(texto,area);};acts.appendChild(copiar);
+  m.classList.add('open');setTimeout(function(){area.scrollTop=0;},30);
+}
+
+function mostrarImportacionTexto(){
+  var m=asegurarModalIntercambio(),area=m.querySelector('#pc-io-area');
+  m.querySelector('#pc-io-title').textContent='Importar PGN o FEN';
+  m.querySelector('#pc-io-sub').textContent='Elige un archivo o pega la partida o posición.';
+  m.querySelector('#pc-io-name').textContent='Admite PGN, FEN y JSON de progreso';
+  area.readOnly=false;area.value='';area.placeholder='Pega aquí el contenido…';
+  m.querySelector('#pc-io-help').textContent='La importación de archivo usa el selector nativo de Android.';
+  var acts=m.querySelector('#pc-io-actions');acts.innerHTML='';
+  var archivo=document.createElement('button');archivo.className='btn primary';archivo.type='button';archivo.textContent='Importar archivo';
+  archivo.onclick=function(){if(window.PuenteAndroid&&PuenteAndroid.seleccionarArchivo)PuenteAndroid.seleccionarArchivo();else{$('filein').value='';$('filein').click();}};acts.appendChild(archivo);
+  var imp=document.createElement('button');imp.className='btn';imp.type='button';imp.textContent='Importar texto';
+  imp.onclick=function(){try{importarTextoAjedrez(area.value);m.classList.remove('open');}catch(error){console.error(error);setStatus('no','No pude importar: revisa que sea un PGN o FEN válido.');}};acts.appendChild(imp);
+  var pegar=document.createElement('button');pegar.className='btn';pegar.type='button';pegar.textContent='Pegar contenido';
+  pegar.onclick=function(){
+    if(window.PuenteAndroid&&PuenteAndroid.pegarPortapapeles){try{PuenteAndroid.pegarPortapapeles();return;}catch(e){console.error(e);}}
+    if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(function(t){area.value=t;area.focus();setStatus('ok',t?'Contenido pegado.':'El portapapeles está vacío.');}).catch(function(){area.focus();setStatus('free','Mantén pulsado dentro del cuadro y elige Pegar.');});
+    else{area.focus();setStatus('free','Mantén pulsado dentro del cuadro y elige Pegar.');}
+  };acts.appendChild(pegar);
+  m.classList.add('open');setTimeout(function(){area.focus();},80);
+}
+
+function descargarArchivo(texto, nombre){
+  if(ES_APK_ANDROID){mostrarExportacionTexto(texto,nombre);return;}
+  var blob=new Blob([texto],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),enlace=document.createElement('a');
+  enlace.href=url;enlace.download=nombre;document.body.appendChild(enlace);enlace.click();enlace.remove();setTimeout(function(){URL.revokeObjectURL(url);},0);
+}
+
+async function crearBlobTableroCompartible(){
+  const estilos=getComputedStyle(document.documentElement);
+  const bg=estilos.getPropertyValue('--bg').trim() || '#1b211e';
+  const ink=estilos.getPropertyValue('--ink').trim() || '#ece6d8';
+  const muted=estilos.getPropertyValue('--muted').trim() || '#98a39a';
+  const light=estilos.getPropertyValue('--light').trim() || '#eeeed2';
+  const dark=estilos.getPropertyValue('--dark').trim() || '#769656';
+  const panel=estilos.getPropertyValue('--panel').trim() || '#252e29';
+  const frame='#2c352f';
+  const highlight='rgba(255,235,59,.42)';
+
+  const W=1200;
+  const H=1400;
+  const boardSize=960;
+  const sq=boardSize/8;
+  const boardX=(W-boardSize)/2;
+  const boardY=250;
+
+  const canvas=document.createElement('canvas');
+  canvas.width=W;
+  canvas.height=H;
+  const ctx=canvas.getContext('2d');
+
+  ctx.fillStyle=bg;
+  ctx.fillRect(0,0,W,H);
+
+ ctx.fillStyle=ink;
+  ctx.font='600 54px Georgia';
+  ctx.fillText('Ejercicio '+curr().n, 80, 90);
+
+  ctx.fillStyle=muted;
+  ctx.font='500 28px system-ui, sans-serif';
+  ctx.fillText($('toplay').textContent.trim(), 80, 132);
+
+  const chipTxt=$('chip').textContent.trim();
+  ctx.font='600 24px system-ui, sans-serif';
+  const chipW=ctx.measureText(chipTxt).width + 30;
+  ctx.fillStyle=panel;
+  ctx.fillRect(80,155,chipW,42);
+  ctx.fillStyle=ink;
+  ctx.fillText(chipTxt,95,183);
+
+  ctx.fillStyle=frame;
+  ctx.fillRect(boardX-18,boardY-18,boardSize+36,boardSize+36);
+
+  for(let y=0;y<8;y++){
+    for(let x=0;x<8;x++){
+      ctx.fillStyle=((x+y)%2===0)?light:dark;
+      ctx.fillRect(boardX+x*sq,boardY+y*sq,sq,sq);
+    }
+  }
+
+  const ult=state.lastMove || ultimoMovimientoDe(state.game);
+  if(ult){
+    [ult.from, ult.to].forEach(casilla=>{
+      const p=casillaAPosicionCanvas(casilla,state.orient);
+      ctx.fillStyle=highlight;
+      ctx.fillRect(boardX+p.x*sq,boardY+p.y*sq,sq,sq);
+    });
+  }
+
+  const matriz=state.game.board();
+  const ranks=state.orient==='w' ? [0,1,2,3,4,5,6,7] : [7,6,5,4,3,2,1,0];
+  const files=state.orient==='w' ? [0,1,2,3,4,5,6,7] : [7,6,5,4,3,2,1,0];
+
+  for(let y=0;y<8;y++){
+    for(let x=0;x<8;x++){
+      const pieza=matriz[ranks[y]][files[x]];
+      if(!pieza) continue;
+
+      const clave=(pieza.color==='w'?'w':'b')+pieza.type.toUpperCase();
+      const img=await svgAImagen(PIECES[clave]);
+
+      ctx.drawImage(
+        img,
+        boardX+x*sq+sq*.07,
+        boardY+y*sq+sq*.07,
+        sq*.86,
+        sq*.86
+      );
+    }
+  }
+
+  return await new Promise((resolve,reject)=>{
+
+    canvas.toBlob(blob=>{
+      if(blob) resolve(blob);
+      else reject(new Error('No se pudo generar la imagen.'));
+    },'image/png');
+  });
+}
+
+var compartirCache=null;
+function compartirTablero(){
+  const n=curr().n;
+  const enlace=pcEnlaceEjercicio(2,n);
+  const texto='Ejercicio '+n+' · El Método PC2\n\n'+enlace;
+  const nombre='woodpecker-ejercicio-'+n+'.png';
+  const clave=n+'|'+(state.game?state.game.fen():'')+'|'+state.orient;
+
+  function enviar(blob){
+    if(window.PuenteAndroid && (PuenteAndroid.compartirImagen || PuenteAndroid.guardarImagen)){
+      return new Promise(function(resolve,reject){
+        const lector=new FileReader();
+        lector.onload=function(){
+          try{
+            const b64=String(lector.result).split(',')[1];
+            if(PuenteAndroid.compartirImagen)PuenteAndroid.compartirImagen(b64,nombre);
+            else PuenteAndroid.guardarImagen(b64,nombre);
+            resolve();
+          }catch(e){reject(e);}
+        };
+        lector.onerror=reject; lector.readAsDataURL(blob);
+      });
+    }
+    const archivo=new File([blob],nombre,{type:'image/png'});
+    if(navigator.share && (!navigator.canShare || navigator.canShare({files:[archivo]}))){
+      // imagen + texto con el enlace al ejercicio
+      return navigator.share({files:[archivo],title:'Ejercicio '+n,text:texto});
+    }
+    if(navigator.share){
+      // el navegador no comparte imágenes: descarga la imagen y comparte el enlace
+      descargarBlob(blob,nombre);
+      return navigator.share({title:'Ejercicio '+n,text:texto,url:enlace});
+    }
+    descargarBlob(blob,nombre);
+    return pcCopiarTexto(enlace).then(function(ok){
+      pcAviso(ok?'Imagen descargada · enlace del ejercicio copiado':'Imagen descargada');
+    });
+  }
+  function fallo(err){
+    if(err && err.name==='AbortError') return;          // la persona cerró el menú
+    if(err && err.name==='NotAllowedError'){
+      // Safari pide que el menú se abra en el mismo toque: el segundo toque ya es inmediato
+      pcAviso('Toca Compartir otra vez para enviarlo');
+      return;
+    }
+    console.error(err);
+    pcAviso('No se pudo compartir. Inténtalo de nuevo.');
+  }
+
+  // imagen ya preparada (por ejemplo, en el segundo toque): se comparte en el mismo toque
+  if(compartirCache && compartirCache.clave===clave){
+    try{ return Promise.resolve(enviar(compartirCache.blob)).catch(fallo); }catch(e){ fallo(e); return Promise.resolve(); }
+  }
+  return crearBlobTableroCompartible().then(function(blob){
+    compartirCache={clave:clave,blob:blob};
+    return enviar(blob);
+  }).catch(fallo);
+}
+
+$('b-export').onclick=()=>{
+  if(!state.game)return;
+
+  let pgn=state.game.pgn({
+    newline_char:'\n',
+    max_width:0
+  }).trimEnd();
+
+  if(!state.game.history().length && pgn){
+    pgn+='\n\n*';
+  }
+
+  if(!pgn){
+    pgn='*';
+  }
+
+  descargarArchivo(pgn+'\n', 'LA-Ejercicio-'+curr().n+'.pgn');
+
+  setStatus('ok','Exporté la partida en formato PGN.');
+};
+
+$('b-export-fen').onclick=()=>{
+  if(!state.game)return;
+
+ descargarArchivo(state.game.fen()+'\n', 'LA-Ejercicio-'+curr().n+'.fen');
+
+  setStatus('ok','Exporté la posición actual en formato FEN.');
+};
+
+$('b-import').onclick=function(){
+  if(ES_APK_ANDROID){mostrarImportacionTexto();return;}
+  $('filein').value='';$('filein').click();
+};
+
+$('filein').onchange=e=>{
+  const archivo=e.target.files[0];
+
+  if(!archivo)return;
+
+  const lector=new FileReader();
+
+  lector.onload=()=>{
+    try{
+      importarTextoAjedrez(lector.result);
+    }catch(error){
+      console.error(error);
+
+      alert(
+        'No pude importar el archivo. Verifico que sea un PGN, FEN o JSON de progreso válido.'
+      );
+    }finally{
+      $('filein').value='';
+    }
+  };
+
+  lector.onerror=()=>{
+    alert('No pude leer el archivo seleccionado.');
+    $('filein').value='';
+  };
+
+  lector.readAsText(archivo,'UTF-8');
+};
+
+$('aviso-modal').addEventListener('click', e=>{
+  if(e.target.id==='aviso-modal' || e.target.id==='aviso-ok'){
+    $('aviso-modal').classList.remove('open');
+  }
+});
+
+$('hist-modal').addEventListener('click', e=>{
+  if(e.target.id==='hist-modal'){ $('hist-modal').classList.remove('open'); return; }
+
+  const b=e.target.closest('button');
+  if(!b) return;
+
+if(b.id==='b-hist-close'){
+    $('hist-modal').classList.remove('open');
+    state.histTodo=false;
+  }
+  else if(b.id==='b-hist-todo'){
+    state.histTodo=true;
+    renderHistorial();
+  }
+
+  else if(b.id==='b-hist-reset'){
+    pedirConfirmacion('¿Resetear el historial de fechas? Tu conteo de resueltos se mantiene.', ()=>{
+      try{ localStorage.setItem('wp2_solved_at_backup', JSON.stringify(solvedAt)); }catch(err){}
+      try{ localStorage.setItem('wp2_hist_log_backup', JSON.stringify(histLog)); }catch(err){}
+      marcarCorteHistorial(Date.now()); solvedAt={}; saveSolvedAt(); histLog=[]; saveHistLog(); renderHistorial();
+
+    });
+  }
+  else if(b.id==='b-hist-recover'){
+    let backup=null;
+    try{ const r=localStorage.getItem('wp2_hist_log_backup'); backup=r?JSON.parse(r):null; }catch(err){}
+    if(!backup || !Object.keys(backup).length){ setStatus('no','No hay ninguna copia de historial para recuperar.'); return; }
+    pedirConfirmacion('¿Recuperar el historial desde la última copia guardada?', ()=>{
+      marcarCorteHistorial(0); histLog=backup; saveHistLog(); renderHistorial();
+    });
+  }
+});
+
+let graficaModo='sem';
+$('g-sem').onclick=()=>{graficaModo='sem';$('g-sem').classList.add('active');$('g-dia').classList.remove('active');renderGrafica();};
+$('g-dia').onclick=()=>{graficaModo='dia';$('g-dia').classList.add('active');$('g-sem').classList.remove('active');renderGrafica();};
+
+$('b-hist-open').onclick=()=>{ renderHistorial(); renderGrafica(); $('hist-modal').classList.add('open'); };
+
+let trainingGoal=(()=>{const n=parseInt(localStorage.getItem('wp2_daily_goal'),10);return n>=5&&n<=50?n:10;})();
+let errorBook=loadErrorBook();
+
+function fechaClave(ts){
+  const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function resueltosHoy(){
+  const hoy=fechaClave(Date.now());return new Set(histLog.filter(e=>fechaClave(e.t)===hoy).map(e=>e.n)).size;
+}
+function rachaDeDias(){
+  const dias=new Set(histLog.map(e=>fechaClave(e.t)));let cursor=new Date();cursor.setHours(0,0,0,0);
+  if(!dias.has(fechaClave(cursor.getTime())))cursor.setDate(cursor.getDate()-1);
+  let racha=0;
+  while(dias.has(fechaClave(cursor.getTime()))){racha++;cursor.setDate(cursor.getDate()-1);}
+  return racha;
+}
+function erroresPendientes(){
+  return Object.values(errorBook).filter(e=>!e.mastered).sort((a,b)=>(b.last||0)-(a.last||0));
+}
+function numeroRecomendado(){
+  const pendientes=erroresPendientes();
+  if(pendientes.length)return pendientes[0].n;
+  if(!PUZZLES.length)return null;
+  const actual=curr()?curr().n:1;
+  const orden=[...PUZZLES].sort((a,b)=>{
+    const da=(a.n-actual+PUZZLES.length)%PUZZLES.length,db=(b.n-actual+PUZZLES.length)%PUZZLES.length;
+    return da-db;
+  });
+  const libre=orden.find(p=>!solved.has(p.n));return (libre||orden[0]).n;
+}
+function renderPlanEntrenamiento(){
+  const hoy=resueltosHoy(),pendientes=erroresPendientes(),pct=Math.min(1,hoy/trainingGoal);
+  $('plan-today').textContent=hoy;$('plan-goal').textContent=trainingGoal;$('plan-goal-label').textContent='de '+trainingGoal+' hoy';
+  $('goal-ring').style.setProperty('--goal',(pct*360)+'deg');
+  $('plan-day-streak').textContent=rachaDeDias();
+  $('plan-unresolved').textContent=Math.max(0,PUZZLES.length-solved.size);
+  $('plan-errors').textContent=pendientes.length;
+  const recomendado=numeroRecomendado();
+  $('plan-next-title').textContent=pendientes.length?'Repasa el ejercicio '+recomendado:'Continúa construyendo patrones';
+  $('plan-next-text').textContent=pendientes.length
+    ?'Esta posición está en tu cuaderno porque tuvo un error, una pista o la solución vista. Dos resoluciones limpias la marcarán como dominada.'
+    :'No tienes errores pendientes. El sistema te propondrá el siguiente ejercicio aún no resuelto.';
+  $('plan-message').textContent=hoy>=trainingGoal?'Meta diaria completada':'Llevas '+hoy+' de '+trainingGoal+' ejercicios únicos hoy';
+  const list=$('error-list');
+  if(!pendientes.length){list.innerHTML='<div class="error-empty">Tu cuaderno está limpio. Los ejercicios difíciles aparecerán aquí automáticamente.</div>';return;}
+  list.innerHTML=pendientes.slice(0,12).map(e=>{
+    const causa=[];if(e.errors)causa.push(e.errors+' error'+(e.errors===1?'':'es'));if(e.hints)causa.push(e.hints+' pista'+(e.hints===1?'':'s'));if(e.solutions)causa.push(e.solutions+' solución'+(e.solutions===1?'':'es'));
+    return '<button class="error-item" type="button" data-error-n="'+e.n+'"><span class="error-number">'+e.n+'</span><span class="error-copy"><strong>Ejercicio '+e.n+'</strong><span>'+causa.join(' · ')+'</span></span><span class="error-score">'+(e.clean||0)+'/2 limpias</span></button>';
+  }).join('');
+}
+function abrirWorkspace(id){
+  const fondo=$(id);if(!fondo)return;
+  fondo.classList.add('open');fondo.setAttribute('aria-hidden','false');document.body.classList.add('workspace-open');
+  fondo.scrollTop=0;
+  const panel=fondo.querySelector('.workspace-shell');if(panel)panel.scrollTop=0;
+  requestAnimationFrame(()=>{fondo.scrollTop=0;if(panel)panel.scrollTop=0;});
+}
+function cerrarWorkspace(id){$(id).classList.remove('open');$(id).setAttribute('aria-hidden','true');if(!document.querySelector('.workspace-bg.open'))document.body.classList.remove('workspace-open');}
+function irDesdePlan(n){if(!n)return;cerrarWorkspace('gift-modal');document.querySelector('.tab[data-v="train"]').click();jumpToNumber(n);}
+
+$('b-gift').onclick=()=>{renderPlanEntrenamiento();abrirWorkspace('gift-modal');};
+$('b-gift-close').onclick=()=>cerrarWorkspace('gift-modal');
+$('gift-modal').addEventListener('click',e=>{if(e.target.id==='gift-modal')cerrarWorkspace('gift-modal');});
+$('plan-continue').onclick=()=>irDesdePlan(parseInt(localStorage.getItem('wp2_ultimo'),10)||(curr()&&curr().n));
+$('plan-recommended').onclick=()=>irDesdePlan(numeroRecomendado());
+$('plan-errors-start').onclick=()=>{const e=erroresPendientes()[0];if(e)irDesdePlan(e.n);};
+$('error-list').onclick=e=>{const b=e.target.closest('[data-error-n]');if(b)irDesdePlan(Number(b.dataset.errorN));};
+$('b-goal-minus').onclick=()=>{trainingGoal=Math.max(5,trainingGoal-5);localStorage.setItem('wp2_daily_goal',trainingGoal);renderPlanEntrenamiento();};
+$('b-goal-plus').onclick=()=>{trainingGoal=Math.min(50,trainingGoal+5);localStorage.setItem('wp2_daily_goal',trainingGoal);renderPlanEntrenamiento();};
+
+const NOMBRE_PIEZA={p:'peón',n:'caballo',b:'alfil',r:'torre',q:'dama',k:'rey'};
+/* Nombre de la pieza con su artículo: «el alfil», «la torre»; «un alfil», «una torre» */
+function conArticulo(t){return (t==='r'||t==='q'?'la ':'el ')+NOMBRE_PIEZA[t];}
+function conUn(t){return (t==='r'||t==='q'?'una ':'un ')+NOMBRE_PIEZA[t];}
+const VALOR_PIEZA={p:1,n:3,b:3,r:5,q:9,k:0};
+const DIR_CABALLO=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]];
+const DIR_REY=[[1,1],[1,0],[1,-1],[0,1],[0,-1],[-1,1],[-1,0],[-1,-1]];
+const DIR_ALFIL=[[1,1],[1,-1],[-1,1],[-1,-1]];
+const DIR_TORRE=[[1,0],[-1,0],[0,1],[0,-1]];
+function sanEspanol(s){const M={K:'R',Q:'D',R:'T',B:'A',N:'C'};return String(s||'').replace(/^[KQRBN]/,c=>M[c]).replace(/=([QRBN])/,(t,c)=>'='+M[c]);}
+function ladoNombre(c){return c==='w'?'las blancas':'las negras';}
+function ladoTitulo(c){return c==='w'?'Blancas':'Negras';}
+function archivoN(sq){return FILES.indexOf(sq[0]);}
+function filaN(sq){return Number(sq[1]);}
+function sqXY(x,y){return x>=0&&x<8&&y>=1&&y<=8?FILES[x]+y:null;}
+function esCentro(sq){return ['c4','d4','e4','f4','c5','d5','e5','f5'].includes(sq);}
+function esCentroFuerte(sq){return ['d4','e4','d5','e5'].includes(sq);}
+function esBorde(sq){return sq[0]==='a'||sq[0]==='h'||sq[1]==='1'||sq[1]==='8';}
+function nombreFlanco(sq){const f=archivoN(sq);return f<=2?'flanco de dama':f>=5?'flanco de rey':'centro';}
+function piezasDe(game){const r=[];const b=game.board();for(let y=0;y<8;y++)for(let x=0;x<8;x++){const p=b[y][x];if(p)r.push({type:p.type,color:p.color,sq:FILES[x]+(8-y)});}return r;}
+function material(game,color){return piezasDe(game).filter(p=>p.color===color).reduce((a,p)=>a+VALOR_PIEZA[p.type],0);}
+function balanceMaterial(game,color){const e=color==='w'?'b':'w';return material(game,color)-material(game,e);}
+function peonesEnArchivo(game,file,color){return piezasDe(game).filter(p=>p.type==='p'&&p.sq[0]===file&&(!color||p.color===color)).length;}
+function apoyoPeon(game,sq,color){
+  const f=archivoN(sq),r=filaN(sq),origen=r+(color==='w'?-1:1);
+  return [f-1,f+1].some(x=>x>=0&&x<8&&game.get(FILES[x]+origen)?.type==='p'&&game.get(FILES[x]+origen)?.color===color);
+}
+function atacadoPorPeon(game,sq,colorAtacante){
+  const f=archivoN(sq),r=filaN(sq),origen=r+(colorAtacante==='w'?-1:1);
+  return [f-1,f+1].some(x=>x>=0&&x<8&&game.get(FILES[x]+origen)?.type==='p'&&game.get(FILES[x]+origen)?.color===colorAtacante);
+}
+function esPeonPasado(game,sq,color){
+  const f=archivoN(sq),r=filaN(sq),enemigo=color==='w'?'b':'w';
+  return !piezasDe(game).some(p=>p.type==='p'&&p.color===enemigo&&Math.abs(archivoN(p.sq)-f)<=1&&(color==='w'?filaN(p.sq)>r:filaN(p.sq)<r));
+}
+function esPeonAislado(game,sq,color){
+  const f=archivoN(sq);return !piezasDe(game).some(p=>p.type==='p'&&p.color===color&&Math.abs(archivoN(p.sq)-f)===1);
+}
+function controlesPieza(game,sq){
+  const pc=game.get(sq);if(!pc)return [];
+  const x=archivoN(sq),y=filaN(sq),out=[];
+  const add=(nx,ny)=>{const d=sqXY(nx,ny);if(d)out.push(d);};
+  if(pc.type==='p'){
+    const dy=pc.color==='w'?1:-1;add(x-1,y+dy);add(x+1,y+dy);return out;
+  }
+  if(pc.type==='n'){DIR_CABALLO.forEach(([dx,dy])=>add(x+dx,y+dy));return out;}
+  if(pc.type==='k'){DIR_REY.forEach(([dx,dy])=>add(x+dx,y+dy));return out;}
+  const dirs=pc.type==='b'?DIR_ALFIL:pc.type==='r'?DIR_TORRE:DIR_ALFIL.concat(DIR_TORRE);
+  for(const [dx,dy] of dirs){
+    let nx=x+dx,ny=y+dy;
+    while(true){const d=sqXY(nx,ny);if(!d)break;out.push(d);if(game.get(d))break;nx+=dx;ny+=dy;}
+  }
+  return out;
+}
+function movilidadPieza(game,sq){
+  const pc=game.get(sq);if(!pc)return [];
+  return controlesPieza(game,sq).filter(d=>!game.get(d)||game.get(d).color!==pc.color);
+}
+function objetivosRivales(game,sq){
+  const pc=game.get(sq);if(!pc)return [];
+  return controlesPieza(game,sq).filter(d=>game.get(d)&&game.get(d).color!==pc.color);
+}
+function defensoresDeCasilla(game,sq,color){
+  return piezasDe(game).filter(p=>p.color===color&&p.sq!==sq&&controlesPieza(game,p.sq).includes(sq));
+}
+function listaCasillas(arr,max=6){
+  const a=[...new Set(arr)].slice(0,max);if(!a.length)return 'ninguna casilla nueva';
+  return a.length===1?a[0]:a.slice(0,-1).join(', ')+' y '+a[a.length-1];
+}
+function listaPiezasObjetivo(game,squares,max=4){
+  const a=squares.map(s=>{const p=game.get(s);return p?(conArticulo(p.type)+' de '+s):null;}).filter(Boolean).slice(0,max);
+  return a.length?a.join(', '):'ninguna pieza rival inmediata';
+}
+function estadoColumna(game,file,color){
+  const own=peonesEnArchivo(game,file,color),all=peonesEnArchivo(game,file);
+  return all===0?'abierta':own===0?'semiabierta para '+ladoNombre(color):'con peones';
+}
+function lineasLiberadas(before,after,color,excludeSq){
+  const facts=[];
+  for(const p of piezasDe(after).filter(q=>q.color===color&&['b','r','q'].includes(q.type)&&q.sq!==excludeSq)){
+    const old=before.get(p.sq)?controlesPieza(before,p.sq):[];
+    const now=controlesPieza(after,p.sq);
+    const gained=now.filter(s=>!old.includes(s));
+    if(gained.length)facts.push({piece:conArticulo(p.type),sq:p.sq,gained});
+  }
+  return facts;
+}
+function limpiarTextoFuente(texto){
+  return String(texto||'').replace(/[�]/g,'').replace(/\s+/g,' ').trim()||'(sin variantes adicionales en el ejercicio)';
+}
+function reconstruirLinea(p){
+  const game=new Chess(p.fen),moves=[];
+  for(const u of (p.u||[])){
+    const m=game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});if(!m)break;moves.push(m);
+  }
+  return {game,moves};
+}
+function resumenRespuesta(p,lineMoves){
+  if(lineMoves.length<2)return 'El ejercicio solo fija la jugada '+sanEspanol(lineMoves[0]?.san||p.ln?.[0]||'')+'; no registra una respuesta obligatoria del rival.';
+  const reply=lineMoves[1],next=lineMoves[2];
+  let t='La línea principal responde con '+sanEspanol(reply.san)+', moviendo '+conArticulo(reply.piece)+' de '+reply.from+' a '+reply.to+'.';
+  if(reply.captured)t+=' Esa respuesta captura '+conUn(reply.captured)+'.';
+  if(reply.san.includes('+')||reply.san.includes('#'))t+=' Además obliga a atender al rey.';
+  if(next)t+=' El plan continúa con '+sanEspanol(next.san)+', por lo que la primera jugada debe valorarse junto con esa continuación y no de forma aislada.';
+  return t;
+}
+function resultadoLinea(p,color,lineData){
+  const inicial=new Chess(p.fen),final=lineData.game,moves=lineData.moves;
+  const antes=balanceMaterial(inicial,color),despues=balanceMaterial(final,color),capturas=moves.filter(m=>m.captured);
+  const partes=[];
+  if(final.in_checkmate())partes.push('La variante termina en jaque mate.');
+  else if(final.in_check())partes.push('La variante termina con el rey del bando que mueve bajo jaque.');
+  if(capturas.length){
+    const txt=capturas.map(m=>sanEspanol(m.san)+' elimina '+conUn(m.captured)).slice(0,4).join('; ');
+    partes.push('Cambios concretos: '+txt+'.');
+  }
+  if(despues>antes)partes.push('El balance material de '+ladoNombre(color)+' mejora en '+(despues-antes)+' punto'+(despues-antes===1?'':'s')+'.');
+  else if(despues<antes)partes.push('La línea entrega '+(antes-despues)+' punto'+(antes-despues===1?'':'s')+' de material a cambio de actividad, estructura o iniciativa.');
+  else partes.push('El balance material permanece igual; el beneficio principal es la colocación de piezas, el espacio o la estructura.');
+  if(moves.length)partes.push('La posición registrada queda después de '+sanEspanol(moves[moves.length-1].san)+'.');
+  return partes.join(' ');
+}
+function hechosDePrimeraJugada(p,before,after,move,color){
+  const enemy=color==='w'?'b':'w',from=move.from,to=move.to,pc=conArticulo(move.piece);
+  const oldCtrl=controlesPieza(before,from),newCtrl=controlesPieza(after,to),gained=newCtrl.filter(s=>!oldCtrl.includes(s));
+  const oldMob=movilidadPieza(before,from).length,newMob=movilidadPieza(after,to).length;
+  const targets=objetivosRivales(after,to),newTargets=targets.filter(s=>!objetivosRivales(before,from).includes(s));
+  const defenders=defensoresDeCasilla(after,to,color),pawnThreat=atacadoPorPeon(after,to,enemy);
+  const released=lineasLiberadas(before,after,color,to);
+  const immediate=[];
+  immediate.push(inicialMayuscula(pc)+' pasa de '+from+' a '+to+' y desde allí dispone de '+newMob+' casillas útiles frente a '+oldMob+' antes de moverse.');
+  if(gained.length)immediate.push('Añade control sobre '+listaCasillas(gained)+'.');
+  if(newTargets.length)immediate.push('Ataca de forma nueva '+listaPiezasObjetivo(after,newTargets)+'.');
+  else if(targets.length)immediate.push('Mantiene presión directa sobre '+listaPiezasObjetivo(after,targets)+'.');
+  if(defenders.length)immediate.push('La casilla '+to+' queda respaldada por '+defenders.slice(0,3).map(d=>conArticulo(d.type)+' de '+d.sq).join(', ')+'.');
+  if(pawnThreat)immediate.push('Un peón rival puede disputar '+to+', por lo que la línea comprueba si la pieza puede permanecer allí o si el salto es temporal.');
+
+  const structural=[];
+  if(move.piece==='p'){
+    const controls=controlesPieza(after,to);
+    structural.push('El peón en '+to+' controla '+listaCasillas(controls,2)+' en el '+nombreFlanco(to)+'.');
+    if(esPeonPasado(after,to,color))structural.push('Después de la jugada es un peón pasado: no quedan peones enemigos por delante en su columna ni en las adyacentes.');
+    if(apoyoPeon(after,to,color))structural.push('Forma parte de una cadena porque otro peón propio lo sostiene.');
+    if(esPeonAislado(after,to,color))structural.push('Queda aislado, de modo que su avance debe justificarse por espacio, ruptura o apertura de líneas.');
+    const doubled=peonesEnArchivo(after,to[0],color)>1;if(doubled)structural.push('La columna '+to[0]+' queda con peones doblados; la compensación debe venir de líneas abiertas o tiempos ganados.');
+    structural.push('La columna '+to[0]+' queda '+estadoColumna(after,to[0],color)+'.');
+  }else{
+    structural.push('La pieza actúa en el '+nombreFlanco(to)+(esCentro(to)?' y participa directamente en el centro.':'.'));
+    if(esCentroFuerte(to))structural.push(to+' es una casilla central fuerte desde la que la pieza puede intervenir en ambos flancos.');
+    if(esBorde(from)&&!esBorde(to))structural.push('Abandona el borde del tablero y aumenta su radio de acción.');
+    if(move.piece==='r'||move.piece==='q')structural.push('La columna '+to[0]+' está '+estadoColumna(after,to[0],color)+'.');
+  }
+  if(released.length){
+    const r=released[0];structural.push('Al vaciar '+from+', '+r.piece+' de '+r.sq+' gana acceso a '+listaCasillas(r.gained)+'.');
+  }
+  return {immediate,structural,newCtrl,gained,targets,oldMob,newMob};
+}
+function analizarEjercicioPosicional(p){
+  const u=p&&p.u&&p.u[0];
+  if(!p||!u)return {move:'—',objective:'Lectura de la posición',summary:'Este ejercicio no contiene una primera jugada registrada.',cards:[],chips:[],line:[],source:limpiarTextoFuente(p&&p.full)};
+  const from=u.slice(0,2),to=u.slice(2,4),promotion=u[4]||'q';
+  const before=new Chess(p.fen),after=new Chess(p.fen),moving=after.get(from),color=moving?moving.color:p.o,enemy=color==='w'?'b':'w';
+  const move=after.move({from,to,promotion});
+  if(!move)return {move:(p.ln&&p.ln[0])||from+'–'+to,objective:'Jugada principal',summary:'La jugada registrada no pudo reconstruirse como legal desde el FEN. Se conserva la posición y la variante original para revisión.',cards:[],chips:[],line:p.ln||[],source:limpiarTextoFuente(p.full)};
+  const lineData=reconstruirLinea(p),facts=hechosDePrimeraJugada(p,before,after,move,color);
+  const mate=lineData.game.in_checkmate(),check=move.san.includes('+')||move.san.includes('#'),capture=!!move.captured;
+  const passed=move.piece==='p'&&esPeonPasado(after,to,color),outpost=move.piece==='n'&&esCentroFuerte(to)&&!atacadoPorPeon(after,to,enemy);
+  const openFile=(move.piece==='r'||move.piece==='q')&&estadoColumna(after,to[0],color)!=='con peones';
+  const advancedRank=color==='w'?filaN(to):9-filaN(to);
+  let objective='Mejora concreta de la coordinación';
+  if(mate)objective='Convertir la ventaja en una secuencia forzada de mate';
+  else if(passed)objective='Crear o hacer avanzar un peón pasado en '+to;
+  else if(move.piece==='p'&&capture)objective='Cambiar la estructura mediante '+sanEspanol(move.san);
+  else if(move.piece==='p'&&(esCentro(to)||advancedRank>=4))objective='Ganar espacio y preparar una ruptura con '+sanEspanol(move.san);
+  else if(outpost)objective='Instalar el caballo en el puesto avanzado '+to;
+  else if(move.piece==='n')objective='Reubicar el caballo de '+from+' a '+to+' para ampliar su influencia';
+  else if(move.piece==='b')objective='Abrir o explotar la diagonal del alfil desde '+to;
+  else if(move.piece==='r'&&openFile)objective='Activar la torre en la columna '+to[0];
+  else if(move.piece==='r')objective='Mejorar la actividad de la torre en '+to;
+  else if(move.piece==='q')objective='Coordinar la dama desde '+to+' sin perder flexibilidad';
+  else if(move.piece==='k'&&move.san.startsWith('O-O'))objective='Asegurar el rey y conectar las torres';
+  else if(move.piece==='k')objective='Activar el rey hacia '+to;
+  else if(capture)objective='Eliminar en '+to+' una pieza que sostiene la posición rival';
+  else if(check)objective='Ganar un tiempo mediante jaque y mejorar la colocación';
+
+  const exact=[];
+  exact.push(inicialMayuscula(ladoNombre(color))+' juegan '+sanEspanol(move.san)+': '+conArticulo(move.piece)+' abandona '+from+' y ocupa '+to+'.');
+  if(facts.gained.length)exact.push('La diferencia verificable es que ahora controla '+listaCasillas(facts.gained)+'.');
+  if(facts.targets.length)exact.push('Desde '+to+' presiona '+listaPiezasObjetivo(after,facts.targets)+'.');
+  if(move.piece==='p')exact.push('El avance cambia las casillas '+listaCasillas(controlesPieza(after,to),2)+' y la estructura del '+nombreFlanco(to)+'.');
+  if(check)exact.push('La jugada se realiza con jaque, por lo que el rival no puede ignorarla.');
+  const summary=exact.join(' ');
+
+  const cards=[
+    {icon:'◎',title:'Efecto inmediato de '+sanEspanol(move.san),facts:facts.immediate},
+    {icon:'⌁',title:'Estructura, líneas y casillas',facts:facts.structural},
+    {icon:'↩',title:'Respuesta principal del rival',facts:[resumenRespuesta(p,lineData.moves)]},
+    {icon:'◇',title:'Qué consigue la variante',facts:[resultadoLinea(p,color,lineData)]}
+  ];
+  const chips=[LV[p.lv]||p.lv,ladoTitulo(color),sanEspanol(move.san),nombreFlanco(to)];
+  if(passed)chips.push('peón pasado');if(outpost)chips.push('puesto avanzado');if(openFile)chips.push('columna útil');if(check)chips.push('con jaque');if(capture)chips.push('captura');
+  return {move:sanEspanol(move.san),objective,summary,cards,chips:[...new Set(chips.filter(Boolean))],line:(p.ln||lineData.moves.map(m=>m.san)).map(sanEspanol),source:limpiarTextoFuente(p.full)};
+}
+function renderTableroExplicacion(p){
+  const el=$('explain-board');if(!el)return;
+  const game=new Chess(p.fen),board=game.board(),orient=p.o||'w';
+  const ranks=orient==='w'?[0,1,2,3,4,5,6,7]:[7,6,5,4,3,2,1,0];
+  const files=orient==='w'?[0,1,2,3,4,5,6,7]:[7,6,5,4,3,2,1,0];
+  let html='';
+  for(const r of ranks)for(const f of files){
+    const sq=FILES[f]+(8-r),pc=board[r][f],light=(r+f)%2===0;
+    const edgeBottom=orient==='w'?r===7:r===0,edgeLeft=orient==='w'?f===0:f===7;
+    html+='<div class="ex-sq '+(light?'l':'d')+'" data-sq="'+sq+'">';
+    if(pc)html+='<span class="ex-pc">'+PIECES[(pc.color==='w'?'w':'b')+pc.type.toUpperCase()]+'</span>';
+    if(edgeBottom)html+='<span class="ex-coord f">'+FILES[f]+'</span>';
+    if(edgeLeft)html+='<span class="ex-coord r">'+(8-r)+'</span>';
+    html+='</div>';
+  }
+  el.innerHTML=html;
+  el.setAttribute('aria-label','Posición inicial del ejercicio '+p.n+', juegan '+(p.o==='w'?'blancas':'negras'));
+  $('explain-board-meta').innerHTML='<span>Juegan '+(p.o==='w'?'blancas':'negras')+'</span><span>Orientación '+(orient==='w'?'blancas':'negras')+'</span><span>Ejercicio '+p.n+'</span>';
+  $('explain-fen').textContent='FEN: '+p.fen;
+}
+function renderExplicacion(){
+  const p=curr();if(!p)return;const x=analizarEjercicioPosicional(p);
+  $('explain-kicker').textContent='EJERCICIO '+p.n+' · '+(LV[p.lv]||p.lv);
+  $('explain-subtitle').textContent=p.ev||'';
+  $('explain-move').textContent=x.move;$('explain-objective').textContent=x.objective;$('explain-summary').textContent=x.summary;
+  $('explain-chips').innerHTML=x.chips.map(c=>'<span class="explain-chip">'+c+'</span>').join('');
+  $('explain-grid').innerHTML=x.cards.map(c=>'<article class="explain-card"><span class="card-icon">'+c.icon+'</span><h4>'+c.title+'</h4><ul class="explain-fact-list">'+c.facts.map(f=>'<li>'+f+'</li>').join('')+'</ul></article>').join('');
+  $('explain-line').innerHTML=x.line.length?x.line.map((m,i)=>'<span class="line-token '+(i===0?'key':'')+'">'+(i%2===0?Math.floor(i/2)+1+'. ':'')+m+'</span>').join(''):'<span class="error-empty">Sin línea registrada.</span>';
+  $('explain-source').textContent=x.source;
+  renderTableroExplicacion(p);
+}
+
+let explainThemeMode=localStorage.getItem('wp2_explain_theme')||'system';
+const explainMedia=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+function aplicarTemaExplicacion(mode=explainThemeMode){
+  explainThemeMode=['light','dark','system'].includes(mode)?mode:'system';
+  const resolved=explainThemeMode==='system'?(explainMedia&&explainMedia.matches?'dark':'light'):explainThemeMode;
+  const modal=$('explain-modal');if(!modal)return;
+  modal.dataset.themeMode=explainThemeMode;modal.dataset.resolvedTheme=resolved;
+  modal.querySelectorAll('[data-explain-theme]').forEach(b=>{const active=b.dataset.explainTheme===explainThemeMode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',active?'true':'false');});
+}
+$('explain-theme-switch').onclick=e=>{const b=e.target.closest('[data-explain-theme]');if(!b)return;explainThemeMode=b.dataset.explainTheme;localStorage.setItem('wp2_explain_theme',explainThemeMode);aplicarTemaExplicacion();};
+if(explainMedia){const onSystemChange=()=>{if(explainThemeMode==='system')aplicarTemaExplicacion();};if(explainMedia.addEventListener)explainMedia.addEventListener('change',onSystemChange);else if(explainMedia.addListener)explainMedia.addListener(onSystemChange);}
+aplicarTemaExplicacion();
+
+let explainHistoryActive=false;
+function abrirExplicacion(){
+  renderExplicacion();
+  aplicarTemaExplicacion();
+  abrirWorkspace('explain-modal');
+  if(!explainHistoryActive){
+    history.pushState(Object.assign({},history.state||{},{wp2ExplainOpen:true}),'',location.href);
+    explainHistoryActive=true;
+  }
+}
+function cerrarExplicacion(desdeAtras=false){
+  const modal=$('explain-modal');
+  if(!modal||!modal.classList.contains('open'))return;
+  cerrarWorkspace('explain-modal');
+  if(explainHistoryActive){
+    explainHistoryActive=false;
+    if(!desdeAtras)history.back();
+  }
+}
+$('b-explain').onclick=abrirExplicacion;
+$('b-explain-close').onclick=()=>cerrarExplicacion(false);
+$('explain-modal').addEventListener('click',e=>{if(e.target.id==='explain-modal')cerrarExplicacion(false);});
+window.addEventListener('popstate',()=>{
+  if($('explain-modal').classList.contains('open')){
+    explainHistoryActive=false;
+    cerrarExplicacion(true);
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if($('explain-modal').classList.contains('open'))cerrarExplicacion(false);
+    else if($('gift-modal').classList.contains('open'))cerrarWorkspace('gift-modal');
+  }
+});
+
+let bannerAnim=null;
+let bannerOculto=localStorage.getItem('wp_banner')!=='0'; /* oculta por defecto: «Mostrar» queda listo */
+aplicarBanner(bannerOculto);
+/* misma elección en las otras secciones abiertas de este dispositivo (sin animar: no están a la vista) */
+window.addEventListener('storage',e=>{if(e&&e.key==='wp_banner'){const o=e.newValue!=='0';if(o!==bannerOculto){bannerOculto=o;aplicarBanner(o,false);}}});
+$('b-banner').onclick=()=>{
+  bannerOculto=!bannerOculto;
+  localStorage.setItem('wp_banner',bannerOculto?'1':'0');
+  aplicarBanner(bannerOculto,true);
+};
+
+$('hist-list').onclick=e=>{
+  const x=e.target.closest('.hist-x');
+  if(x){
+    const t=Number(x.dataset.del);
+    anotarBorradoHistorial(t);
+    histLog=histLog.filter(en=>en.t!==t);
+    saveHistLog(); renderHistorial();
+    return;
+  }
+  const fila=e.target.closest('.hist-row');
+  if(fila){ $('hist-modal').classList.remove('open'); document.querySelector('.tab[data-v="train"]').click(); jumpToNumber(fila.dataset.n); }
+};
+
+document.querySelectorAll('#tabs .tab').forEach(t=>t.onclick=()=>{
+
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  $('v-'+t.dataset.v).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT') return;
+  if(!$('v-train').classList.contains('active')) return;
+
+  const k=e.key.toLowerCase();
+
+  if(e.key==='ArrowRight'){
+    if(state.freemode){
+      e.preventDefault();
+      if(state.anaMoves) irAJugada(state.anaPtr+1);
+    }else{
+      go(1);
+    }
+  }
+
+  else if(e.key==='ArrowLeft'){
+    if(state.freemode){
+      e.preventDefault();
+      if(state.anaMoves) irAJugada(state.anaPtr-1);
+    }else{
+      go(-1);
+    }
+  }
+
+  else if(k==='h'){$('b-hint').click();}
+  else if(k==='s'){$('b-sol').click();}
+  else if(k==='r'){$('b-reset').click();}
+  else if(k==='f'){$('b-flip').click();}
+  else if(k==='e'){$('b-explain').click();}
+});
+
+let soundOn = localStorage.getItem('wp2_sound')!=='0';
+let audioCtx=null;
+
+const AUDIOS={
+  move:    new Audio('Move.mp3'),
+  capture: new Audio('Capture.mp3'),
+  error:   new Audio('Error.mp3')
+};
+
+$('b-sound').onclick=()=>{
+  soundOn=!soundOn;
+  localStorage.setItem('wp2_sound', soundOn?'1':'0');
+  $('ico-sound-on').style.display = soundOn?'block':'none';
+  $('ico-sound-off').style.display = soundOn?'none':'block';
+  $('txt-sound').textContent = soundOn?'Sonido':'Silencio'; $('b-sound').setAttribute('aria-label',soundOn?'Sonido':'Silencio'); $('b-sound').title=soundOn?'Sonido':'Silencio';
+};
+$('ico-sound-on').style.display = soundOn?'block':'none';
+$('ico-sound-off').style.display = soundOn?'none':'block';
+$('txt-sound').textContent = soundOn?'Sonido':'Silencio'; $('b-sound').setAttribute('aria-label',soundOn?'Sonido':'Silencio'); $('b-sound').title=soundOn?'Sonido':'Silencio';
+
+$('b-random').onclick=()=>{ $('random-modal').classList.add('open'); };
+$('random-modal').addEventListener('click',e=>{
+  if(e.target.id==='random-modal' || e.target.id==='b-random-close'){
+    $('random-modal').classList.remove('open'); return;
+  }
+  const b=e.target.closest('button[data-rl]');
+  if(!b) return;
+  const nivel=b.dataset.rl;
+  $('random-modal').classList.remove('open');
+  const grupo = nivel==='all' ? PUZZLES : PUZZLES.filter(p=>p.lv===nivel);
+  const elegido = grupo[Math.floor(Math.random()*grupo.length)];
+  jumpToNumber(elegido.n);
+});
+
+buildList();
+if(navigator.storage && navigator.storage.persist){ navigator.storage.persist(); }
+document.addEventListener('gesturestart', e=>e.preventDefault());
+document.addEventListener('dblclick', e=>e.preventDefault());
+$('c-all').textContent = PUZZLES.length;
+let ultimoPestana=NaN;try{ultimoPestana=parseInt(sessionStorage.getItem('pc_tab_ultimo_l2'),10);}catch(e){}
+const ultimo=ultimoPestana>0?ultimoPestana:parseInt(localStorage.getItem('wp2_ultimo'),10);
+const idxU=ultimo?state.list.findIndex(p=>p.n===ultimo):-1;
+if(idxU>=0){ state.i=idxU; }
+load(curr());
+
+renderProgress();
+
+if (typeof window !== 'undefined') { window.Chess = Chess; }
+
+var stockfishPedido=false;
+
+var motor=null, motorOn=false, motorPausado=false, fenAnalizado='';
+var motorFallbackUsado=false, motorJsBlobUrl='', motorWasmBlobUrl='';
+
+function configurarWorkerStockfish(w){
+  motor=w;var recibioUci=false;
+  motor.onmessage=function(e){var txt=String(e.data);if(txt.indexOf('uciok')!==-1){recibioUci=true;if(motorOn){$('eng-line').textContent='Analizando posición…';analizarPosicion();}}leerMotor(txt);};
+  motor.onerror=function(){
+    if(!recibioUci&&!motorFallbackUsado){motorFallbackUsado=true;try{motor.terminate();}catch(e){}motor=null;$('eng-line').textContent='Preparando Stockfish para Android…';iniciarMotorDesdeBlob();return;}
+    motorOn=false;motor=null;actualizarBotonEditar(false);actualizarBotonMotor(false);$('eng-eval').textContent='—';$('eng-line').textContent='No se pudo cargar Stockfish. Revisa que Android System WebView esté actualizado.';
+  };
+  motor.postMessage('uci');return true;
+}
+function cargarRecursoMotor(url,tipo){
+  return new Promise(function(resolve,reject){try{var x=new XMLHttpRequest();x.open('GET',url,true);x.responseType=tipo;x.onload=function(){if(x.status===0||(x.status>=200&&x.status<300))resolve(x.response);else reject(new Error('HTTP '+x.status));};x.onerror=function(){reject(new Error('No se pudo leer '+url));};x.send(null);}catch(e){reject(e);}});
+}
+function iniciarMotorDesdeBlob(){
+  var base=baseRecursoLocal();
+  Promise.all([cargarRecursoMotor(base+'stockfish-18-lite-single.js','text'),cargarRecursoMotor(base+'stockfish-18-lite-single.wasm','arraybuffer')]).then(function(rec){
+    motorWasmBlobUrl=URL.createObjectURL(new Blob([rec[1]],{type:'application/wasm'}));motorJsBlobUrl=URL.createObjectURL(new Blob([rec[0]],{type:'text/javascript'}));configurarWorkerStockfish(new Worker(motorJsBlobUrl+'#'+encodeURIComponent(motorWasmBlobUrl)));
+  }).catch(function(err){console.error(err);motorOn=false;motor=null;actualizarBotonEditar(false);actualizarBotonMotor(false);$('eng-eval').textContent='—';$('eng-line').textContent='No se pudo cargar Stockfish en este WebView.';});
+}
+function iniciarMotor(){
+  try{var base=baseRecursoLocal();return configurarWorkerStockfish(new Worker(base+'stockfish-18-lite-single.js#'+encodeURIComponent(base+'stockfish-18-lite-single.wasm')));}
+  catch(err){console.error(err);if(!motorFallbackUsado){motorFallbackUsado=true;iniciarMotorDesdeBlob();return true;}motor=null;return false;}
+}
+
+var ANOT_LAPIZ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+var ANOT_LISTO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+(function(){
+  document.addEventListener('pointerdown',function(e){
+    var A=anot();
+    if(!A.modo) return;
+    if(!boardEl.contains(e.target)) return;
+    e.preventDefault(); e.stopPropagation();
+    var sq=anotCasilla(e.clientX,e.clientY);
+    if(!sq) return;
+    A.tirando={desde:sq,hasta:sq,id:e.pointerId};
+    try{ boardEl.setPointerCapture(e.pointerId); }catch(err){}
+  },true);
+  document.addEventListener('pointermove',function(e){
+    var A=anot();
+    if(!A.modo||!A.tirando||e.pointerId!==A.tirando.id) return;
+    e.preventDefault();
+    var sq=anotCasilla(e.clientX,e.clientY);
+    if(sq&&sq!==A.tirando.hasta){ A.tirando.hasta=sq; pintarFlechas(); }
+  },true);
+  function soltar(e){
+    var A=anot();
+    if(!A.modo||!A.tirando||e.pointerId!==A.tirando.id) return;
+    e.preventDefault(); e.stopPropagation();
+    var d=A.tirando.desde, h=A.tirando.hasta;
+    A.tirando=null;
+    try{ boardEl.releasePointerCapture(e.pointerId); }catch(err){}
+    if(d===h){ A.lista=[]; }
+    else{
+      var i=anotIndice(d,h);
+      if(i>=0) A.lista.splice(i,1); else A.lista.push({d:d,h:h});
+    }
+    pintarFlechas();
+  }
+  document.addEventListener('pointerup',soltar,true);
+  document.addEventListener('pointercancel',function(e){
+    var A=anot();
+    if(!A.tirando) return;
+    A.tirando=null; pintarFlechas();
+  },true);
+  boardEl.addEventListener('contextmenu',function(e){ if(anot().modo) e.preventDefault(); });
+  var bt=document.getElementById('b-anotar');
+  if(bt) bt.onclick=function(){
+    var A=anot();
+    A.modo=!A.modo;
+    A.tirando=null;
+    actualizarBotonAnotar();
+    pintarFlechas();
+  };
+  actualizarBotonAnotar();
+})();
+
+actualizarBotonMotor(false);
+
+$('b-engine').onclick=()=>{
+
+  if(!motorOn){
+    if(!motor && !iniciarMotor()){
+      $('eng-line').textContent='El motor no está disponible en este entorno.';
+      return;
+    }
+
+    motorOn=true;
+    actualizarBotonMotor(true);
+    $('eng-line').textContent='Analizando posición…';
+    analizarPosicion();
+    return;
+  }
+
+  motorOn=false;
+
+  clearTimeout(analizarPosicion.espera);
+
+  if(motor) motor.postMessage('stop');
+
+  const flecha=boardEl.querySelector('.eng-arrow');
+  if(flecha) flecha.remove();
+
+  actualizarBotonMotor(false);
+  $('eng-line').textContent='Análisis pausado.';
+};
+</script>
+
+<script src="pc-sistema.js?v=2"></script>
+
+<script src="pc-compartir.js?v=3"></script>
+<script src="pc-mascota.js?v=24"></script>
+<script id="pc-comentarios">
+/* Los comentarios del libro llegan después del tablero: no hacen falta para empezar a resolver. */
+window.pcComentariosListos=function(){
+  try{
+    var p=curr();
+    if(p&&$('ref-vs').textContent==='Ejercicio '+p.n)$('ref-full').textContent=(p.full||'').trim()||'(sin texto de explicación)';
+    var m=$('explain-modal');if(m&&m.classList.contains('open'))renderExplicacion();
+  }catch(e){}
+};
+(function(){
+  var ya=false;
+  function cargar(){if(ya)return;ya=true;var s=document.createElement('script');s.src='pc2-comentarios.js?v=1';s.async=true;document.body.appendChild(s);}
+  if(document.readyState==='complete')setTimeout(cargar,0);
+  else{addEventListener('load',function(){setTimeout(cargar,0);},{once:true});setTimeout(cargar,2500);}
+})();
+</script>
+</body>
+</html>

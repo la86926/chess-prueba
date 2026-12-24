@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="es" data-modo="oscuro" data-web="https://la86926.github.io/chess-prueba/v21/">
+<head><meta name="robots" content="noindex"><script>
+/* Copia de prueba: su propio almacenamiento, separado del de la web publicada */
+(function(){
+  var real=window.localStorage,P='prueba:';
+  if(!real.getItem(P+'__copiado')){
+    for(var ks=[],i=0;i<real.length;i++)ks.push(real.key(i));
+    ks.forEach(function(k){if(/^(wp2?_|aa_|pc_|c17_)/.test(k)&&k.indexOf('pc_cloud_')!==0)real.setItem(P+k,real.getItem(k));});
+    real.setItem(P+'__copiado','1');
+  }
+  function llaves(){for(var o=[],i=0;i<real.length;i++){var k=real.key(i);if(k.indexOf(P)===0&&k!==P+'__copiado')o.push(k.slice(P.length));}return o;}
+  var s={getItem:function(k){return real.getItem(P+k);},setItem:function(k,v){real.setItem(P+k,v);},removeItem:function(k){real.removeItem(P+k);},key:function(i){var l=llaves();return i<l.length?l[i]:null;},clear:function(){llaves().forEach(function(k){real.removeItem(P+k);});},get length(){return llaves().length;}};
+  Object.defineProperty(window,'localStorage',{value:s,configurable:true});
+  window.addEventListener('storage',function(e){
+    if(!e.isTrusted)return;e.stopImmediatePropagation();
+    if(e.key&&e.key.indexOf(P)===0)window.dispatchEvent(new StorageEvent('storage',{key:e.key.slice(P.length),oldValue:e.oldValue,newValue:e.newValue}));
+  },true);
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<script>
+/* Carga temprana: la sección que se va a ver empieza a descargarse en cuanto su marco aparece,
+   sin esperar a las hojas de estilo. Misma regla que el menú (más abajo): enlace directo,
+   sección guardada, y si no hay ninguna, Aprende Ajedrez para quien es nuevo de verdad. */
+/* Una sola vez: «Ocultar/Mostrar» pasa a ser de cada dispositivo y empieza oculto; se olvida lo que
+   pudo llegar de otro dispositivo para que todos partan con la barra plegada. */
+(function(){try{if(!localStorage.getItem('c17_barra_local_v1')){localStorage.removeItem('wp_banner');localStorage.removeItem('aa_banner');localStorage.setItem('c17_barra_local_v1','1');}}catch(e){}})();
+(function(){
+  try{
+    var a=null,m=/[?&]metodo=([1234])(?:&|$)/.exec(location.search);
+    if(m)a=m[1];
+    if(!a){try{a=localStorage.getItem('pc_l3_active_app');}catch(e){}}
+    if(!a){var c=document.cookie.match('(?:^|; )pc_l3_active_app=([^;]*)');a=c?decodeURIComponent(c[1]):null;}
+    if(a!=='1'&&a!=='2'&&a!=='3'&&a!=='4'){
+      var nuevo=true;
+      try{
+        if(localStorage.getItem('pc_cloud_sync_code_v1'))nuevo=false;
+        ['wp_solved','wp2_solved','wp_hist_log','wp2_hist_log'].forEach(function(k){var v=localStorage.getItem(k);if(v&&v!=='[]'&&v!=='{}'&&v!=='null')nuevo=false;});
+      }catch(e){}
+      a=nuevo?'3':'1';
+    }
+    if(!window.MutationObserver)return;
+    var o=new MutationObserver(function(){
+      var f=document.getElementById('app-frame-'+a);
+      if(!f)return;
+      o.disconnect();
+      /* un instante después, cuando el marco ya está montado del todo */
+      setTimeout(function(){if(!f.getAttribute('src')&&f.dataset.src)f.setAttribute('src',f.dataset.src);},0);
+    });
+    o.observe(document.documentElement,{childList:true,subtree:true});
+    document.addEventListener('DOMContentLoaded',function(){o.disconnect();},{once:true});
+  }catch(e){}
+})();
+</script>
+<meta name="theme-color" content="#F5F5F8">
+<title>Prueba · Chess de L</title>
+<meta name="description" content="Aprende ajedrez desde cero y entrena con dos métodos de repetición: 1128 ejercicios tácticos y 1000 posicionales.">
+<meta name="apple-mobile-web-app-title" content="Chess de L">
+<meta name="application-name" content="Chess de L">
+<link rel="icon" type="image/png" sizes="16x16" href="c17/fav-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="c17/fav-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="c17/fav-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="c17/fav-96.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="c17/logo.svg?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="c17/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>
+/* Fija la apariencia antes del primer pintado. Lee localStorage y, si no hay, cookie. */
+(function(){
+  function g(k){
+    try{var v=localStorage.getItem(k); if(v)return v;}catch(e){}
+    try{var m=document.cookie.match('(?:^|; )'+k+'=([^;]*)'); if(m)return decodeURIComponent(m[1]);}catch(e){}
+    return null;
+  }
+  try{
+    var m=g('pc_modo')||'sistema';
+    var osc = m==='oscuro' || (m==='sistema' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-modo', osc?'oscuro':'claro');
+  }catch(e){document.documentElement.setAttribute('data-modo','oscuro');}
+})();
+</script>
+<script id="c17-fondos">
+/* Copia incrustada de c17/fondos.js (el contenedor la necesita antes del primer pintado y así no
+   frena la lectura de la página; las secciones usan el archivo). Si cambia uno, cambiar el otro. */
+/* ==================================================================
+   Chess de L · fondos desenfocados
+   Lo usan el contenedor y las tres secciones. El fondo elegido se
+   guarda en este dispositivo (clave c17_fondo) y se aplica en vivo.
+   ================================================================== */
+(function(){
+  'use strict';
+  var LISTA=[
+    {id:'f12',n:'Nácar',l:.80},
+    {id:'f05',n:'Niebla',l:.83},
+    {id:'f06',n:'Duna',l:.76},
+    {id:'f07',n:'Glaciar',l:.64},
+    {id:'f08',n:'Atardecer',l:.60},
+    {id:'f03',n:'Laguna',l:.63},
+    {id:'f09',n:'Aurora',l:.54},
+    {id:'f01',n:'Crepúsculo',l:.42},
+    {id:'f11',n:'Orquídea',l:.35},
+    {id:'f04',n:'Coral',l:.57},
+    {id:'f02',n:'Abismo',l:.28},
+    {id:'f10',n:'Cordillera',l:.09}
+  ];
+  var CLAVE='c17_fondo',PREDETERMINADO='ninguno',pedido=''; /* sin fondo hasta que la persona elija uno */
+  function leer(){var v=null;try{v=localStorage.getItem(CLAVE);}catch(e){}return v||PREDETERMINADO;}
+  function datos(id){for(var i=0;i<LISTA.length;i++)if(LISTA[i].id===id)return LISTA[i];return null;}
+  function aplicar(){
+    var r=document.documentElement,id=leer(),f=datos(id);
+    if(!f){r.removeAttribute('data-fondo');r.removeAttribute('data-fondo-tono');r.style.removeProperty('--c-fondo');return;}
+    var oscuro=r.getAttribute('data-modo')==='oscuro';
+    /* el velo se ajusta a la luz del fondo para que el texto siempre se lea */
+    /* claro: más velo cuanto más oscuro es el fondo; oscuro: el fondo se oscurece por filtro (conserva su color) y el velo es moderado */
+    var velo=oscuro?Math.min(.72,Math.max(.46,.42+f.l*.3)):Math.min(.82,Math.max(.5,.5+(.85-f.l)*.5));
+    r.setAttribute('data-fondo',id);
+    r.setAttribute('data-fondo-tono',f.l<.5?'oscuro':'claro');
+    var abs;try{abs=new URL('c17/fondos/'+id+'.webp',document.baseURI).href;}catch(e){abs='c17/fondos/'+id+'.webp';}
+    /* se pide ya, antes de que el estilo lo descubra, para que el fondo llegue con el primer pintado */
+    if(pedido!==abs){pedido=abs;try{var im=new Image();im.decoding='async';im.src=abs;}catch(e){}}
+    r.style.setProperty('--c-fondo','url("'+abs+'")');
+    r.style.setProperty('--c-fondo-velo',(velo*100).toFixed(0)+'%');
+  }
+  function guardar(id){try{localStorage.setItem(CLAVE,id);}catch(e){}aplicar();}
+  aplicar();
+  new MutationObserver(aplicar).observe(document.documentElement,{attributes:true,attributeFilter:['data-modo']});
+  window.addEventListener('storage',function(e){if(!e||!e.key||e.key===CLAVE)aplicar();});
+  window.C17Fondos={lista:LISTA,leer:leer,datos:datos,guardar:guardar,aplicar:aplicar};
+})();
+</script>
+<link rel="stylesheet" href="pc-cloud-sync.css?v=3">
+<link rel="stylesheet" href="c17/fuentes.css?v=3">
+<link rel="stylesheet" href="c17/tokens.css?v=8">
+<link rel="stylesheet" href="c17/shell.css?v=15">
+</head>
+<body>
+<button class="menu-button c-vidrio" id="menu-button" type="button" aria-label="Abrir menú" aria-expanded="false"><svg class="mb-lado" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3.5"/><path d="M9.5 4.5v15M5.6 8.2h1.6M5.6 11h1.6"/></svg><svg class="mb-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
+<div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true">
+  <aside class="drawer c-vidrio" role="dialog" aria-modal="true" aria-label="Menú">
+    <div class="marca"><span class="c17-logo" aria-hidden="true"></span><div><strong>Chess de L <span class="marca-version" title="Versión de la web">Prueba 2.0.21</span></strong><small>Ajedrez, golpe a golpe</small></div></div>
+    <div class="anillos"><svg viewBox="0 0 84 84" aria-hidden="true"><circle class="pista" cx="42.0" cy="42.0" r="36"/><circle class="arco a-pc2" cx="42.0" cy="42.0" r="36" style="--l:226.19"/><circle class="pista" cx="42.0" cy="42.0" r="26.5"/><circle class="arco a-pc1" cx="42.0" cy="42.0" r="26.5" style="--l:166.50"/><circle class="pista" cx="42.0" cy="42.0" r="17"/><circle class="arco a-aa" cx="42.0" cy="42.0" r="17" style="--l:106.81"/></svg>
+      <div class="anillos-txt"><b>Tu avance</b><ul><li><i style="background:var(--c-aa)"></i>Aprende<span id="c-p-aa">0 %</span></li><li><i style="background:var(--c-pc1)"></i>Método PC1<span id="c-p-pc1">0 %</span></li><li><i style="background:var(--c-pc2)"></i>Método PC2<span id="c-p-pc2">0 %</span></li></ul></div></div>
+    <nav class="grupo" aria-label="Secciones">
+      <button class="app-choice" data-app="3" type="button"><span class="ac-icono" aria-hidden="true"><svg viewBox="0 0 34 34"><circle class="pista" cx="17.0" cy="17.0" r="14"/><circle class="arco " cx="17.0" cy="17.0" r="14" style="--l:87.96"/></svg></span><span class="ac-txt"><span class="ac-nombre">Aprende Ajedrez<span class="ac-nivel">Desde cero</span></span><span class="ac-sub">219 lecciones en seis niveles</span></span><span class="ac-cifra">0</span></button>
+      <button class="app-choice active" data-app="1" type="button"><span class="ac-icono" aria-hidden="true"><svg viewBox="0 0 34 34"><circle class="pista" cx="17.0" cy="17.0" r="14"/><circle class="arco " cx="17.0" cy="17.0" r="14" style="--l:87.96"/></svg></span><span class="ac-txt"><span class="ac-nombre">Método PC1<span class="ac-nivel">Avanzado</span></span><span class="ac-sub">1128 ejercicios tácticos</span></span><span class="ac-cifra">0</span></button>
+      <button class="app-choice" data-app="2" type="button"><span class="ac-icono" aria-hidden="true"><svg viewBox="0 0 34 34"><circle class="pista" cx="17.0" cy="17.0" r="14"/><circle class="arco " cx="17.0" cy="17.0" r="14" style="--l:87.96"/></svg></span><span class="ac-txt"><span class="ac-nombre">Método PC2<span class="ac-nivel">Muy avanzado</span></span><span class="ac-sub">1000 ejercicios posicionales</span></span><span class="ac-cifra">0</span></button>
+      <button class="app-choice" data-app="4" type="button"><span class="ac-icono" aria-hidden="true"><svg viewBox="0 0 34 34"><circle class="pista" cx="17.0" cy="17.0" r="14"/><circle class="arco " cx="17.0" cy="17.0" r="14" style="--l:87.96"/></svg></span><span class="ac-txt"><span class="ac-nombre">Partidas<span class="ac-nivel">Para ver</span></span><span class="ac-sub">71 partidas históricas y de Mundiales</span></span><span class="ac-cifra">0</span></button>
+    </nav>
+    <div class="grupo">
+      <button class="app-choice app-choice-id" data-app="id" type="button"><span class="ac-icono" aria-hidden="true"><span><svg viewBox="0 0 24 24"><g transform="rotate(-45 12 12)" fill="currentColor"><path fill-rule="evenodd" d="M6.2 7.2a4.8 4.8 0 1 1 0 9.6a4.8 4.8 0 1 1 0-9.6zM6.2 10.4a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 1 0 0-3.2z"/><rect x="9.6" y="10.6" width="12.4" height="2.8" rx="1.1"/><rect x="15.4" y="12.4" width="2.3" height="4.2" rx=".7"/><rect x="18.9" y="12.4" width="2.3" height="3.2" rx=".7"/></g></svg></span></span><span class="ac-txt"><span class="ac-nombre">Mi ID</span><small id="mi-id-sub">Crea tu ID y sincroniza tus dispositivos</small></span><span></span></button>
+    </div>
+    <div class="grupo fondos-grupo">
+      <div class="fondos-cab"><b>Fondo</b><span id="c-fondo-nombre"></span></div>
+      <div class="fondos-fila" id="c-fondos" role="radiogroup" aria-label="Fondo"></div>
+    </div>
+    <div class="grupo version-grupo">
+      <div class="c-act" id="c-act"><span class="c-act-txt" id="c-act-txt" role="status"><b>Versión 2.0.21</b><small></small></span><button class="c-act-btn" id="c-act-btn" type="button" hidden>Actualizar</button></div>
+      <ul class="c-act-nov" id="c-act-nov" hidden></ul>
+      <button class="c-cambios" id="c-cambios" type="button"><b>Cambios de la versión</b><i>Nuevo</i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></button>
+    </div>
+    <div class="drawer-pie">
+      <div class="tema" id="tema" role="group" aria-label="Apariencia">
+        <button type="button" data-modo="claro" aria-pressed="false" title="Claro" aria-label="Apariencia: Claro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"/></svg><span class="sr">Claro</span></button>
+        <button type="button" data-modo="oscuro" aria-pressed="false" title="Oscuro" aria-label="Apariencia: Oscuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.1A8.3 8.3 0 1 1 11 3.2a6.6 6.6 0 0 0 9.8 9.9z"/></svg><span class="sr">Oscuro</span></button>
+        <button type="button" data-modo="sistema" aria-pressed="false" title="Como el sistema" aria-label="Apariencia: Como el sistema"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.8" width="17.6" height="11.6" rx="1.7"/><path d="M8.6 19.6h6.8"/></svg><span class="sr">Sistema</span></button>
+      </div>
+      <button class="drawer-tuto" id="drawer-tuto" type="button">Ver tutorial</button>
+    </div>
+  </aside>
+</div>
+<iframe class="app-frame active" id="app-frame-1" data-src="index1.html?v=c17-42" title="Método PC1 (Avanzado)" allow="autoplay"></iframe>
+<iframe class="app-frame" id="app-frame-2" data-src="index2.html?v=c17-42" title="Método PC2 (Muy avanzado)" allow="autoplay"></iframe>
+<!-- Mi ID: crear, entrar, cambiar o salir del ID que sincroniza el avance de las tres secciones -->
+<section class="app-frame mi-id" id="app-frame-id" aria-label="Mi ID"><div class="mi-id-in" id="mi-id">
+  <h1>Mi ID</h1>
+  <p class="mi-id-intro">Tu llave para llevar el avance de un dispositivo a otro.</p>
+  <div class="mi-id-cuenta" id="mi-id-cuenta"></div>
+</div></section>
+<!-- Cada sección se carga la primera vez que se abre: al entrar solo se descarga y prepara la que se va a usar. -->
+<iframe class="app-frame" id="app-frame-3" data-src="index3.html?v=c17-42" title="Aprende Ajedrez" allow="autoplay"></iframe>
+<iframe class="app-frame" id="app-frame-4" data-src="index4.html?v=c17-42" title="Partidas históricas" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<script>
+(function(){
+  var menuButton=document.getElementById('menu-button');
+  var backdrop=document.getElementById('drawer-backdrop');
+  var activeApp='1';
+
+  function impedirZoom(e){e.preventDefault();}
+  document.addEventListener('gesturestart',impedirZoom,{passive:false});
+  document.addEventListener('gesturechange',impedirZoom,{passive:false});
+  document.addEventListener('gestureend',impedirZoom,{passive:false});
+  var ES_APPLE=/iPhone|iPad|iPod|Macintosh/i.test(navigator.userAgent);
+  var ES_TACTIL_NO_APPLE=(navigator.maxTouchPoints||0)>0&&!ES_APPLE;
+  /* el pellizco se bloquea con touchmove solo en Apple; en Android lo hace touch-action, y este escucha
+     (que obliga al navegador a esperar a la página en cada movimiento del dedo) frenaba el desplazamiento */
+  if(ES_APPLE) document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
+
+  function setDrawer(open){
+    backdrop.classList.toggle('open',open);
+    menuButton.classList.toggle('open',open);
+    menuButton.setAttribute('aria-expanded',open?'true':'false');
+    backdrop.setAttribute('aria-hidden',open?'false':'true');
+    if(open) aplicarModo();
+  }
+  function selectApp(id){
+    activeApp=String(id);
+    var frames=document.querySelectorAll('.app-frame');
+    for(var i=0;i<frames.length;i++){
+      /* al cambiar de sección, la mascota de la sección que se deja se va */
+      if(frames[i].id!=='app-frame-'+activeApp){try{var w=frames[i].contentWindow;if(w&&w.pcMascota)w.pcMascota.quitar();}catch(e){}}
+      frames[i].classList.remove('active');
+    }
+    var frame=document.getElementById('app-frame-'+activeApp);
+    if(frame&&!frame.getAttribute('src')&&frame.dataset.src) frame.setAttribute('src',frame.dataset.src);
+    if(frame) frame.classList.add('active');
+    var choices=document.querySelectorAll('.app-choice');
+    for(var j=0;j<choices.length;j++) choices[j].classList.toggle('active',choices[j].getAttribute('data-app')===activeApp);
+    /* «Mi ID» no es una sección de avance: no se recuerda como la última abierta */
+    if(activeApp!=='id'){
+      try{localStorage.setItem('pc_l3_active_app',activeApp);}catch(e){}
+      try{document.cookie='pc_l3_active_app='+activeApp+';path=/;max-age=63072000;SameSite=Lax';}catch(e){}
+    }
+    setDrawer(false);
+  }
+  menuButton.onclick=function(){setDrawer(!backdrop.classList.contains('open'));};
+  backdrop.onclick=function(e){if(e.target===backdrop)setDrawer(false);};
+  var choices=document.querySelectorAll('.app-choice');
+  for(var i=0;i<choices.length;i++) choices[i].onclick=function(){selectApp(this.getAttribute('data-app'));};
+  var guardado=null;
+  try{guardado=localStorage.getItem('pc_l3_active_app');}catch(e){}
+  if(!guardado) guardado=galleta('pc_l3_active_app');
+  /* Sección al abrir:
+     - Si hay una sección guardada (también la que llega de la nube con el código), se abre esa.
+     - Si no hay ninguna guardada pero la persona ya tiene avance o un código de progreso,
+       se mantiene lo de siempre: Método PC1.
+     - Solo quien es nuevo de verdad entra a Aprende Ajedrez, la primera sección. */
+  function hayAvanceOCodigo(){
+    try{
+      if(localStorage.getItem('pc_cloud_sync_code_v1'))return true;
+      var ks=['wp_solved','wp2_solved','wp_hist_log','wp2_hist_log'];
+      for(var i=0;i<ks.length;i++){var v=localStorage.getItem(ks[i]);if(v&&v!=='[]'&&v!=='{}'&&v!=='null')return true;}
+    }catch(e){}
+    return false;
+  }
+  /* Un enlace directo (?metodo=1|2|3|4) manda: se abre esa sección y ninguna otra se descarga. */
+  var enlaceMetodo=/[?&]metodo=([1234])(?:&|$)/.exec(location.search);
+  if(enlaceMetodo) selectApp(enlaceMetodo[1]);
+  else if(guardado==='2'||guardado==='3'||guardado==='4') selectApp(guardado);
+  else if(guardado!=='1'&&!hayAvanceOCodigo()) selectApp('3');
+  /* Solo se carga la sección que se va a ver; las demás, la primera vez que se abran. */
+  (function(){var f=document.getElementById('app-frame-'+activeApp);if(f&&!f.getAttribute('src')&&f.dataset.src)f.setAttribute('src',f.dataset.src);})();
+
+  /* ---- apariencia: misma clave que los métodos, así los tres van a una ---- */
+  var raiz=document.documentElement, K='pc_modo';
+  var mq=window.matchMedia('(prefers-color-scheme: dark)');
+  function galleta(k){try{var m=document.cookie.match('(?:^|; )'+k+'=([^;]*)');return m?decodeURIComponent(m[1]):null}catch(e){return null}}
+  function leerModo(){
+    var v=null;
+    try{ v=localStorage.getItem(K); }catch(e){}
+    if(!v) v=galleta(K);
+    return v||'sistema';
+  }
+  function guardarModo(v){
+    try{ localStorage.setItem(K,v); }catch(e){}
+    try{ document.cookie=K+'='+encodeURIComponent(v)+';path=/;max-age=63072000;SameSite=Lax'; }catch(e){}
+  }
+  var modo=leerModo();
+  function aplicarModo(){
+    modo=leerModo();
+    if(['claro','oscuro','sistema'].indexOf(modo)<0) modo='sistema';
+    var oscuro = modo==='oscuro' || (modo==='sistema' && mq.matches);
+    raiz.setAttribute('data-modo', oscuro?'oscuro':'claro');
+    var bs=document.querySelectorAll('#tema button');
+    for(var i=0;i<bs.length;i++) bs[i].setAttribute('aria-pressed', String(bs[i].getAttribute('data-modo')===modo));
+    var m=document.querySelector('meta[name="theme-color"]');
+    if(m) m.setAttribute('content', oscuro?'#0E0D13':'#F5F5F8');
+  }
+  var bt=document.querySelectorAll('#tema button');
+  for(var t=0;t<bt.length;t++){
+    bt[t].onclick=function(){
+      guardarModo(this.getAttribute('data-modo'));
+      aplicarModo();
+      /* avisa a los métodos ya cargados */
+      var frames=document.querySelectorAll('.app-frame');
+      for(var i=0;i<frames.length;i++){
+        try{ if(frames[i].contentWindow) frames[i].contentWindow.dispatchEvent(new StorageEvent('storage',{key:K})); }catch(e){}
+      }
+    };
+  }
+  if(mq.addEventListener) mq.addEventListener('change',function(){ if(modo==='sistema') aplicarModo(); });
+  else if(mq.addListener) mq.addListener(function(){ if(modo==='sistema') aplicarModo(); });
+  window.addEventListener('storage',function(e){ if(!e||!e.key||e.key===K) aplicarModo(); });
+  aplicarModo();
+
+  /* Reenvía al método activo las respuestas del selector, portapapeles y guardado nativo. */
+  window.pcAndroidResultadoBase64=function(tipoBase64,datoBase64){
+    var frame=document.getElementById('app-frame-'+activeApp);
+    try{
+      if(frame && frame.contentWindow && typeof frame.contentWindow.pcAndroidResultadoBase64==='function'){
+        frame.contentWindow.pcAndroidResultadoBase64(tipoBase64,datoBase64);
+      }
+    }catch(e){}
+  };
+
+  window.PC_ANDROID_BACK=function(){
+    if(backdrop.classList.contains('open')){setDrawer(false);return true;}
+    var frame=document.getElementById('app-frame-'+activeApp);
+    var nube=document.getElementById('pc-sync-modal-bg');
+    if(nube&&nube.classList.contains('open')){
+      var x=nube.querySelector('.idc-cancelar,[data-pc-sync-close]');if(x)x.click();
+      return true;
+    }
+    if(activeApp==='id'){
+      var ultima=null;try{ultima=localStorage.getItem('pc_l3_active_app');}catch(e){}
+      selectApp(/^[1234]$/.test(ultima||'')?ultima:'3');
+      return true;
+    }
+    try{
+      if(frame && frame.contentWindow && typeof frame.contentWindow.PC_ANDROID_BACK==='function')
+        return frame.contentWindow.PC_ANDROID_BACK()===true;
+    }catch(e){}
+    return false; /* nada que cerrar: la app sale */
+  };
+
+  function bloquearZoomFrame(frame){
+    try{
+      var doc=frame&&frame.contentDocument;
+      if(!doc||!doc.documentElement||doc.documentElement.dataset.zoomBloqueado)return;
+      var meta=doc.querySelector('meta[name="viewport"]');
+      if(meta) meta.setAttribute('content','width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
+      doc.addEventListener('gesturestart',impedirZoom,{passive:false});
+      doc.addEventListener('gesturechange',impedirZoom,{passive:false});
+      doc.addEventListener('gestureend',impedirZoom,{passive:false});
+      if(ES_APPLE) doc.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault();},{passive:false});
+      doc.documentElement.dataset.zoomBloqueado='1';
+    }catch(e){}
+  }
+
+  function bloquearScrollHorizontalFrame(frame){
+    try{
+      var doc=frame&&frame.contentDocument;
+      var win=frame&&frame.contentWindow;
+      if(!doc||!doc.documentElement||doc.documentElement.dataset.scrollHorizontalBloqueado)return;
+      doc.documentElement.style.overflowX='hidden';
+      doc.documentElement.style.maxWidth='100%';
+      doc.documentElement.style.overscrollBehaviorX='none';
+      doc.documentElement.style.touchAction='pan-y';
+      if(doc.body){
+        doc.body.style.overflowX='hidden';
+        doc.body.style.maxWidth='100%';
+        doc.body.style.overscrollBehaviorX='none';
+        doc.body.style.touchAction='pan-y';
+      }
+      if(win) win.addEventListener('scroll',function(){if(win.scrollX!==0)win.scrollTo(0,win.scrollY);},{passive:true});
+      if(win) fijarLadoDurantePersiana(doc,win);
+      if(win&&ES_TACTIL_NO_APPLE) desplazarConElDedo(doc,win);
+      doc.documentElement.dataset.scrollHorizontalBloqueado='1';
+    }catch(e){}
+  }
+
+  /* Mientras sube o baja la persiana de Mostrar/Ocultar, la página (y el contenedor) no pueden correrse de lado
+     ni un solo cuadro: se fijan en x = 0 en cada cuadro, antes de pintarse, y no después con el evento scroll */
+  function fijarLadoDurantePersiana(doc,win){
+    var raiz=doc.documentElement,hasta=0,corriendo=false;
+    function fijar(){
+      try{if(win.scrollX!==0)win.scrollTo(0,win.scrollY);}catch(e){}
+      try{if(raiz.scrollLeft)raiz.scrollLeft=0;if(doc.body&&doc.body.scrollLeft)doc.body.scrollLeft=0;}catch(e){}
+      try{if(window.scrollX!==0||window.scrollY!==0)window.scrollTo(0,0);var r=document.documentElement;if(r.scrollLeft)r.scrollLeft=0;if(document.body.scrollLeft)document.body.scrollLeft=0;}catch(e){}
+    }
+    function bucle(){fijar();if(performance.now()<hasta)requestAnimationFrame(bucle);else corriendo=false;}
+    function empezar(){hasta=performance.now()+1400;if(!corriendo){corriendo=true;requestAnimationFrame(bucle);}fijar();}
+    try{new MutationObserver(empezar).observe(raiz,{attributes:true,attributeFilter:['data-barra','data-barra-anim']});}catch(e){}
+    try{var bt=doc.getElementById('b-banner');if(bt)bt.addEventListener('click',empezar,true);}catch(e){}
+  }
+  window.addEventListener('scroll',function(){if(window.scrollX!==0||window.scrollY!==0)window.scrollTo(0,0);},{passive:true});
+
+  /* Tabletas y celulares táctiles (no Apple): si el navegador no desplaza lo que está bajo el dedo
+     (la página, una lista, una ventana, el menú), se desplaza igual, siguiendo al dedo y con su inercia
+     al soltarlo. Si el navegador sí lo desplaza, esto no hace nada. Las piezas, las flechas y los
+     deslizadores siguen como siempre */
+  function desplazarConElDedo(doc,win){
+    var EXCLUIR='.pc,.board.modo-anot,.pc-slider,.pc-float-board,.pc-float-bubble,.aa-confirmado,input,textarea,select,[contenteditable]';
+    var g=null,inercia=0;
+    function lienzo(el){
+      for(var e=el;e&&e.nodeType===1&&e!==doc.documentElement&&e!==doc.body;e=e.parentElement){
+        var cs=win.getComputedStyle(e);
+        if((cs.overflowY==='auto'||cs.overflowY==='scroll')&&e.scrollHeight>e.clientHeight+2)return e;
+      }
+      return null;
+    }
+    function leer(c){return c?c.scrollTop:win.scrollY;}
+    function poner(c,y){if(c)c.scrollTop=y;else win.scrollTo(win.scrollX,y);}
+    doc.addEventListener('touchstart',function(e){
+      cancelAnimationFrame(inercia);
+      if(!e.touches||e.touches.length!==1){g=null;return;}
+      var t=e.touches[0];
+      if(e.target&&e.target.closest&&e.target.closest(EXCLUIR)){g=null;return;}
+      var c=lienzo(e.target);
+      g={c:c,x0:t.clientX,y0:t.clientY,sy:leer(c),modo:null,movs:0,m:[{y:t.clientY,t:performance.now()}]};
+    },{passive:true,capture:true});
+    doc.addEventListener('touchmove',function(e){
+      if(!g||!e.touches||e.touches.length!==1){g=null;return;}
+      var t=e.touches[0],dx=t.clientX-g.x0,dy=t.clientY-g.y0;
+      g.m.push({y:t.clientY,t:performance.now()});if(g.m.length>6)g.m.shift();
+      if(!g.modo){
+        if(Math.abs(dy)<12||Math.abs(dy)<Math.abs(dx)){if(Math.abs(dx)>24)g=null;return;}
+        g.movs++;
+        if(Math.abs(leer(g.c)-g.sy)>1){g.modo='nativo';return;}
+        if(g.movs<3)return;
+        g.modo='dedo';
+      }
+      if(g.modo==='dedo')poner(g.c,g.sy-dy);
+    },{passive:true,capture:true});
+    function soltar(){
+      if(!g||g.modo!=='dedo'){g=null;return;}
+      var c=g.c,m=g.m,a=m[0],b=m[m.length-1],v=(b.t-a.t)>0?(b.y-a.y)/(b.t-a.t):0;g=null;
+      v=Math.max(-4,Math.min(4,v));var antes=performance.now();
+      (function paso(){
+        var ahora=performance.now(),dt=Math.min(32,ahora-antes);antes=ahora;
+        if(Math.abs(v)<0.03)return;
+        var y0=leer(c),pide=-v*dt;poner(c,y0+pide);v*=Math.pow(0.95,dt/16);
+        if(Math.abs(pide)>=1&&Math.abs(leer(c)-y0)<0.5)return; /* llegó al borde */
+        inercia=requestAnimationFrame(paso);
+      })();
+    }
+    doc.addEventListener('touchend',soltar,{passive:true,capture:true});
+    doc.addEventListener('touchcancel',function(){if(g&&g.modo==='dedo')soltar();else g=null;},{passive:true,capture:true});
+  }
+  /* también en el contenedor: menú lateral, «Mi ID» y ventanas */
+  if(ES_TACTIL_NO_APPLE) desplazarConElDedo(document,window);
+
+  /* PC1 y PC2 en computadora: la rueda del ratón y el panel táctil siempre desplazan la sección.
+     En cada gesto se mira primero si el navegador ya desplazó algo; solo si no lo hizo, se desplaza
+     aquí (la página, o la lista o ventana que esté bajo el puntero). Si el navegador sí lo hace, esto no toca nada. */
+  function normalizarRueda(e,win){var d=e.deltaY;if(e.deltaMode===1)d*=40;else if(e.deltaMode===2)d*=win.innerHeight*.9;return d;}
+  function lienzoRueda(el,win,doc,dy){
+    for(var e=el;e&&e.nodeType===1&&e!==doc.documentElement&&e!==doc.body;e=e.parentElement){
+      var cs=win.getComputedStyle(e);
+      if((cs.overflowY==='auto'||cs.overflowY==='scroll')&&e.scrollHeight>e.clientHeight+2){
+        if(dy>0?e.scrollTop+e.clientHeight<e.scrollHeight-1:e.scrollTop>0)return e;
+      }
+    }
+    return null;
+  }
+  function asegurarRuedaFrame(frame){
+    try{
+      if(!frame||(frame.id!=='app-frame-1'&&frame.id!=='app-frame-2'))return;
+      var doc=frame.contentDocument,win=frame.contentWindow;
+      if(!doc||!win||!doc.documentElement||doc.location.href==='about:blank'||doc.documentElement.dataset.ruedaSegura)return;
+      doc.documentElement.dataset.ruedaSegura='1';
+      var g=null,ultimoScroll=-1e9;
+      function pos(c){return c?c.scrollTop:(doc.scrollingElement||doc.documentElement).scrollTop;}
+      function mover(c,dy){if(c)c.scrollTop+=dy;else win.scrollBy(0,dy);}
+      /* cualquier desplazamiento (página, lista o ventana) cerca del inicio del gesto cuenta como «ya lo hizo el navegador» */
+      doc.addEventListener('scroll',function(){ultimoScroll=performance.now();},{passive:true,capture:true});
+      win.addEventListener('wheel',function(e){
+        if(e.ctrlKey||e.defaultPrevented)return;
+        var dy=normalizarRueda(e,win);
+        if(!dy||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+        var ahora=performance.now();
+        if(!g||ahora-g.ultimo>220){
+          var c=lienzoRueda(e.target,win,doc,dy);
+          g={c:c,y0:pos(c),pend:0,modo:null,ultimo:ahora,inicio:ahora};
+          var este=g;
+          setTimeout(function(){
+            if(g!==este||este.modo)return;
+            if(ultimoScroll>=este.inicio-60||Math.abs(pos(este.c)-este.y0)>0.5){este.modo='nativo';return;}
+            este.modo='propio';mover(este.c,este.pend);este.pend=0;
+          },100);
+        }
+        g.ultimo=ahora;
+        if(g.modo==='propio')mover(g.c,dy);
+        else if(!g.modo)g.pend+=dy;
+      },{passive:true});
+    }catch(e){}
+  }
+  /* si la rueda cae en el contenedor (fuera de la sección), también va a PC1 o PC2 */
+  document.addEventListener('wheel',function(e){
+    if(e.ctrlKey||e.defaultPrevented||(activeApp!=='1'&&activeApp!=='2'))return;
+    var t=e.target;if(t&&t.closest&&t.closest('.drawer-backdrop,.tuto,.mi-id'))return;
+    var fr=document.getElementById('app-frame-'+activeApp);
+    try{var w=fr&&fr.contentWindow;if(!w)return;var dy=normalizarRueda(e,w);if(dy&&Math.abs(e.deltaY)>=Math.abs(e.deltaX))w.scrollBy(0,dy);}catch(err){}
+  },{passive:true});
+
+  function mostrarControlesAnalisisSiempre(frame){
+    try{
+      var doc=frame&&frame.contentDocument;
+      var win=frame&&frame.contentWindow;
+      if(!doc||!doc.head||!win)return;
+      var anterior=doc.getElementById('b-ana-prev');
+      var siguiente=doc.getElementById('b-ana-next');
+      var droidfish=doc.getElementById('b-edit');
+      var tablero=doc.getElementById('board');
+      if(!anterior||!siguiente||!droidfish)return;
+      if(!doc.getElementById('controles-analisis-siempre-visibles')){
+        var estilo=doc.createElement('style');
+        estilo.id='controles-analisis-siempre-visibles';
+        estilo.textContent='#b-ana-prev,#b-ana-next{display:flex!important;visibility:visible!important;transition:opacity .22s ease,filter .22s ease!important;}#b-ana-prev[data-historial-apagado="1"],#b-ana-next[data-historial-apagado="1"]{opacity:.34!important;filter:saturate(.35);cursor:default;}#b-ana-prev[data-historial-apagado="0"],#b-ana-next[data-historial-apagado="0"]{opacity:1!important;filter:none;}';
+        doc.head.appendChild(estilo);
+      }
+      if(typeof win.__pcEstadoHistorialFlechas!=='function'){
+        var puente=doc.createElement('script');
+        puente.textContent='window.__pcEstadoHistorialFlechas=function(){try{return{ejercicio:String(state.filter)+"|"+String(state.i)+"|"+String(state.fen),historial:Array.isArray(state.anaMoves),ptr:Number(state.anaPtr)||0,total:Array.isArray(state.anaMoves)?state.anaMoves.length:0};}catch(e){return null;}};';
+        doc.documentElement.appendChild(puente);
+        puente.remove();
+      }
+      function estadoHistorial(){
+        try{return typeof win.__pcEstadoHistorialFlechas==='function'?win.__pcEstadoHistorialFlechas():null;}catch(e){return null;}
+      }
+      function prepararEjercicio(estado){
+        var raiz=doc.documentElement;
+        if(raiz.dataset.historialEjercicio!==estado.ejercicio){
+          raiz.dataset.historialEjercicio=estado.ejercicio;
+          raiz.dataset.droidfishIniciado='0';
+        }
+        return raiz;
+      }
+      function pintar(boton,activo){
+        boton.setAttribute('data-historial-apagado',activo?'0':'1');
+        boton.setAttribute('aria-disabled',activo?'false':'true');
+      }
+      function sincronizarFlechas(){
+        var estado=estadoHistorial();
+        if(!estado)return;
+        var raiz=prepararEjercicio(estado);
+        var disponible=estado.historial;
+        pintar(anterior,disponible&&estado.ptr>0);
+        pintar(siguiente,disponible&&estado.ptr<estado.total);
+      }
+      function programarSincronizacion(){win.requestAnimationFrame(sincronizarFlechas);}
+      function bloquearSiApagado(e){
+        if(this.getAttribute('data-historial-apagado')==='1'){
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+      }
+      if(!anterior.dataset.controlHistorialFlechas){
+        anterior.addEventListener('click',bloquearSiApagado,true);
+        siguiente.addEventListener('click',bloquearSiApagado,true);
+        anterior.addEventListener('click',programarSincronizacion);
+        siguiente.addEventListener('click',programarSincronizacion);
+        anterior.dataset.controlHistorialFlechas='1';
+        siguiente.dataset.controlHistorialFlechas='1';
+      }
+      if(!droidfish.dataset.activacionVisualFlechas){
+        droidfish.addEventListener('click',function(){
+          win.requestAnimationFrame(function(){
+            var estado=estadoHistorial();
+            if(!estado)return;
+            var raiz=prepararEjercicio(estado);
+            if(estado.historial)raiz.dataset.droidfishIniciado='1';
+            sincronizarFlechas();
+          });
+        });
+        droidfish.dataset.activacionVisualFlechas='1';
+      }
+      if(tablero&&!tablero.dataset.observaHistorialFlechas){
+        new win.MutationObserver(programarSincronizacion).observe(tablero,{childList:true,subtree:true});
+        tablero.dataset.observaHistorialFlechas='1';
+      }
+      sincronizarFlechas();
+    }catch(e){}
+  }
+
+  function fijarTamanoBotonDroidfish(frame){
+    requestAnimationFrame(function(){
+      try{
+        var doc=frame&&frame.contentDocument;
+        var boton=doc&&doc.getElementById('b-edit');
+        if(!boton||boton.dataset.tamanoDroidfishFijo)return;
+        var fila=boton.parentElement;
+        var ids=['b-reset','b-edit','b-anotar','b-ana-prev','b-ana-next'];
+        if(fila){
+          fila.style.gap='.3rem';
+          fila.style.alignItems='center';
+          fila.style.justifyContent='center';
+        }
+        for(var i=0;i<ids.length;i++){
+          var b=doc.getElementById(ids[i]);
+          if(!b)continue;
+          b.style.flex='0 0 calc((100% - 1.2rem)/5)';
+          b.style.width='calc((100% - 1.2rem)/5)';
+          b.style.minWidth='0';
+          b.style.maxWidth='calc((100% - 1.2rem)/5)';
+          b.style.height='2.55rem';
+          b.style.minHeight='2.55rem';
+          b.style.maxHeight='2.55rem';
+          b.style.padding='0 .16rem';
+          b.style.fontSize='clamp(.66rem,2.85vw,.88rem)';
+          b.style.lineHeight='1';
+          b.style.gap='.22rem';
+          b.style.whiteSpace='nowrap';
+          b.style.overflow='hidden';
+          b.style.justifyContent='center';
+          b.style.alignItems='center';
+          b.style.alignSelf='center';
+          b.style.boxSizing='border-box';
+          if((ids[i]==='b-ana-prev'||ids[i]==='b-ana-next')&&b.querySelector('svg')){
+            b.querySelector('svg').style.width='1.55rem';
+            b.querySelector('svg').style.height='1.55rem';
+          }
+        }
+        function ajustarContenidoDroidfish(){
+          var esDroidfish=!!boton.querySelector('svg');
+          boton.style.fontSize=esDroidfish?'clamp(.62rem,2.6vw,.82rem)':'clamp(.66rem,2.85vw,.88rem)';
+          boton.style.gap=esDroidfish?'.16rem':'.22rem';
+          var icono=boton.querySelector('svg');
+          if(icono){
+            icono.style.width='.88rem';
+            icono.style.height='.88rem';
+            icono.style.flex='0 0 .88rem';
+          }
+        }
+        ajustarContenidoDroidfish();
+        if(!boton.dataset.ajusteVisualDroidfish){
+          new MutationObserver(ajustarContenidoDroidfish).observe(boton,{childList:true});
+          boton.dataset.ajusteVisualDroidfish='1';
+        }
+        boton.dataset.tamanoDroidfishFijo='1';
+      }catch(e){}
+    });
+  }
+  var appFrames=document.querySelectorAll('.app-frame');
+  for(var f=0;f<appFrames.length;f++) appFrames[f].addEventListener('load',function(){bloquearZoomFrame(this);bloquearScrollHorizontalFrame(this);asegurarRuedaFrame(this);mostrarControlesAnalisisSiempre(this);fijarTamanoBotonDroidfish(this);});
+  var appChoices=document.querySelectorAll('.app-choice');
+  for(var c=0;c<appChoices.length;c++) appChoices[c].addEventListener('click',function(){var frame=document.getElementById('app-frame-'+this.getAttribute('data-app'));bloquearZoomFrame(frame);bloquearScrollHorizontalFrame(frame);asegurarRuedaFrame(frame);mostrarControlesAnalisisSiempre(frame);fijarTamanoBotonDroidfish(frame);});
+  bloquearZoomFrame(document.getElementById('app-frame-1'));
+  bloquearScrollHorizontalFrame(document.getElementById('app-frame-1'));
+  asegurarRuedaFrame(document.getElementById('app-frame-1'));
+  mostrarControlesAnalisisSiempre(document.getElementById('app-frame-1'));
+  fijarTamanoBotonDroidfish(document.getElementById('app-frame-1'));
+})();
+</script>
+<div class="tuto" id="tuto" aria-hidden="true">
+  <div class="tuto-velo"></div>
+  <div class="tuto-foco" id="tuto-foco"></div>
+  <span class="tuto-ficha" id="tuto-ficha" aria-hidden="true"><svg viewBox="0 0 45 45"><path d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21" fill="#fff" stroke="#1C1B22" stroke-width="1.5" stroke-linejoin="round"/><path d="M24 18c.4 2.9-5.5 7.4-8 9-3 2-2.8 4.3-5 4-1-.9 1.4-3 0-3-1 0 .2 1.2-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.9-1.9 2-3.5c-.7-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.8-2 2.5-3c1 0 1 3 1 3" fill="#fff" stroke="#1C1B22" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+  <span class="tuto-mano" id="tuto-mano" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M25 6.5c2.6 0 4.5 2 4.5 4.6V29l1.2-.4V24c0-2.4 1.9-4.2 4.2-4.2s4.2 1.8 4.2 4.2v4.3l.9-.2v-1.6c0-2.3 1.9-4.1 4.2-4.1s4.1 1.8 4.1 4.1v3.2l.6-.1c2.2-.2 4.1 1.6 4.1 3.8v10.4c0 9.2-7 15.7-16.4 15.7h-2.7c-6.2 0-10.6-2.8-13.9-7.7L12.8 38c-1.3-2-.8-4.6 1.2-5.9 1.9-1.3 4.4-.9 5.8.9l1.1 1.4V11.1c0-2.6 1.6-4.6 4.1-4.6z" fill="#FFFFFF" stroke="#1C1B22" stroke-width="2" stroke-linejoin="round"/><path d="M30.7 29v8M39.1 28.3v8.4M47.4 30.7v6.9" stroke="#1C1B22" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+  <section class="tuto-card abajo" id="tuto-card" role="dialog" aria-modal="false" aria-labelledby="tuto-titulo">
+    <span class="tuto-paso" id="tuto-paso">Paso 1</span>
+    <h3 id="tuto-titulo">Bienvenido</h3>
+    <p id="tuto-texto"></p>
+    <div class="tuto-puntos" id="tuto-puntos"></div>
+    <div class="tuto-acciones">
+      <button class="tuto-cerrar" id="tuto-cerrar" type="button">Saltar</button>
+      <button class="tuto-atras" id="tuto-atras" type="button">Atrás</button>
+      <button class="tuto-sig" id="tuto-sig" type="button">Siguiente</button>
+    </div>
+  </section>
+</div>
+<script src="aa-catalogo.js?v=20261021-aa69"></script>
+<script src="aa-datos.js?v=20261224-partidas"></script>
+<script src="pc-fusion.js?v=1"></script>
+<script type="module" src="pc-cloud-sync.js?v=15"></script>
+<script>
+/* ==================================================================
+   Tutorial de bienvenida
+   - Solo aparece a quien entra por primera vez y no tiene historial.
+   - Si la persona escribe su código y se recupera su historial,
+     el tutorial no aparece (o se cierra si ya estaba abierto).
+   ================================================================== */
+(function(){
+  var KEY='pc_tutorial_visto_v1';
+  var raiz=document.getElementById('tuto');
+  var foco=document.getElementById('tuto-foco');
+  var mano=document.getElementById('tuto-mano');
+  var ficha=document.getElementById('tuto-ficha');
+  var card=document.getElementById('tuto-card');
+  var elPaso=document.getElementById('tuto-paso');
+  var elTitulo=document.getElementById('tuto-titulo');
+  var elTexto=document.getElementById('tuto-texto');
+  var elPuntos=document.getElementById('tuto-puntos');
+  var bAtras=document.getElementById('tuto-atras');
+  var bSig=document.getElementById('tuto-sig');
+  var bCerrar=document.getElementById('tuto-cerrar');
+  var abierto=false,paso=0,reloj=null,vigia=null,estable=0;
+
+  var PASOS_PC=[
+    {titulo:'Chess de L',texto:'Lecciones para empezar y dos métodos para entrenar, en una sola app. En menos de un minuto te enseño qué tocar.',modo:'saludo'},
+    {titulo:'Elige tu método',texto:'Este botón abre el menú. Ahí cambias entre Aprende Ajedrez (lecciones por niveles), el Método PC1 (Avanzado: ejercicios tácticos) y el Método PC2 (Muy avanzado: ejercicios posicionales), y ves cuánto llevas de cada uno.',padre:'menu-button',modo:'toque'},
+    {titulo:'¿Quién juega?',texto:'Aquí ves el número del ejercicio, su dificultad y qué bando mueve: «Juegan: Blancas» o «Juegan: Negras».',app:'toplay',modo:'toque'},
+    {titulo:'Juega sobre el tablero',texto:'Toca una de tus piezas y arrástrala, o toca la casilla de destino. Si es la jugada correcta, el rival responde solo.',app:'board',modo:'arrastre'},
+    {titulo:'Más espacio',texto:'«Ocultar» esconde el encabezado de arriba para que el tablero tenga más espacio. «Mostrar» lo vuelve a poner.',app:'b-banner',modo:'toque'},
+    {titulo:'Analiza con Stockfish',texto:'El botón del chip enciende Stockfish, el motor de ajedrez: solo entonces aparecen la evaluación de la posición y la mejor línea. A su lado, «Flechas» te deja dibujar flechas sobre el tablero.',app:'b-edit',modo:'toque'},
+    {titulo:'Tus botones',texto:'💡 ilumina la pieza que debes mover, «Solución» reproduce la línea completa, «Girar» voltea el tablero, el parlante activa o silencia el sonido, el libro abre la explicación y el último botón comparte la imagen del ejercicio con su enlace, para que quien lo toque llegue directo a ese ejercicio.',app:'pc-fila-controles',modo:'toque'},
+    {titulo:'Tu mascota',texto:'Te acompaña sobre el tablero y baila con su guitarra cuando resuelves un ejercicio. Con el botón de su carita, junto a la pesa, eliges entre 11 mascotas o la quitas; también con doble toque sobre ella.',app:'pc-mascota',mascota:true,modo:'toque'},
+    {titulo:'Tu entrenamiento',texto:'Aquí ves tu meta diaria, tu racha y el cuaderno de errores para repasar los ejercicios que te costaron.',app:'b-gift',modo:'toque'},
+    {titulo:'Mi ID',texto:'En el menú, «Mi ID» guarda tu avance en la nube. En otro dispositivo entras con el mismo ID, o escaneas su código QR, y recuperas todo.',padre:'menu-button',modo:'toque'},
+    {titulo:'A entrenar',texto:'Resuelve, repite y gana velocidad. Esta guía queda en el menú, en «Ver tutorial».',modo:'saludo',final:true}
+  ];
+  /* Recorrido de Aprende Ajedrez (la primera sección): se usa cuando es la sección abierta. */
+  var PASOS_AA=[
+    {titulo:'Aprende Ajedrez',texto:'Ajedrez desde la primera jugada. Cuando estés listo, el Método PC1 (Avanzado) y el Método PC2 (Muy avanzado) te esperan en el menú.',modo:'saludo'},
+    {titulo:'El menú',texto:'Con este botón abres el menú y cambias entre Aprende Ajedrez, el Método PC1 (Avanzado) y el Método PC2 (Muy avanzado).',padre:'menu-button',modo:'toque'},
+    {titulo:'Tus pestañas',texto:'«Temario» reúne las lecciones, «Mis favoritos» guarda lo que marques con el corazón y «Repaso» te propone posiciones de lo ya estudiado. La carita de la derecha cambia tu mascota.',app:'tabs',modo:'toque'},
+    {titulo:'El temario',texto:'Toca un nivel para desplegar sus lecciones y toca una lección para abrirla. Cada lección avanza por pasos numerados: exploras, ves la demostración y resuelves en el tablero.',app:'aa-niveles',modo:'toque'},
+    {titulo:'Continuar donde me quedé',texto:'Este botón te lleva directo a la lección y a la etapa donde te quedaste.',app:'aa-continuar-aprendiendo',modo:'toque'},
+    {titulo:'Mi ID',texto:'En el menú, «Mi ID» guarda tu avance en la nube. En otro dispositivo entras con el mismo ID, o escaneas su código QR, y recuperas todo.',padre:'menu-button',modo:'toque'},
+    {titulo:'A aprender',texto:'Empieza por el Nivel I. Cuando abras tu primera lección te enseño sus botones. Esta guía queda en el menú, en «Ver tutorial».',modo:'saludo',final:true}
+  ];
+  /* Recorrido de Partidas */
+  var PASOS_PT=[
+    {titulo:'Partidas',texto:'Partidas oficiales memorables y una de cada Mundial, ordenadas por año. El tablero siempre se ve del lado de quien ganó.',modo:'saludo'},
+    {titulo:'Tus pestañas',texto:'Elige memorables o Mundiales, o busca por jugador. Lo que termines de ver pasa a «Vistas» y ya no se repite.',app:'tabs',modo:'toque'},
+    {titulo:'Abre una partida',texto:'Toca una tarjeta. Dentro, ▶ la reproduce y la estrella te lleva a la jugada clave.',app:'pt-rejilla',modo:'toque',final:true}
+  ];
+  var PASOS=PASOS_PC;
+
+
+  function leer(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function visto(){return leer(KEY)==='1';}
+  function marcarVisto(){try{localStorage.setItem(KEY,'1');}catch(e){}}
+  function listaLlena(k){
+    try{var v=JSON.parse(leer(k)||'null');if(!v)return false;if(Array.isArray(v))return v.length>0;return typeof v==='object'&&Object.keys(v).length>0;}catch(e){return false;}
+  }
+  function tieneHistorial(){
+    return listaLlena('wp_solved')||listaLlena('wp2_solved')||listaLlena('wp_hist_log')||listaLlena('wp2_hist_log')||avanceAprende();
+  }
+  /* Aprende Ajedrez registra la lección abierta al cargar; eso no es avance.
+     Cuenta como avance haber intentado o completado algo. */
+  function avanceAprende(){
+    try{
+      var p=JSON.parse(leer('aa_progreso_v1')||'null'),l=p&&p.lecciones;if(!l)return false;
+      for(var k in l){var r=l[k]||{};if(r.estado==='completada'||r.intentos>0||r.aciertos>0||(r.etapasHechas&&r.etapasHechas.length>1))return true;}
+    }catch(e){}
+    return false;
+  }
+  function frameActivo(){return document.querySelector('.app-frame.active');}
+  function docApp(){try{var f=frameActivo();return f&&f.contentDocument;}catch(e){return null;}}
+  function appLista(){var d=docApp();return !!(d&&d.readyState==='complete'&&d.getElementById('board'));}
+  function syncAbierto(){var bg=document.getElementById('pc-sync-modal-bg');return !!(bg&&bg.classList.contains('open'));}
+  function menuAbierto(){var b=document.getElementById('drawer-backdrop');return !!(b&&b.classList.contains('open'));}
+
+  function objetivo(p){
+    var el=null;
+    if(p.padre) el=document.getElementById(p.padre);
+    else if(p.app){var d=docApp();el=d&&d.getElementById(p.app);}
+    if(!el)return null;
+    var r=el.getBoundingClientRect();
+    if(!r.width||!r.height)return null;
+    if(p.app){
+      var f=frameActivo(),fr=f?f.getBoundingClientRect():{left:0,top:0};
+      if(r.bottom<0||r.top>window.innerHeight){try{el.scrollIntoView({block:'center'});}catch(e){}r=el.getBoundingClientRect();}
+      return {left:r.left+fr.left,top:r.top+fr.top,width:r.width,height:r.height};
+    }
+    return {left:r.left,top:r.top,width:r.width,height:r.height};
+  }
+
+  function colocar(){
+    if(!abierto)return;
+    var p=PASOS[paso],o=(p.padre||p.app)?objetivo(p):null;
+    var W=window.innerWidth,H=window.innerHeight;
+    mano.className='tuto-mano';ficha.className='tuto-ficha';
+    if(o){
+      var m=6;
+      foco.style.left=(o.left-m)+'px';foco.style.top=(o.top-m)+'px';
+      foco.style.width=(o.width+m*2)+'px';foco.style.height=(o.height+m*2)+'px';
+      raiz.classList.add('con-foco');
+      var cx=o.left+o.width/2,cy=o.top+o.height/2;
+      card.className='tuto-card '+(cy>H*0.55?'arriba':'abajo');
+      if(p.modo==='arrastre'){
+        var x1=o.left+o.width*0.35,y1=o.top+o.height*0.78,x2=o.left+o.width*0.35,y2=o.top+o.height*0.5;
+        mano.style.setProperty('--x',x1+'px');mano.style.setProperty('--y',y1+'px');
+        mano.style.setProperty('--x2',x2+'px');mano.style.setProperty('--y2',y2+'px');
+        ficha.style.setProperty('--x',x1+'px');ficha.style.setProperty('--y',y1+'px');
+        ficha.style.setProperty('--x2',x2+'px');ficha.style.setProperty('--y2',y2+'px');
+        mano.className='tuto-mano ver arrastre';ficha.className='tuto-ficha ver';
+      }else{
+        var y=Math.min(cy+o.height*0.15,H-60);
+        mano.style.setProperty('--x',cx+'px');mano.style.setProperty('--y',y+'px');
+        mano.className='tuto-mano ver toque';
+      }
+    }else{
+      raiz.classList.remove('con-foco');
+      card.className='tuto-card centro';
+      mano.style.setProperty('--x',(W/2)+'px');
+      mano.style.setProperty('--y',Math.max(40,H/2-card.offsetHeight/2-70)+'px');
+      mano.className='tuto-mano ver saludo';
+    }
+  }
+
+  /* En el paso de la mascota, la mostramos de verdad sobre el tablero */
+  var mascotaDelTuto=false;
+  function mascotaTuto(mostrar){
+    try{
+      var f=frameActivo(),w=f&&f.contentWindow,m=w&&w.pcMascota;
+      if(!m)return;
+      if(mostrar&&!mascotaDelTuto){
+        var d=docApp(),b=d&&d.getElementById('board');
+        if(b)try{b.scrollIntoView({block:'center'});}catch(e){}
+        m.mostrar();mascotaDelTuto=true;
+      }else if(!mostrar&&mascotaDelTuto){m.quitar();mascotaDelTuto=false;}
+    }catch(e){}
+  }
+
+  /* Color del tutorial: el de la plantilla (tema de tablero) de la sección abierta.
+     Si la persona no eligió ninguna, la plantilla por defecto (Cielo). */
+  var CIELO='#7AA4BB';
+  function luz(hex){
+    var m=/^#?([0-9a-f]{6})$/i.exec(String(hex||'').trim());if(!m)return null;
+    var n=parseInt(m[1],16),c=[n>>16&255,n>>8&255,n&255].map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});
+    return .2126*c[0]+.7152*c[1]+.0722*c[2];
+  }
+  function aplicarColorTema(){
+    var col='';
+    try{var f=frameActivo(),d=f&&f.contentDocument;if(d&&d.documentElement)col=getComputedStyle(d.documentElement).getPropertyValue('--dark').trim();}catch(e){}
+    if(luz(col)==null)col=CIELO;
+    var L=luz(col);
+    var fa=frameActivo(),tono={'app-frame-3':'var(--c-aa-t)','app-frame-1':'var(--c-pc1-t)','app-frame-2':'var(--c-pc2-t)','app-frame-4':'var(--c-pt-t)'}[fa&&fa.id]||'var(--c-acento-t)';
+    raiz.style.setProperty('--tuto-acento',tono);
+    raiz.style.setProperty('--tuto-acento-txt',tono);
+  }
+
+  function pintar(){
+    aplicarColorTema();
+    var p=PASOS[paso];
+    mascotaTuto(!!p.mascota);
+    elPaso.textContent='Paso '+(paso+1)+' de '+PASOS.length;
+    elTitulo.textContent=p.titulo;elTexto.textContent=p.texto;
+    var h='';for(var i=0;i<PASOS.length;i++)h+='<i'+(i===paso?' class="on"':'')+'></i>';
+    elPuntos.innerHTML=h;
+    bAtras.disabled=paso===0;
+    bSig.textContent=p.final?'Empezar':'Siguiente';
+    colocar();
+  }
+
+  function abrir(desde){
+    if(abierto)return;
+    abierto=true;paso=desde||0;
+    var fa=frameActivo();PASOS=(fa&&fa.id==='app-frame-3')?PASOS_AA:(fa&&fa.id==='app-frame-4')?PASOS_PT:PASOS_PC;
+    raiz.classList.add('open');raiz.setAttribute('aria-hidden','false');
+    pintar();
+    clearInterval(reloj);reloj=setInterval(function(){
+      if(tieneHistorial()&&!raiz.dataset.manual){cerrar();return;}
+      raiz.style.visibility=syncAbierto()?'hidden':'';
+      colocar();
+    },700);
+  }
+  function cerrar(){
+    if(!abierto)return;
+    abierto=false;marcarVisto();delete raiz.dataset.manual;
+    mascotaTuto(false);
+    clearInterval(reloj);
+    raiz.classList.remove('open','con-foco');raiz.setAttribute('aria-hidden','true');raiz.style.visibility='';
+  }
+  window.PCTutorial={abrir:function(){raiz.dataset.manual='1';abrir(0);},cerrar:cerrar,abierto:function(){return abierto;}};
+
+  bSig.onclick=function(){if(PASOS[paso].final){cerrar();return;}paso=Math.min(PASOS.length-1,paso+1);pintar();};
+  bAtras.onclick=function(){paso=Math.max(0,paso-1);pintar();};
+  bCerrar.onclick=cerrar;
+  window.addEventListener('resize',function(){setTimeout(colocar,60);});
+
+  var bVer=document.getElementById('drawer-tuto');
+  if(bVer)bVer.onclick=function(){
+    var bd=document.getElementById('drawer-backdrop'),mb=document.getElementById('menu-button');
+    if(bd)bd.classList.remove('open');
+    if(mb){mb.classList.remove('open');mb.setAttribute('aria-expanded','false');}
+    setTimeout(function(){window.PCTutorial.abrir();},250);
+  };
+
+  /* El botón atrás de Android cierra primero el tutorial */
+  var atrasOriginal=window.PC_ANDROID_BACK;
+  window.PC_ANDROID_BACK=function(){
+    if(abierto){cerrar();return true;}
+    return typeof atrasOriginal==='function'?atrasOriginal():true;
+  };
+
+  /* Decide si mostrarlo: espera a que se cierre la ventana del código
+     y a que cargue el tablero; si ya hay historial, no lo muestra. */
+  if(visto())return;
+  vigia=setInterval(function(){
+    if(visto()){clearInterval(vigia);return;}
+    if(tieneHistorial()){marcarVisto();clearInterval(vigia);return;}
+    if(syncAbierto()||menuAbierto()||!appLista()){estable=0;return;}
+    estable++;
+    if(estable>=3){clearInterval(vigia);abrir(0);}
+  },500);
+})();
+</script>
+<script id="pc-enlace-ejercicio">
+/* Enlace directo a un ejercicio: ?metodo=1|2&ejercicio=N
+   Abre el método indicado y lleva al ejercicio. Luego limpia la dirección
+   para que al recargar no vuelva a saltar. */
+(function(){
+  var q, n, m;
+  try{ q=new URLSearchParams(location.search); }catch(e){ return; }
+  n=parseInt(q.get('ejercicio'),10);
+  m=q.get('metodo');
+  /* Partidas: ?metodo=4&partida=levitsky-marshall-1912 */
+  var par=String(q.get('partida')||'');
+  if(m==='4' && /^[a-z0-9-]{4,60}$/.test(par)){
+    try{ q.delete('partida'); q.delete('metodo'); var r4=q.toString(); history.replaceState(history.state,'',location.pathname+(r4?'?'+r4:'')+location.hash); }catch(e){}
+    var t4=Date.now();
+    (function abrir4(){
+      var w4=null; try{ w4=document.getElementById('app-frame-4').contentWindow; if(w4&&typeof w4.ptAbrir==='function'){ w4.ptAbrir(par); return; } }catch(e){}
+      if(Date.now()-t4<20000) setTimeout(abrir4,150);
+    })();
+    return;
+  }
+  /* Aprende Ajedrez: ?metodo=3&leccion=N2-005&item=4 (el ítem es el número del paso) */
+  var lec=String(q.get('leccion')||'').toUpperCase();
+  if(m==='3' && /^N[1-6]-\d{3}$/.test(lec)){
+    var it3=parseInt(q.get('item'),10)||0;
+    try{ q.delete('leccion'); q.delete('metodo'); q.delete('item'); var r3=q.toString(); history.replaceState(history.state,'',location.pathname+(r3?'?'+r3:'')+location.hash); }catch(e){}
+    var t3=Date.now();
+    (function abrir3(){
+      var b3=document.querySelector('.app-choice[data-app="3"]');
+      if(b3 && !b3.classList.contains('active')) b3.click();
+      var f3=document.getElementById('app-frame-3'),w3=null;
+      try{ w3=f3&&f3.contentWindow; }catch(e){}
+      if(w3 && w3.document && w3.document.readyState==='complete' && typeof w3.aaAbrirLeccion==='function'){ try{ w3.aaAbrirLeccion(lec,it3); }catch(e){} return; }
+      if(Date.now()-t3<20000) setTimeout(abrir3,150);
+    })();
+    return;
+  }
+  if(!(n>0) || (m!=='1' && m!=='2')) return;
+  try{
+    q.delete('ejercicio'); q.delete('metodo');
+    var resto=q.toString();
+    history.replaceState(history.state,'',location.pathname+(resto?'?'+resto:'')+location.hash);
+  }catch(e){}
+  var inicio=Date.now();
+  (function intentar(){
+    var b=document.querySelector('.app-choice[data-app="'+m+'"]');
+    if(b && !b.classList.contains('active')) b.click();
+    var f=document.getElementById('app-frame-'+m), w=null, d=null;
+    try{ w=f&&f.contentWindow; d=w&&w.document; }catch(e){}
+    if(d && d.readyState==='complete' && typeof w.jumpToNumber==='function' && d.getElementById('board')){
+      try{ var tab=d.querySelector('.tab[data-v="train"]'); if(tab && !tab.classList.contains('active')) tab.click(); }catch(e){}
+      try{ w.jumpToNumber(n); }catch(e){}
+      setTimeout(function(){ try{ d.getElementById('board').scrollIntoView({block:'center'}); }catch(e){} },200);
+      return;
+    }
+    if(Date.now()-inicio<20000) setTimeout(intentar,150);
+  })();
+})();
+</script>
+<script src="c17/shell.js?v=14"></script>
+<script>window.C17_VERSION='2.0.21';</script>
+<script src="c17/actualizar.js?v=2"></script>
+<script>
+/* diagnóstico (solo con ?diag=1): muestra cómo se reporta el dispositivo y qué pasa al deslizar el dedo */
+(function(){
+  if(!/[?&]diag=1/.test(location.search))return;
+  var caja=document.createElement('pre');
+  caja.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;margin:0;padding:10px 12px;max-height:46vh;overflow:hidden;pointer-events:none;background:rgba(20,20,22,.88);color:#e8e8ea;font:11px/1.45 ui-monospace,Menlo,monospace;border-radius:12px;white-space:pre-wrap';
+  document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(caja);});
+  function mq(q){try{return matchMedia(q).matches?'sí':'no';}catch(e){return '?';}}
+  var info='',log=[];
+  function base(){
+    var vv=window.visualViewport;
+    info=''+(document.querySelector('.marca-version')||{}).textContent+'  '+navigator.userAgent+
+      '\nplatform '+navigator.platform+' · toques '+(navigator.maxTouchPoints||0)+' · dpr '+devicePixelRatio+
+      '\npantalla '+innerWidth+'×'+innerHeight+' · zoom '+(vv?vv.scale.toFixed(2):'?')+
+      '\npointer coarse '+mq('(pointer:coarse)')+' · fine '+mq('(pointer:fine)')+' · any-coarse '+mq('(any-pointer:coarse)')+' · hover '+mq('(hover:hover)');
+  }
+  function pintar(){base();caja.textContent=info+'\n— últimos deslizamientos —\n'+log.join('\n');}
+  function cadena(el,win){var o=[];while(el&&o.length<3&&el.nodeType===1){var t=win.getComputedStyle(el).touchAction;if(t&&t!=='auto')o.push((el.id?'#'+el.id:(el.className&&typeof el.className==='string'?'.'+el.className.split(' ')[0]:el.tagName.toLowerCase()))+':'+t);el=el.parentElement;}return o.join(' ')||'auto';}
+  function vigilar(fr){
+    try{
+      var w=fr.contentWindow,d=w.document;if(!d||d.__diag)return;d.__diag=1;
+      var st=null;
+      d.addEventListener('touchstart',function(e){var t=e.touches[0];st={y0:w.scrollY,mov:0,prev:0,sec:fr.id.replace('app-frame-',''),dest:cadena(e.target,w),max:d.scrollingElement.scrollHeight-w.innerHeight,ty:t.clientY};},{capture:true,passive:true});
+      d.addEventListener('touchmove',function(e){if(!st)return;st.mov++;setTimeout(function(){if(e.defaultPrevented&&st)st.prev++;},0);st.dy=Math.round(e.touches[0].clientY-st.ty);},{capture:true,passive:true});
+      d.addEventListener('touchend',function(){if(!st)return;var s=st;st=null;setTimeout(function(){log.unshift('sec '+s.sec+' · dedo '+(s.dy||0)+'px · página '+Math.round(s.y0)+'→'+Math.round(w.scrollY)+' (máx '+Math.round(s.max)+') · movs '+s.mov+' bloqueados '+s.prev+' · '+s.dest);log=log.slice(0,6);pintar();},350);},{capture:true,passive:true});
+    }catch(e){log.unshift('sin acceso: '+e.message);}
+  }
+  var arriba=0;document.addEventListener('touchmove',function(){arriba++;},{capture:true,passive:true});
+  document.addEventListener('touchend',function(e){if(arriba){log.unshift('el contenedor recibió el deslizamiento ('+arriba+' movs), no la sección · '+cadena(e.target,window));log=log.slice(0,6);pintar();}arriba=0;},{capture:true,passive:true});
+  setInterval(function(){var f=document.querySelectorAll('iframe.app-frame');for(var i=0;i<f.length;i++)vigilar(f[i]);pintar();},1000);
+})();
+</script>
+</body>
+</html>
