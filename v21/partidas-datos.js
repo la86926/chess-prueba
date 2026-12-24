@@ -1,4 +1,4 @@
-/* Chess de L · Partidas: partidas oficiales memorables y un duelo de cada Mundial.
+/* Chess de L · Partidas: partidas oficiales memorables y una partida de 40 Mundiales.
    Comprobar después de cada cambio: node tools/partidas/validar.cjs
    t  'm' memorable · 'c' Campeonato del Mundo      y  año
    w, b  blancas y negras      r  quién ganó ('w'|'b'): el tablero se ve desde su lado
