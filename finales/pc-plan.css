@@ -1,0 +1,23 @@
+/* Cinta bajo el tablero de PC1 y PC2: repaso de hoy y reto diario (ver pc-plan.js) */
+#hoy{display:flex;align-items:center;gap:8px;width:100%;max-width:620px;margin:10px auto 0;font-family:var(--c-ft)}
+#hoy[hidden]{display:none}
+#hoy.sesion{min-height:56px;padding:8px 8px 8px 16px;border-radius:18px;background:var(--c-sup);box-shadow:0 0 0 .5px var(--c-linea),var(--c-s1)}
+.hoy-t{flex:1;min-width:0;font-size:.95rem;line-height:1.25;color:var(--c-tinta)}
+.hoy-t b{font-weight:650;letter-spacing:-.01em}
+.hoy-t small{display:block;margin-top:1px;font-size:.8rem;color:var(--c-tinta2)}
+.hoy-b{height:40px;padding:0 16px;border:0;border-radius:13px;background:var(--c-relleno);color:var(--c-tinta);font:620 .92rem var(--c-ft);white-space:nowrap;cursor:pointer;touch-action:manipulation;transition:transform .2s var(--c-mov)}
+#hoy:not(.sesion) .hoy-b{flex:1;height:44px}
+.hoy-b.f{background:color-mix(in srgb,var(--c-sec) 15%,var(--c-sup));color:var(--c-sec-txt,var(--c-sec))}
+#hoy.sesion .hoy-b.f{background:var(--c-tinta);color:var(--c-sup)}
+.hoy-b b{margin-left:4px;font-variant-numeric:tabular-nums}
+.hoy-b:active,.hoy-x:active{transform:scale(.96)}
+.hoy-x{flex:0 0 40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--c-tinta2);display:grid;place-items:center;cursor:pointer}
+.hoy-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+.hoy-b:focus-visible,.hoy-x:focus-visible{outline:2px solid var(--c-sec);outline-offset:2px}
+.hoy-semana{display:flex;gap:4px}
+.hoy-semana i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:600 .62rem var(--c-ft);background:var(--c-relleno);color:var(--c-tinta3)}
+.hoy-semana i.si{background:var(--c-sec);color:#fff}
+.hoy-semana i.hoy:not(.si){box-shadow:0 0 0 1.5px var(--c-sec)}
+html[data-modo="oscuro"] .hoy-semana i.si{color:#0d0d14}
+html[data-piel] .error-score.hoy{background:var(--c-sec)!important;color:var(--c-sup)!important}
+@media(max-width:380px){.hoy-semana i{width:17px;height:17px;font-size:.55rem}.hoy-semana{gap:3px}#hoy.sesion{padding-left:12px}}

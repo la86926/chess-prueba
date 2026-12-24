@@ -1,0 +1,956 @@
+/* Aprende Ajedrez · estilos propios
+   Todo lo demás (tablero, botones, tarjetas, tipografía, temas) viene de PC1. */
+
+:root{
+  --aa-mov:#d9a441; --aa-ataque:#d6453d; --aa-defensa:#2e9a63; --aa-linea:#3a7bd5;
+  --aa-indefensa:#e08a1e; --aa-gris:#8a8f8a;
+}
+html[data-modo="oscuro"]{--aa-mov:#e7b75a;--aa-ataque:#ef6a5a;--aa-defensa:#45b97b;--aa-linea:#69a2ee;--aa-indefensa:#f0a040}
+.aa-oculto{display:none!important}
+.aa-oculto-visual{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+
+/* ---------- pestañas: cinco en la misma barra ---------- */
+.aa-app .tabs{max-width:620px}
+.aa-app .tab{white-space:nowrap;min-width:0;flex:1 1 0}
+@media (max-width:430px){.aa-app .tab{padding:.4rem .2rem;font-size:.72rem}}
+
+/* ---------- cabecera de la lección ---------- */
+.aa-boardhead .boardhead-left{min-width:0;display:flex;flex-direction:column;gap:.2rem}
+.aa-eyebrow{font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted2)}
+.aa-titulo{margin:0;font-size:clamp(1.05rem,4.6vw,1.4rem)!important;line-height:1.15;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.aa-meta{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.aa-boardhead .boardhead-right{display:flex;align-items:center;gap:.4rem}
+.aa-head-fav{display:flex;align-items:center;margin-left:auto;padding-left:.4rem;align-self:flex-start}
+.aa-boardhead .boardhead-right{margin-left:.4rem}
+.aa-volver{align-self:flex-start;display:inline-flex;align-items:center;gap:.2rem;border:0;background:none;color:var(--acento-txt,var(--crest));font:600 .78rem var(--sans);padding:.1rem 0;cursor:pointer}
+.aa-volver svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* corazón (esquina superior derecha de la lección) */
+.aa-corazon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:var(--s1);transition:transform .18s ease,background .2s,color .2s,border-color .2s;touch-action:manipulation}
+.aa-corazon svg{width:23px;height:23px;transition:fill .22s ease,transform .22s ease}
+.aa-corazon:hover{border-color:var(--line-viva)}
+.aa-corazon:active{transform:scale(.92)}
+.aa-corazon.lleno{color:#171717;border-color:#171717}
+.aa-corazon.lleno svg{fill:#171717}
+html[data-modo="oscuro"] .aa-corazon.lleno{color:#F5F5F5;border-color:#F5F5F5}
+html[data-modo="oscuro"] .aa-corazon.lleno svg{fill:#F5F5F5}
+.aa-corazon.late svg{animation:aaLatido .42s ease}
+@keyframes aaLatido{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+.aa-corazon:focus-visible,.aa-accion:focus-visible,.aa-etapa:focus-visible,.aa-opcion:focus-visible{outline:2px solid var(--acento-tema,var(--crest));outline-offset:2px}
+
+/* ---------- etapas ---------- */
+.aa-etapas{display:flex;gap:.35rem;max-width:620px;margin:.2rem auto .55rem;width:100%;overflow-x:auto;scrollbar-width:none;padding:2px}
+.aa-etapas::-webkit-scrollbar{display:none}
+@media (min-width:900px){.aa-etapas{flex-wrap:wrap;overflow:visible}}
+.aa-etapa{flex:0 0 auto;display:inline-flex;align-items:center;gap:.35rem;padding:.32rem .62rem .32rem .34rem;border-radius:999px;border:1px solid var(--line);background:var(--tinte-neutro);color:var(--muted);font:600 .74rem var(--sans);cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.aa-etapa i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:.66rem;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.aa-etapa.hecha i{background:var(--good,#3d8f5e);border-color:transparent;color:#fff}
+.aa-etapa.activa{border-color:var(--acento-tema,var(--gold));color:var(--ink);background:var(--panel2);box-shadow:var(--s1)}
+.aa-etapa.activa i{border-color:var(--acento-tema,var(--gold));color:var(--acento-txt,var(--gold))}
+.aa-etapa.activa.hecha i{color:#fff}
+.aa-etapa-repasa{cursor:default;opacity:.75}
+
+/* ---------- capa de señales ---------- */
+.aa-capa{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;overflow:visible}
+.aa-flecha.anim path{stroke-dasharray:var(--largo) var(--largo);stroke-dashoffset:var(--largo);animation:aaTrazo .55s ease-out forwards}
+.aa-flecha.t-amenaza.anim path,.aa-flecha.t-defensa.anim path,.aa-flecha.t-linea.anim path{stroke-dasharray:none;stroke-dashoffset:0;animation:none}
+.aa-flecha.anim{animation:aaAparece .35s ease-out both}
+.aa-marca.anim{animation:aaAparece .35s ease-out both}
+@keyframes aaTrazo{to{stroke-dashoffset:0}}
+@keyframes aaAparece{from{opacity:0}to{opacity:1}}
+.aa-marca.t-jaque circle:first-child{animation:aaPulso 1.6s ease-in-out infinite}
+@keyframes aaPulso{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.aa-flecha.anim,.aa-marca.anim,.aa-flecha.anim path,.aa-marca.t-jaque circle:first-child{animation:none!important;stroke-dashoffset:0!important}}
+
+/* leyenda: el significado nunca depende solo del color */
+.aa-leyenda{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem .8rem;max-width:620px;margin:.45rem auto 0;font-size:.72rem;color:var(--muted)}
+.aa-ley{display:inline-flex;align-items:center;gap:.3rem}
+.aa-ley svg{width:30px;height:10px}
+.aa-ley-marca{font-style:normal;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;font-size:.6rem;font-weight:700;color:#fff;border:2px solid currentColor}
+.aa-ley-marca.t-amenazada,.aa-ley-marca.t-jaque{background:var(--aa-ataque);border-color:var(--aa-ataque)}
+.aa-ley-marca.t-defendida{background:var(--aa-defensa);border-color:var(--aa-defensa)}
+.aa-ley-marca.t-indefensa{background:var(--aa-indefensa);border:2px dashed var(--aa-indefensa)}
+.aa-ley-marca.t-clave{background:transparent;border-color:var(--aa-mov);border-radius:3px;transform:rotate(45deg) scale(.8)}
+.aa-ley-marca.t-escape{background:var(--aa-linea);border-color:var(--aa-linea);transform:scale(.6)}
+.aa-ley-marca.t-bloqueada{background:transparent;border-color:var(--aa-gris);color:var(--aa-gris)}
+
+/* ---------- tutor ---------- */
+.aa-tutor{display:flex;align-items:flex-start;gap:.7rem;max-width:620px;margin:.7rem auto 0;width:100%}
+.aa-tutor-cara{width:58px;height:58px;flex:0 0 58px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18));transform-origin:50% 100%}
+.aa-tutor.habla .aa-tutor-cara{animation:aaHabla .5s ease}
+@keyframes aaHabla{0%{transform:rotate(0) scale(1)}30%{transform:rotate(-6deg) scale(1.04)}60%{transform:rotate(4deg)}100%{transform:none}}
+.aa-tutor-globo{position:relative;flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:.75rem .85rem .7rem;box-shadow:var(--s1)}
+.aa-tutor-globo:before{content:"";position:absolute;left:-7px;top:20px;width:12px;height:12px;background:var(--panel);border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.aa-tutor-texto{margin:0;font-size:.95rem;line-height:1.5;color:var(--ink)}
+.aa-tutor.habla .aa-tutor-texto{animation:aaAparece .3s ease}
+.aa-tutor[data-tono="bien"] .aa-tutor-globo{border-color:var(--good,#3d8f5e)}
+.aa-tutor[data-tono="mal"] .aa-tutor-globo{border-color:var(--bad,#c34843)}
+.aa-tutor[data-tono="sencillo"] .aa-tutor-globo{border-color:var(--aa-linea)}
+.aa-tutor-acciones{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:flex-end;margin-top:.6rem}
+.aa-accion{display:inline-flex;align-items:center;gap:.3rem;min-height:38px;padding:0 .8rem;border-radius:11px;border:1px solid var(--line);background:var(--tinte-neutro);color:var(--ink);font:600 .82rem var(--sans);cursor:pointer;touch-action:manipulation}
+.aa-accion svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.aa-accion.principal{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.aa-accion:active{transform:scale(.97)}
+.aa-opciones{display:grid;gap:.4rem;margin-top:.6rem}
+.aa-opcion{text-align:left;min-height:42px;padding:.55rem .8rem;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:500 .9rem var(--sans);cursor:pointer;line-height:1.35}
+.aa-opcion:hover:not(:disabled){border-color:var(--line-viva)}
+.aa-opcion.bien{border-color:var(--good,#3d8f5e);background:var(--tinte-bien,rgba(61,143,94,.12))}
+.aa-opcion.bien:before{content:"✓ ";font-weight:700;color:var(--good,#3d8f5e)}
+.aa-opcion.mal{border-color:var(--bad,#c34843);opacity:.6;text-decoration:line-through}
+.aa-opcion.mal:before{content:"✕ ";font-weight:700;color:var(--bad,#c34843)}
+@media (prefers-reduced-motion:reduce){.aa-tutor.habla .aa-tutor-cara,.aa-tutor.habla .aa-tutor-texto{animation:none}}
+
+/* ---------- controles de la demostración ---------- */
+.aa-demo{display:flex;align-items:center;justify-content:center;gap:.4rem;max-width:620px;margin:.6rem auto 0;width:100%;flex-wrap:wrap}
+.aa-demo-btn{min-height:40px;padding:0 .7rem!important;justify-content:center;gap:.35rem}
+.aa-demo-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.aa-play{min-width:128px}
+.aa-play .i-pausa{display:none}.aa-play.pausa .i-play{display:none}.aa-play.pausa .i-pausa{display:block}
+.aa-play svg path{fill:currentColor}.aa-play .i-pausa path{fill:none}
+.aa-paso-n{font-family:var(--mono);font-size:.78rem;color:var(--muted);min-width:3.4em;text-align:center}
+.aa-demo-btn:disabled{opacity:.35}
+
+/* qué controles tienen sentido en cada etapa */
+/* Pista y Solución están siempre en la fila de abajo: apagadas cuando no hay ejercicio */
+
+/* ---------- columna lateral ---------- */
+.aa-ruta{list-style:none;margin:0 0 .8rem;padding:0;display:grid;gap:.25rem}
+.aa-ruta button{width:100%;text-align:left;border:1px solid transparent;background:none;color:var(--muted);font:500 .88rem var(--sans);padding:.42rem .55rem;border-radius:10px;cursor:pointer}
+.aa-ruta li.activa button{background:var(--tinte-neutro);border-color:var(--line);color:var(--ink);font-weight:600}
+.aa-ruta li.hecha button{color:var(--good,#3d8f5e)}
+.aa-ruta-vacia{color:var(--muted2);font-size:.85rem;padding:.3rem 0}
+.aa-continuar-aprendiendo{width:100%;justify-content:center}
+.aa-niveles-mini{display:grid;gap:.3rem;margin:.75rem 0 .2rem}
+.aa-nmini{display:grid;grid-template-columns:4.6em 1fr 3.4em;align-items:center;gap:.5rem;font-size:.7rem;color:var(--muted)}
+.aa-nmini span{font-family:var(--mono);letter-spacing:.08em}
+.aa-nmini i{height:5px;border-radius:3px;background:var(--tinte-neutro);border:1px solid var(--line);overflow:hidden}
+.aa-nmini b{display:block;height:100%;background:var(--acento-tema,var(--gold))}
+.aa-nmini em{font-style:normal;text-align:right;font-family:var(--mono)}
+#ref-full p{margin:0 0 .5rem}
+.aa-hist-row .hist-d{line-height:1.35}
+
+/* ---------- páginas (Niveles, Descubre, Favoritos) ---------- */
+.aa-pagina{max-width:1000px;margin:0 auto;padding:clamp(1rem,3vw,2rem) clamp(.8rem,3vw,1.6rem) 3rem}
+.aa-pagina-estrecha{max-width:640px}
+.aa-pagina h1{font-family:var(--serif);font-size:clamp(1.5rem,5vw,2.2rem);font-weight:600;letter-spacing:-.02em;margin:.3rem 0 .4rem}
+.aa-pagina .lead{color:var(--muted);line-height:1.55;margin:0 0 1rem}
+.aa-cabecera-pagina{display:flex;gap:1.2rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.aa-cabecera-pagina>div:first-child{flex:1 1 320px}
+.aa-anillo{width:118px;height:118px}
+.aa-continuar-bloque{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin:.4rem 0 1.4rem}
+.aa-continuar-bloque .plan-primary{min-height:46px}
+.aa-continuar-donde{color:var(--muted);font-size:.9rem}
+.aa-niveles{display:grid;gap:.8rem}
+.aa-nivel{padding:0!important;margin:0!important;overflow:hidden}
+/* Cabecera del nivel (botón que abre y cierra la «persiana») */
+.aa-nivel-cab{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto auto;grid-template-areas:"n sub cuenta flecha" "barra barra barra barra";gap:.35rem .8rem;align-items:center;padding:1rem 1.1rem;-webkit-tap-highlight-color:transparent}
+.aa-nivel-cab:focus-visible{outline:2px solid var(--dark,#7AA4BB);outline-offset:-2px;border-radius:inherit}
+.aa-nivel-n{grid-area:n;font-family:var(--serif);font-weight:600;font-size:1.08rem}
+.aa-nivel-sub{grid-area:sub;color:var(--muted);font-size:.85rem}
+.aa-nivel-cuenta{grid-area:cuenta;font-family:var(--mono);font-size:.72rem;color:var(--muted2)}
+.aa-nivel-flecha{grid-area:flecha;width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .45s cubic-bezier(.22,.8,.2,1)}
+.aa-nivel.abierto .aa-nivel-flecha{transform:rotate(225deg) translate(-2px,-2px)}
+.aa-nivel-barra{grid-area:barra;height:6px;border-radius:3px;background:var(--tinte-neutro);border:1px solid var(--line);overflow:hidden}
+.aa-nivel-barra i{display:block;height:100%;background:var(--acento-tema,var(--gold))}
+/* Persiana: la altura se despliega suavemente y cada lección baja como una lama */
+/* cerrado: además de plegarse, sus lecciones no se pueden tocar ni recorrer con el teclado */
+.aa-nivel-cuerpo{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .55s cubic-bezier(.22,.8,.2,1),visibility 0s linear .55s}
+.aa-nivel.abierto .aa-nivel-cuerpo{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .55s cubic-bezier(.22,.8,.2,1),visibility 0s}
+.aa-nivel-interior{overflow:hidden;min-height:0}
+.aa-nivel-proposito{opacity:0;transform:perspective(700px) rotateX(-70deg);transform-origin:top center;transition:opacity .3s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+.aa-lista-lecciones li{opacity:0;transform:perspective(700px) rotateX(-70deg);transform-origin:top center;transition:opacity .3s ease,transform .45s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0) * 22ms + 60ms)}
+.aa-nivel.abierto .aa-nivel-proposito,.aa-nivel.abierto .aa-lista-lecciones li{opacity:1;transform:none}
+.aa-nivel:not(.abierto) .aa-lista-lecciones li{transition-delay:0s;transition-duration:.18s}
+.aa-nivel:not(.abierto) .aa-nivel-proposito{transition-duration:.18s}
+@media (prefers-reduced-motion:reduce){.aa-nivel-cuerpo,.aa-nivel-proposito,.aa-lista-lecciones li,.aa-nivel-flecha{transition:none!important}}
+.aa-nivel-proposito{margin:0;padding:0 1.1rem .8rem;color:var(--muted);font-size:.88rem;line-height:1.5}
+.aa-lista-lecciones{list-style:none;margin:0;padding:0 .6rem .7rem;display:grid;gap:2px}
+.aa-fila-leccion{width:100%;display:grid;grid-template-columns:2.1em 1fr auto auto;align-items:center;gap:.6rem;text-align:left;padding:.6rem .55rem;border:0;border-radius:11px;background:none;color:var(--ink);font:500 .92rem var(--sans);cursor:pointer;min-height:44px}
+.aa-fila-leccion:hover{background:var(--tinte-neutro)}
+.aa-fl-num{font-family:var(--mono);font-size:.74rem;color:var(--muted2);text-align:right}
+.aa-fl-tit{min-width:0;line-height:1.3}
+.aa-fl-fav{color:var(--ink);font-size:.95rem}
+.aa-fl-est{display:inline-flex;align-items:center;gap:.3rem;font-size:.72rem;color:var(--muted);white-space:nowrap}
+.aa-fl-est i{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:.66rem;border:1px solid var(--line)}
+.e-completada .aa-fl-est i,.aa-fl-est.e-completada i{background:var(--good,#3d8f5e);color:#fff;border-color:transparent}
+.e-iniciada .aa-fl-est i,.aa-fl-est.e-iniciada i{border-color:var(--gold);color:var(--gold)}
+.e-preparacion .aa-fl-tit{color:var(--muted)}
+@media (max-width:520px){.aa-fila-leccion{grid-template-columns:2em 1fr auto}.aa-fila-leccion .aa-fl-est{grid-column:2;font-size:.68rem}.aa-fl-fav{grid-row:1;grid-column:3}}
+.aa-descubre-stats{margin:0 0 1rem}
+.aa-campo{display:grid;gap:.35rem;margin:0 0 1rem;font-size:.82rem;color:var(--muted)}
+.aa-select{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:0 .7rem;font:500 .92rem var(--sans)}
+.aa-boton-grande{width:100%;min-height:48px;justify-content:center;font-size:1rem}
+.aa-nota{color:var(--muted);font-size:.86rem}
+
+/* ---------- confirmación breve ---------- */
+.aa-confirmado{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-10px);opacity:0;pointer-events:none;z-index:12100;display:flex;align-items:center;gap:.6rem;max-width:calc(100% - 32px);padding:.65rem .95rem;border-radius:14px;background:#FFFFFF;color:#171717;border:1px solid #E5E5E5;box-shadow:0 10px 30px rgba(0,0,0,.12);transition:opacity .2s ease,transform .25s ease}
+.aa-confirmado.ver{opacity:1;transform:translate(-50%,0)}
+.aa-confirmado b{display:block;font:600 .88rem var(--sans)}
+.aa-confirmado small{display:block;font-size:.76rem;color:#737373;margin-top:.1rem}
+.aa-cf-ico{color:#171717;display:grid}
+html[data-modo="oscuro"] .aa-confirmado{background:#1C1C1E;color:#F5F5F5;border-color:#38383A}
+html[data-modo="oscuro"] .aa-confirmado small{color:#A1A1AA}
+html[data-modo="oscuro"] .aa-cf-ico{color:#F5F5F5}
+
+/* =====================================================================
+   Favoritos · diseño aprobado (anexo): monocromático, estilo Apple
+   ===================================================================== */
+:root{
+  --fv-fondo:#FFFFFF;--fv-panel:#F5F5F5;--fv-sec:#FAFAFA;--fv-texto:#171717;--fv-texto2:#737373;
+  --fv-borde:#E5E5E5;--fv-sep:#E5E5E5;--fv-icono:#737373;--fv-pri:#171717;--fv-pri-txt:#FFFFFF;
+  --fv-activo:#171717;--fv-btn2:#FFFFFF;
+}
+html[data-modo="oscuro"]{
+  --fv-fondo:#111111;--fv-panel:#1C1C1E;--fv-sec:#242426;--fv-texto:#F5F5F5;--fv-texto2:#A1A1AA;
+  --fv-borde:#38383A;--fv-sep:#38383A;--fv-icono:#A1A1AA;--fv-pri:#F5F5F5;--fv-pri-txt:#171717;
+  --fv-activo:#F5F5F5;--fv-btn2:#242426;
+}
+.aa-fv-fondo{position:fixed;inset:0;z-index:12000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s}
+.aa-fv-fondo.open{opacity:1;visibility:visible}
+.aa-fv-panel{width:min(100%,420px);max-height:calc(100% - 8px);overflow:auto;background:var(--fv-panel);color:var(--fv-texto);border:1px solid var(--fv-borde);border-radius:22px;padding:16px;box-shadow:0 24px 60px -20px rgba(0,0,0,.35);transform:translateY(6px);transition:transform .22s ease;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+.aa-fv-fondo.open .aa-fv-panel{transform:none}
+.aa-fv-chico .aa-fv-panel{width:min(100%,380px)}
+.aa-fv-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.aa-fv-cab h2{margin:0;font-size:1.12rem;font-weight:600;letter-spacing:-.01em;color:var(--fv-texto);font-family:inherit}
+.aa-fv-sub{margin:4px 0 0;font-size:.84rem;color:var(--fv-texto2)}
+.aa-fv-leccion{margin:10px 0 0;font-size:.92rem;font-weight:600;color:var(--fv-texto);line-height:1.3}
+.aa-fv-leccion span{display:block;font-size:.66rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--fv-texto2);margin-bottom:2px}
+.aa-fv-x{width:44px;height:44px;flex:0 0 44px;margin:-8px -8px 0 0;border:0;border-radius:12px;background:transparent;color:var(--fv-icono);display:grid;place-items:center;cursor:pointer}
+.aa-fv-x:hover{background:var(--fv-sec);color:var(--fv-texto)}
+.aa-fv-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.aa-fv-fila{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-radius:12px;background:var(--fv-fondo);border:1px solid var(--fv-borde);color:var(--fv-texto);cursor:pointer;user-select:none;-webkit-user-select:none;transition:border-color .18s ease,background .18s ease;touch-action:manipulation}
+.aa-fv-fila:hover{border-color:var(--fv-icono)}
+.aa-fv-fila.on{border-color:var(--fv-activo)}
+.aa-fv-ico{color:var(--fv-icono);display:grid;place-items:center;flex:0 0 auto}
+.aa-fv-ico svg{width:22px;height:22px}
+.aa-fv-nombre{flex:1;min-width:0;font-size:.95rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aa-fv-check{width:22px;height:22px;flex:0 0 22px;border-radius:7px;border:1.5px solid var(--fv-borde);background:var(--fv-fondo);display:grid;place-items:center;color:transparent;transition:background .18s ease,border-color .18s ease,color .18s ease}
+.aa-fv-check.radio{border-radius:50%}
+.aa-fv-check svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transform:scale(.6);transition:transform .18s ease}
+.aa-fv-fila.on .aa-fv-check{background:var(--fv-activo);border-color:var(--fv-activo);color:var(--fv-pri-txt)}
+.aa-fv-fila.on .aa-fv-check svg{transform:scale(1)}
+.aa-fv-fila:focus-visible,.aa-fv-nueva:focus-visible,.aa-fv-pri:focus-visible,.aa-fv-sec:focus-visible,.aa-fv-x:focus-visible,.aa-fv-boton:focus-visible,.aa-fv-mini:focus-visible,.aa-icono:focus-visible{outline:2px solid var(--fv-activo);outline-offset:2px}
+.aa-fv-vacio{font-size:.86rem;color:var(--fv-texto2);padding:6px 2px}
+.aa-fv-nueva{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin-top:10px;padding:0 14px;border-radius:12px;border:1px dashed var(--fv-borde);background:transparent;color:var(--fv-texto);font:500 .92rem inherit;font-family:inherit;cursor:pointer}
+.aa-fv-nueva svg{color:var(--fv-icono)}
+.aa-fv-nueva:hover{border-color:var(--fv-icono);background:var(--fv-sec)}
+.aa-fv-aviso{min-height:0;margin:8px 2px 0;font-size:.8rem;color:var(--fv-texto2)}
+.aa-fv-aviso:empty{margin:0}
+.aa-fv-aviso.alerta{color:var(--fv-texto)}
+.aa-fv-aviso.alerta:before{content:"⚠︎ ";}
+.aa-fv-aviso.error{color:#c0392b}
+.aa-fv-sep{height:1px;background:var(--fv-sep);margin:14px -16px}
+.aa-fv-pie{display:flex;justify-content:flex-end;gap:8px}
+.aa-fv-sec,.aa-fv-pri{min-height:44px;padding:0 16px;border-radius:11px;font:600 .9rem inherit;font-family:inherit;cursor:pointer;transition:opacity .15s ease,transform .15s ease}
+.aa-fv-sec{background:var(--fv-btn2);border:1px solid var(--fv-borde);color:var(--fv-texto)}
+.aa-fv-pri{background:var(--fv-pri);border:1px solid var(--fv-pri);color:var(--fv-pri-txt)}
+.aa-fv-pri:disabled{opacity:.35;cursor:default}
+.aa-fv-sec:active,.aa-fv-pri:active{transform:scale(.97)}
+.aa-fv-campo input{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--fv-borde);background:var(--fv-fondo);color:var(--fv-texto);padding:0 12px;font:500 .95rem inherit;font-family:inherit;outline:none}
+.aa-fv-campo input:focus{border-color:var(--fv-activo)}
+@media (max-width:420px){.aa-fv-fondo{align-items:flex-end;padding:10px}.aa-fv-panel{border-radius:22px;max-height:88vh}.aa-fv-pie button{flex:1}}
+@media (prefers-reduced-motion:reduce){.aa-fv-fondo,.aa-fv-panel,.aa-fv-check,.aa-fv-check svg,.aa-confirmado{transition:none}.aa-corazon.late svg{animation:none}}
+
+/* vista Favoritos (misma identidad monocromática) */
+.aa-fav-barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px}
+.aa-fv-boton{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:11px;border:1px solid var(--fv-borde);background:var(--fv-btn2);color:var(--fv-texto);font:600 .88rem var(--sans);cursor:pointer}
+.aa-fv-boton svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--fv-icono)}
+#aa-fav-nueva{background:var(--fv-pri);border-color:var(--fv-pri);color:var(--fv-pri-txt)}
+#aa-fav-nueva svg{color:var(--fv-pri-txt)}
+.aa-fv-buscar{flex:1 1 200px;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:11px;border:1px solid var(--fv-borde);background:var(--fv-fondo);color:var(--fv-icono)}
+.aa-fv-buscar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.aa-fv-buscar input{flex:1;min-width:0;border:0;background:transparent;color:var(--fv-texto);font:500 .92rem var(--sans);outline:none}
+.aa-fv-orden{background:var(--fv-fondo);border-color:var(--fv-borde);color:var(--fv-texto)}
+.aa-carpetas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.aa-carpeta{display:flex;align-items:center;gap:4px;background:var(--fv-panel);border:1px solid var(--fv-borde);border-radius:16px;padding:6px 6px 6px 4px}
+.aa-carpeta-abrir{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i n" "i c";column-gap:12px;align-items:center;text-align:left;min-height:56px;padding:6px 10px;border:0;border-radius:12px;background:transparent;color:var(--fv-texto);cursor:pointer}
+.aa-carpeta-abrir:hover{background:var(--fv-sec)}
+.aa-carpeta-abrir .aa-fv-ico{grid-area:i}
+.aa-carpeta-nombre{grid-area:n;font:600 .95rem var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aa-carpeta-n{grid-area:c;font-size:.78rem;color:var(--fv-texto2)}
+.aa-carpeta-acc{display:flex;gap:2px}
+.aa-icono{width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--fv-icono);display:grid;place-items:center;cursor:pointer}
+.aa-icono:hover{background:var(--fv-sec);color:var(--fv-texto)}
+.aa-icono svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.aa-fav-items{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.aa-fav-item{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--fv-panel);border:1px solid var(--fv-borde);border-radius:16px;padding:6px}
+.aa-fav-abrir{flex:1 1 260px;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;border:0;background:transparent;color:var(--fv-texto);padding:6px;border-radius:12px;cursor:pointer}
+.aa-fav-abrir:hover{background:var(--fv-sec)}
+.aa-fav-txt{min-width:0;display:grid;gap:3px}
+.aa-fav-txt small{font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--fv-texto2)}
+.aa-fav-txt b{font:600 .95rem var(--sans);line-height:1.25}
+.aa-fav-acciones{display:flex;gap:6px;flex-wrap:wrap;padding:0 6px 4px}
+.aa-fv-mini{min-height:36px;padding:0 11px;border-radius:10px;border:1px solid var(--fv-borde);background:var(--fv-btn2);color:var(--fv-texto);font:600 .78rem var(--sans);cursor:pointer}
+.aa-fv-mini.peligro{color:#b03a2e}
+html[data-modo="oscuro"] .aa-fv-mini.peligro{color:#ff8a7a}
+.aa-fav-herr{display:flex;justify-content:flex-end;margin:0 0 10px}
+.aa-vacio{color:var(--fv-texto2)}
+.aa-mini{display:grid;grid-template-columns:repeat(8,1fr);width:58px;height:58px;flex:0 0 58px;border-radius:8px;overflow:hidden;border:1px solid var(--fv-borde)}
+.aa-mini i{display:block;position:relative}
+.aa-mini i.l{background:var(--light,#E9F1F6)}.aa-mini i.d{background:var(--dark,#7AA4BB)}
+.aa-mini svg{position:absolute;inset:0;width:100%;height:100%}
+.aa-mini.vacio{background:var(--fv-sec)}
+
+/* ---------- recorrido inicial con la mano ---------- */
+.aa-tour{position:fixed;inset:0;z-index:12200;display:none;pointer-events:none}
+.aa-tour.open{display:block}
+.aa-tour:before{content:"";position:absolute;inset:0;background:rgba(6,9,7,.6);transition:opacity .25s}
+.aa-tour.con-foco:before{opacity:0}
+.aa-tour-foco{position:absolute;border-radius:16px;box-shadow:0 0 0 9999px rgba(6,9,7,.6),0 0 0 3px var(--dark,#7AA4BB);opacity:0;transition:all .35s cubic-bezier(.2,.8,.2,1)}
+.aa-tour.con-foco .aa-tour-foco{opacity:1}
+.aa-tour-mano{position:absolute;left:0;top:0;font-size:44px;line-height:1;margin:-4px 0 0 -16px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45));opacity:0}
+.aa-tour-mano.ver{opacity:1}
+.aa-tour-mano.toque{animation:aaToque 1.25s ease-in-out infinite}
+.aa-tour-mano.saludo{animation:aaSaludo 1.6s ease-in-out infinite;transform-origin:60% 90%}
+.aa-tour-mano.arrastre{animation:aaArrastre 2.2s cubic-bezier(.45,.05,.3,1) infinite}
+@keyframes aaToque{0%,100%{transform:translate(var(--x),var(--y)) scale(1)}50%{transform:translate(var(--x),calc(var(--y) + 10px)) scale(.86)}}
+@keyframes aaSaludo{0%,100%{transform:translate(var(--x),var(--y)) rotate(0)}25%{transform:translate(var(--x),var(--y)) rotate(-16deg)}75%{transform:translate(var(--x),var(--y)) rotate(16deg)}}
+@keyframes aaArrastre{0%{transform:translate(var(--x),var(--y));opacity:0}12%{opacity:1}70%{transform:translate(var(--x),var(--y2));opacity:1}100%{transform:translate(var(--x),var(--y2));opacity:0}}
+.aa-tour-card{position:absolute;left:50%;width:min(92vw,400px);transform:translateX(-50%);pointer-events:auto;background:var(--panel);color:var(--ink);border:1px solid var(--line-viva);border-radius:var(--r-box,26px);box-shadow:var(--s4);padding:18px 18px 14px}
+.aa-tour-card.abajo{bottom:calc(18px + env(safe-area-inset-bottom))}
+.aa-tour-card.arriba{top:calc(66px + env(safe-area-inset-top))}
+.aa-tour-card.centro{top:50%;transform:translate(-50%,-50%)}
+.aa-tour-paso{font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--aa-tour-etiqueta,var(--gold))}
+.aa-tour-card h3{font-family:var(--serif);font-size:1.25rem;font-weight:600;margin:.35rem 0 .45rem}
+.aa-tour-card p{margin:0 0 14px;color:var(--muted);font-size:.9rem;line-height:1.5}
+.aa-tour-acc{display:flex;gap:8px}
+.aa-tour-acc button{min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--tinte-neutro);color:var(--ink);font:600 .85rem var(--sans);padding:0 14px;cursor:pointer}
+/* Botón principal del recorrido: color del tablero elegido (por defecto, Cielo) */
+.aa-tour-acc .aa-tour-sig{background:var(--dark,#7AA4BB);border-color:var(--dark,#7AA4BB);color:var(--aa-tour-sig-txt,#fff);margin-left:auto}
+.aa-tour-acc .aa-tour-cerrar{background:transparent;color:var(--muted)}
+.aa-tour-acc button:disabled{opacity:.35}
+@media (prefers-reduced-motion:reduce){.aa-tour-mano{animation-duration:3s!important}}
+
+/* que la barra de etapas (desplazable) nunca ensanche la página en el móvil */
+.aa-app .boardcol{min-width:0}
+.aa-app .aa-etapas{min-width:0;max-width:min(620px,100%)}
+@media (max-width:899px){.aa-app .train{grid-template-columns:minmax(0,1fr)}}
+.aa-app .aa-boardhead{grid-template-columns:minmax(0,1fr) auto auto auto;align-items:start}
+.aa-app .aa-boardhead .boardhead-center{align-self:start;padding-top:.15rem}
+.aa-head-fav{margin-left:0;padding-left:.2rem}
+
+.aa-confirmado.bajo{left:auto;transform:translateY(-6px)}
+.aa-confirmado.bajo.ver{transform:none}
+
+/* =====================================================================
+   Sección 1 (Aprende Ajedrez): diseño limpio, sin los botones de PC1
+   que aquí no se usan. No se borran del HTML porque el código del
+   tablero los usa; solo se ocultan en esta sección.
+   ===================================================================== */
+.aa-oculto-s1,#b-reset,#b-edit,#b-anotar,#b-ana-prev,#b-ana-next,#engine-box,
+#b-sound,#b-explain,#pc-backup-actions,#movelist,.aa-meta{display:none!important}
+/* Pestañas con nombres más largos (Aprendizaje, Mis favoritos): en móviles se reparten
+   el ancho según su texto y no se pegan al borde */
+@media (max-width:480px){
+  .aa-app .tabs{gap:2px}
+  .aa-app .tabs .tab{flex:1 1 auto;padding:.32rem .3rem;font-size:.76rem;white-space:nowrap;letter-spacing:-.01em}
+}
+
+/* =====================================================================
+   Sección 1 · versión minimalista
+   - Sin columna lateral (Tu lección, Progreso, Idea clave): una sola columna centrada.
+   - Cinco etapas con su número siempre visible.
+   ===================================================================== */
+.aa-app .sidecol{display:none!important}
+.aa-app .train{grid-template-columns:minmax(0,1fr)!important;max-width:800px}
+#b-prev-top[hidden],#b-next-top[hidden]{display:none!important}
+#b-prev-top,#b-next-top{white-space:nowrap}
+@media (max-width:700px){#b-prev-top,#b-next-top{flex:0 1 auto!important;width:auto!important;padding-inline:.85rem!important}}
+.aa-etapa.hecha i{background:var(--good,#3d8f5e);border-color:transparent;color:#fff}
+.aa-volver[hidden]{display:none!important}
+
+/* Sin «Girar» ni «Compartir» en la Sección 1 */
+#b-flip{display:none!important}
+
+/* =====================================================================
+   Tablero con las etapas a su derecha (alineadas con el borde superior)
+   ===================================================================== */
+.aa-tablero-fila{display:flex;align-items:flex-start;gap:8px;width:100%;max-width:780px;margin:0 auto}
+.aa-tablero-fila>.frame{flex:1 1 auto;min-width:0;margin:0}
+/* Columna de pasos numerados: un número por cada paso de la lección (uno y solo uno).
+   El tamaño de los círculos (--aa-paso) lo calcula aa-app.js para que quepan junto al tablero. */
+.aa-app .aa-etapas{--aa-paso:34px;--aa-sep:6px;flex:0 0 auto;flex-direction:column;flex-wrap:nowrap;align-items:center;gap:var(--aa-sep);width:auto;max-width:none;
+  margin:clamp(10px,2.2vw,16px) 0 0;padding:3px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+.aa-app .aa-etapas::-webkit-scrollbar{display:none}
+.aa-app .aa-etapas[hidden]{display:none!important}
+.aa-app .aa-etapa{flex:0 0 auto;width:var(--aa-paso);height:var(--aa-paso);padding:0;gap:0;justify-content:center;border-radius:50%;border:0;background:none;box-shadow:none}
+.aa-app .aa-etapa i{width:100%;height:100%;font-size:calc(var(--aa-paso)*.4);font-weight:700;flex:0 0 auto;border-width:1.5px;transition:background .2s,border-color .2s,box-shadow .2s}
+.aa-app .aa-etapa.activa{background:none;box-shadow:none}
+.aa-app .aa-etapa.activa i{border-color:var(--acento-tema,var(--gold));box-shadow:0 0 0 2px var(--acento-tema,var(--gold))}
+.aa-app .aa-etapa.hecha i{background:var(--good,#3d8f5e);border-color:transparent;color:#fff}
+@media (max-width:600px){
+  .aa-tablero-fila{gap:4px}
+  .aa-app .aa-etapas{margin-top:6px}
+}
+/* Sin la barra de reproducción de la demostración: se avanza con «Siguiente paso» */
+#aa-demo{display:none!important}
+
+/* =====================================================================
+   Barra fija: pestañas siempre visibles + «Volver al Temario» en la lección
+   ===================================================================== */
+.aa-barra-fija{position:sticky;top:0;z-index:30;padding:8px clamp(.5rem,3vw,1.6rem) 6px;
+  background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px);
+  border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.aa-barra-fija .tabs{max-width:520px;margin:0 auto;width:100%}
+/* dentro de la app, el botón del menú lateral queda arriba a la izquierda: se le deja su espacio */
+@media (max-width:700px){[data-enmarcado="si"] .aa-barra-fija{padding-left:58px}}
+.aa-barra-volver{display:none;max-width:780px;margin:6px auto 0}
+body.aa-en-leccion .aa-barra-volver{display:flex}
+.aa-barra-volver:has(.aa-volver[hidden]){display:none!important}
+.aa-app .aa-volver{display:inline-flex;align-items:center;gap:.3rem;min-height:34px;padding:0 .9rem 0 .55rem;border-radius:999px;
+  border:1px solid var(--dark,#7AA4BB);background:var(--panel);color:var(--ink);font:600 .84rem var(--sans);cursor:pointer;
+  box-shadow:0 1px 2px rgba(0,0,0,.06),0 3px 10px rgba(0,0,0,.07);-webkit-tap-highlight-color:transparent;transition:transform .15s ease,box-shadow .15s ease}
+.aa-app .aa-volver svg{width:17px;height:17px;stroke:var(--dark,#7AA4BB);stroke-width:2.4}
+.aa-app .aa-volver:hover{box-shadow:0 2px 4px rgba(0,0,0,.08),0 8px 20px rgba(0,0,0,.1)}
+.aa-app .aa-volver:active{transform:scale(.97)}
+/* body con overflow «hidden/auto» impide que la barra quede fija (sticky): «clip» recorta igual sin crear scroll propio */
+body.aa-app{overflow-x:clip!important;overflow-y:visible!important}
+
+/* Consigna del ejercicio, repetida bajo cada mensaje hasta terminarlo */
+.aa-consigna{display:block;margin-top:.4rem;padding-top:.4rem;border-top:1px dashed var(--line);color:var(--muted);font-size:.92em}
+
+/* Fila de navegación: Historial (izquierda) · Lección x · Lección y (derecha) */
+.aa-fila-nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;width:100%;max-width:780px;margin:.7rem auto 0}
+.aa-fila-nav-der{display:flex;gap:.45rem;margin-left:auto}
+.aa-fila-nav .btn{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-height:42px;padding:0 .85rem;font-weight:600;white-space:nowrap}
+.aa-btn-historial svg{width:18px;height:18px}
+.aa-app .boardhead-right{display:none!important}
+@media (max-width:380px){.aa-fila-nav{gap:.3rem}.aa-fila-nav-der{gap:.3rem}.aa-fila-nav .btn{padding:0 .55rem;font-size:.82rem}}
+
+/* =====================================================================
+   Controles de la lección en el globo del tutor: ‹ · Pausar/Reproducir · ›
+   ===================================================================== */
+.aa-tutor-acciones{align-items:center}
+.aa-controles{display:flex;align-items:center;gap:.35rem;margin-right:auto}
+.aa-controles[hidden]{display:none!important}
+.aa-ctrl{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:.35rem;height:38px;min-width:38px;padding:0 .55rem;
+  border-radius:11px;border:1px solid var(--line);background:var(--tinte-neutro);color:var(--ink);font:600 .82rem var(--sans);cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:opacity .15s ease,transform .1s ease}
+.aa-ctrl svg{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.aa-ctrl:active:not(:disabled){transform:scale(.95)}
+.aa-ctrl:disabled{opacity:.32;cursor:default}
+.aa-ctrl:focus-visible{outline:2px solid var(--acento-tema,var(--crest));outline-offset:2px}
+.aa-ctrl-play{min-width:7.4em;padding:0 .75rem}
+.aa-ctrl-play .i-play{display:none;fill:currentColor;stroke-width:1.6}
+.aa-ctrl-play.en-pausa .i-play{display:block}
+.aa-ctrl-play.en-pausa .i-pausa{display:none}
+/* línea que se llena mientras la lección está por avanzar sola */
+.aa-cuenta{position:absolute;left:0;right:0;bottom:0;height:2px;background:currentColor;opacity:.4;transform:scaleX(0);transform-origin:left center;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.aa-cuenta{display:none}}
+
+/* «Lección x» y «Lección y»: más grandes, el símbolo arriba y el nombre debajo */
+.aa-fila-nav{align-items:stretch}
+.aa-fila-nav .btn.aa-nav-lec,.aa-fila-nav .btn.aa-btn-historial{flex-direction:column;gap:.12rem;min-height:58px;min-width:96px;padding:.45rem .9rem;line-height:1.1;white-space:normal;text-align:center}
+.aa-nav-lec b{font-size:1.25rem;line-height:1;font-weight:700}
+.aa-nav-lec span,.aa-btn-historial span{font-size:.8rem;font-weight:600;max-width:9.5em}
+.aa-fila-nav .btn.aa-btn-historial svg{width:20px;height:20px}
+@media (max-width:380px){.aa-fila-nav .btn.aa-nav-lec,.aa-fila-nav .btn.aa-btn-historial{min-width:0;padding:.4rem .6rem}.aa-nav-lec span,.aa-btn-historial span{font-size:.74rem}}
+
+/* =====================================================================
+   Fila de abajo: Historial · Pista · Solución (izquierda) · Lección x · Lección y (derecha)
+   ===================================================================== */
+.aa-app #pc-fila-controles{display:none!important}
+.aa-fila-nav{align-items:center}
+.aa-fila-nav-izq{display:flex;align-items:center;gap:.4rem}
+.aa-fila-nav .btn.aa-btn-icono,.aa-fila-nav .btn.aa-btn-historial{flex:0 0 auto;width:46px;height:46px;min-width:46px;min-height:46px;padding:0;gap:0;flex-direction:row}
+.aa-fila-nav .btn.aa-btn-icono svg{width:20px;height:20px}
+.aa-fila-nav .btn.aa-btn-sol{flex:0 0 auto;height:46px;min-height:46px;padding:0 .85rem;gap:.35rem}
+.aa-fila-nav .btn.aa-btn-sol svg{width:19px;height:19px}
+.aa-fila-nav .btn:disabled{opacity:.35;cursor:default;box-shadow:none;transform:none}
+/* pantallas estrechas: Solución solo con su icono, del mismo tamaño que sus vecinos */
+@media (max-width:560px){
+  .aa-fila-nav .btn.aa-btn-sol{width:46px;min-width:46px;padding:0}
+  .aa-sol-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .aa-fila-nav .btn.aa-nav-lec{min-width:0;padding:.4rem .7rem}
+}
+@media (max-width:360px){
+  .aa-fila-nav-izq{gap:.3rem}
+  .aa-fila-nav .btn.aa-btn-icono,.aa-fila-nav .btn.aa-btn-historial,.aa-fila-nav .btn.aa-btn-sol{width:40px;min-width:40px;height:40px;min-height:40px}
+  .aa-fila-nav .btn.aa-nav-lec{padding:.35rem .5rem}
+}
+
+/* =====================================================================
+   Pestañas flotantes en la misma franja que el botón del menú (≡); sin «Volver al Temario»
+   ===================================================================== */
+.aa-barra-volver{display:none!important}
+.aa-barra-fija{padding-top:11px;padding-bottom:9px}
+.aa-barra-fija .tabs{min-height:44px}
+[data-enmarcado="si"] .aa-barra-fija{padding-left:66px;padding-right:66px}
+@media (max-width:420px){[data-enmarcado="si"] .aa-barra-fija{padding-right:10px}}
+@media (max-width:340px){
+  .aa-fila-nav,.aa-fila-nav-der{gap:.25rem}
+  .aa-fila-nav-izq{gap:.25rem}
+  .aa-fila-nav .btn.aa-btn-icono,.aa-fila-nav .btn.aa-btn-historial,.aa-fila-nav .btn.aa-btn-sol{width:38px;min-width:38px;height:38px;min-height:38px}
+  .aa-fila-nav .btn.aa-nav-lec{padding:.3rem .4rem}
+  .aa-nav-lec span{font-size:.7rem}
+}
+
+/* Triángulos de «Lección x» y «Lección y»: grandes y nítidos */
+.aa-nav-lec b{display:block;line-height:0}
+.aa-nav-lec b svg{width:24px;height:24px;fill:currentColor;stroke:none}
+@media (max-width:340px){.aa-nav-lec b svg{width:21px;height:21px}}
+
+/* Lección terminada (o posición de Repaso resuelta): «Lección y» / «Otra posición» se ilumina
+   sin moverse: fondo del color del tablero con brillo dorado, un borde de luz que recorre el
+   contorno, un destello que lo cruza y un halo que respira. Se ve bien en claro y en oscuro. */
+@property --aa-giro{syntax:'<angle>';inherits:false;initial-value:0deg}
+.aa-fila-nav .btn.aa-nav-lec.aa-listo{
+  --aa-luz:var(--acento-tema,#53707F);--aa-oro:#F2C14E;--aa-oro2:#FFE7A3;
+  position:relative;overflow:hidden;isolation:isolate;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.28);
+  border:2.5px solid transparent;
+  background:
+    linear-gradient(140deg,color-mix(in srgb,var(--aa-luz) 82%,#fff) 0%,var(--aa-luz) 45%,color-mix(in srgb,var(--aa-luz) 70%,#000) 100%) padding-box,
+    conic-gradient(from var(--aa-giro),var(--aa-oro2),var(--aa-oro),color-mix(in srgb,var(--aa-luz) 40%,var(--aa-oro)),#fff,var(--aa-oro),var(--aa-oro2)) border-box;
+  animation:aaBordeLuz 3s linear infinite,aaHaloListo 2.2s ease-in-out infinite}
+.aa-fila-nav .btn.aa-nav-lec.aa-listo span{font-weight:800}
+.aa-fila-nav .btn.aa-nav-lec.aa-listo b svg{filter:drop-shadow(0 0 4px rgba(255,231,163,.9))}
+/* destello que cruza el botón de vez en cuando */
+.aa-fila-nav .btn.aa-nav-lec.aa-listo::after{content:"";position:absolute;inset:-2px;z-index:-1;pointer-events:none;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 47%,rgba(255,241,200,.75) 50%,rgba(255,255,255,.4) 53%,transparent 70%);
+  background-size:260% 100%;background-position:130% 0;animation:aaDestello 2.8s ease-in-out infinite}
+@keyframes aaBordeLuz{to{--aa-giro:360deg}}
+@keyframes aaDestello{0%,35%{background-position:130% 0}75%,100%{background-position:-60% 0}}
+@keyframes aaHaloListo{
+  0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--aa-oro) 0%,transparent),0 0 12px 1px color-mix(in srgb,var(--aa-oro) 40%,transparent),0 6px 16px -6px rgba(0,0,0,.35)}
+  50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--aa-oro) 30%,transparent),0 0 30px 8px color-mix(in srgb,var(--aa-oro) 62%,transparent),0 6px 16px -6px rgba(0,0,0,.35)}}
+html[data-modo="oscuro"] .aa-fila-nav .btn.aa-nav-lec.aa-listo{--aa-oro:#FFD166}
+@media (prefers-reduced-motion:reduce){
+  .aa-fila-nav .btn.aa-nav-lec.aa-listo{animation:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--aa-oro) 40%,transparent),0 0 22px 4px color-mix(in srgb,var(--aa-oro) 50%,transparent)}
+  .aa-fila-nav .btn.aa-nav-lec.aa-listo::after{animation:none;display:none}
+}
+
+
+/* Ítem actual: brilla suave como una luciérnaga (esté hecho o no), sin distraer */
+.aa-app .aa-etapa.activa i{position:relative;animation:aaLuciernaga 2.8s ease-in-out infinite}
+@keyframes aaLuciernaga{
+  0%,100%{box-shadow:0 0 0 2px var(--panel2,#fff),0 0 0 3.5px var(--acento-tema,var(--gold)),0 0 5px 3px rgba(255,214,110,.22)}
+  50%{box-shadow:0 0 0 2px var(--panel2,#fff),0 0 0 3.5px var(--acento-tema,var(--gold)),0 0 14px 6px rgba(255,210,100,.62)}}
+@media (prefers-reduced-motion:reduce){
+  .aa-app .aa-etapa.activa i{animation:none;box-shadow:0 0 0 2px var(--panel2,#fff),0 0 0 3.5px var(--acento-tema,var(--gold)),0 0 10px 4px rgba(255,214,110,.5)}
+}
+.aa-app .aa-etapas{padding:8px 7px}
+
+/* «Mueve en el tablero» y «blancas/negras»: crecen un instante y brillan como luciérnaga para invitar a mover */
+.aa-llamado{display:inline-block;transform-origin:center 60%;animation:aaLlamado 1.5s ease-in-out 2;border-radius:4px}
+@keyframes aaLlamado{
+  0%{transform:scale(1);text-shadow:0 0 0 rgba(255,200,80,0)}
+  22%{transform:scale(1.1);text-shadow:0 0 10px rgba(255,196,70,.95),0 0 2px rgba(255,214,110,.9)}
+  50%{transform:scale(1);text-shadow:0 0 6px rgba(255,196,70,.55)}
+  100%{transform:scale(1);text-shadow:0 0 0 rgba(255,200,80,0)}}
+@media (prefers-reduced-motion:reduce){.aa-llamado{animation:none;text-shadow:0 0 6px rgba(255,196,70,.5)}}
+
+/* Aviso de favoritos: abajo al centro; se descarta deslizándolo hacia cualquier lado y se desvanece */
+.aa-confirmado{top:auto!important;bottom:calc(18px + env(safe-area-inset-bottom));left:50%!important;right:auto!important;transform:translate(-50%,10px);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;transition:opacity .3s ease,transform .3s ease}
+.aa-confirmado.ver{pointer-events:auto;transform:translate(-50%,0)}
+.aa-confirmado.arrastrando{transition:none;cursor:grabbing}
+.aa-confirmado.yendo{transition:opacity .3s ease,transform .32s ease-out}
+
+/* «Volver a carpetas»: botón claro de retroceso, arriba del título */
+.aa-fav-volver{display:inline-flex;align-items:center;gap:.55rem;margin:0 0 .7rem -.1rem;padding:.3rem .9rem .3rem .3rem;min-height:42px;border-radius:999px;
+  border:1.5px solid color-mix(in srgb,var(--acento-tema,#53707F) 45%,transparent);background:color-mix(in srgb,var(--acento-tema,#53707F) 9%,transparent);
+  color:var(--acento-txt,var(--acento-tema,#53707F));font:700 .92rem var(--sans);cursor:pointer;touch-action:manipulation}
+.aa-fav-volver[hidden]{display:none!important}
+.aa-fav-volver-ic{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--acento-tema,#53707F);color:#fff}
+.aa-fav-volver-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.aa-fav-volver:active{transform:scale(.97)}
+@media(hover:hover){.aa-fav-volver:hover{background:color-mix(in srgb,var(--acento-tema,#53707F) 16%,transparent)}}
+html[data-modo="oscuro"] .aa-fav-volver{color:var(--acento-txt-osc,#9fc0d2);border-color:color-mix(in srgb,var(--acento-txt-osc,#9fc0d2) 45%,transparent)}
+
+/* Ítem actual más visible: anillo dorado que respira + una onda de luz que sale cada pocos segundos */
+.aa-app .aa-etapas{padding:10px 10px}
+.aa-app .aa-etapa.activa{position:relative}
+.aa-app .aa-etapa.activa i{animation:aaLuciernaga2 2.6s ease-in-out infinite}
+.aa-app .aa-etapa.activa::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  border:2px solid rgba(242,193,78,.95);animation:aaOnda 2.6s ease-out infinite}
+@keyframes aaLuciernaga2{
+  0%,100%{box-shadow:0 0 0 2px var(--panel2,#fff),0 0 0 4px var(--acento-tema,#53707F),0 0 4px 2px rgba(255,200,80,.25)}
+  50%{box-shadow:0 0 0 2px var(--panel2,#fff),0 0 0 4px #F2C14E,0 0 12px 5px rgba(255,200,80,.85)}}
+@keyframes aaOnda{0%{transform:scale(1);opacity:.95}70%,100%{transform:scale(1.6);opacity:0}}
+html[data-modo="oscuro"] .aa-app .aa-etapa.activa i{--panel2:#1b1f1c}
+@media (prefers-reduced-motion:reduce){
+  .aa-app .aa-etapa.activa i{animation:none;box-shadow:0 0 0 2px var(--panel2,#fff),0 0 0 4px #F2C14E,0 0 10px 4px rgba(255,200,80,.6)}
+  .aa-app .aa-etapa.activa::after{animation:none;display:none}
+}
+
+/* Globo del tutor: siempre 4 renglones de alto, así ‹ · Pausar · › no suben ni bajan */
+.aa-tutor-texto{height:calc(1.5em * 4);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.aa-tutor-texto .aa-consigna{margin-top:.15rem;padding-top:.15rem}
+/* «Intentar de nuevo» solo con su icono, en la misma fila que los controles */
+#aa-reintentar{width:38px;min-width:38px;padding:0;justify-content:center;font-size:0;gap:0}
+#aa-reintentar svg{width:18px;height:18px}
+/* pantallas pequeñas: mascota y letra un poco más chicas para que entren más palabras por renglón */
+@media (max-width:360px){.aa-tutor{gap:.45rem}.aa-tutor-cara{width:40px;height:40px;flex-basis:40px}.aa-tutor-texto{font-size:.88rem}.aa-tutor-globo{padding:.65rem .7rem .6rem}}
+
+/* Ítem actual: el NÚMERO crece y se achica (el círculo no cambia de tamaño) y el anillo dorado brilla.
+   Con «Reducir movimiento» activado en el teléfono, el número no cambia de tamaño pero sí cambia
+   de color y el anillo sigue brillando (un cambio de luz, no de movimiento). */
+.aa-app .aa-etapa i b{display:inline-block;font-weight:inherit;line-height:1}
+.aa-app .aa-etapa.activa i b{animation:aaNumero 1.5s ease-in-out infinite}
+@keyframes aaNumero{0%,100%{transform:scale(1)}50%{transform:scale(1.38)}}
+@keyframes aaNumeroColor{0%,100%{color:inherit}50%{color:#E2A92B}}
+@media (prefers-reduced-motion:reduce){
+  .aa-app .aa-etapa.activa i{animation:aaLuciernaga2 2.6s ease-in-out infinite!important}
+  .aa-app .aa-etapa.activa i b{animation:aaNumeroColor 1.5s ease-in-out infinite}
+}
+
+/* Leyenda de señales: una fila de alto fijo, siempre reservada (con o sin leyenda), en un solo
+   renglón que se desliza de lado si no cabe. Así el globo del tutor nunca sube ni baja. */
+.aa-app .aa-leyenda,.aa-app .aa-leyenda[hidden]{display:flex!important;flex-wrap:nowrap;justify-content:flex-start;align-items:center;
+  height:28px;margin:.4rem auto 0;padding:0 2px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.aa-app .aa-leyenda::-webkit-scrollbar{display:none}
+.aa-app .aa-leyenda .aa-ley{flex:0 0 auto}
+.aa-app .aa-leyenda .aa-ley:first-child{margin-left:auto}
+.aa-app .aa-leyenda .aa-ley:last-child{margin-right:auto}
+@media (max-width:600px){
+  .aa-app .aa-leyenda{gap:.25rem .55rem;font-size:.68rem}
+  .aa-app .aa-leyenda .aa-ley svg{width:22px}
+  .aa-app .aa-leyenda .aa-ley-marca{width:14px;height:14px}
+}
+
+/* =====================================================================
+   Mascota: en la Sección 1 no aparece la grande sobre el tablero; la del tutor festeja
+   ===================================================================== */
+/* la mascota se sienta sobre el borde superior del tablero, como en PC1 y PC2 (el botón la pone o la quita) */
+.aa-tutor-cara{position:relative;display:block;object-fit:initial}
+.aa-tutor-cara .aa-cara-baile{position:absolute;inset:0;transform-origin:50% 100%}
+.aa-tutor-cara img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none;-webkit-user-drag:none}
+.aa-tutor-cara[data-pose="0"] img.p0,.aa-tutor-cara[data-pose="1"] img.p1,.aa-tutor-cara[data-pose="2"] img.p2,.aa-tutor-cara[data-pose="3"] img.p3{opacity:1}
+.aa-cara-notas{position:absolute;inset:-30% -10% 30% -25%;pointer-events:none;display:none}
+.aa-cara-notas i{position:absolute;bottom:0;width:30%;max-width:20px;aspect-ratio:1;opacity:0;animation:aaNotaSube 2.6s ease-out infinite}
+.aa-cara-notas i svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.15))}
+.aa-cara-notas .n1{left:0;animation-delay:0s}.aa-cara-notas .n2{right:0;animation-delay:-.65s}
+.aa-cara-notas .n3{left:22%;animation-delay:-1.3s}.aa-cara-notas .n4{left:55%;animation-delay:-1.95s}
+/* al resolver: baila al ritmo de la guitarra (mismo tamaño), con notas que suben */
+.aa-tutor.festeja .aa-cara-baile{animation:aaCaraBaile 1s ease-in-out infinite}
+.aa-tutor.festeja .aa-cara-notas{display:block}
+@keyframes aaCaraBaile{
+  0%{transform:translateY(0) rotate(0) scale(1,1)}
+  25%{transform:translateY(-4%) rotate(-4deg) scale(.98,1.025)}
+  50%{transform:translateY(0) rotate(0) scale(1.035,.965)}
+  75%{transform:translateY(-4%) rotate(4deg) scale(.98,1.025)}
+  100%{transform:translateY(0) rotate(0) scale(1,1)}}
+@keyframes aaNotaSube{0%{opacity:0;transform:translate(0,0) rotate(-10deg) scale(.6)}15%{opacity:1}50%{transform:translate(6px,-60%) rotate(10deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-4px,-130%) rotate(-8deg) scale(.9)}}
+@media (prefers-reduced-motion:reduce){.aa-tutor.festeja .aa-cara-baile{animation-duration:2s}}
+
+/* =====================================================================
+   Estilo Apple pedido por la persona
+   - Pestañas: control segmentado (fondo gris claro, la elegida en blanco con sombra suave).
+   - Botones: blancos, esquinas de 14px y sombra amplia; en computadora suben un poco al pasar el mouse.
+   Modo claro con sus colores; modo oscuro adaptado (mismo diseño, tonos oscuros).
+   ===================================================================== */
+html{--nav-fondo:#202522;--nav-elegida:#3a403c;--nav-sombra:0 2px 8px rgba(0,0,0,.45);--nav-tx:#a9b2ab;--nav-tx-el:#F2F4F1;
+  --b8-fondo:#262b28;--b8-tx:#EEF1EC;--b8-sombra:0 12px 30px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.06)}
+html[data-modo="claro"]{--nav-fondo:#f0f0f3;--nav-elegida:#ffffff;--nav-sombra:0 2px 8px #0001;--nav-tx:#6b6b72;--nav-tx-el:#1d1d1f;
+  --b8-fondo:#ffffff;--b8-tx:#333333;--b8-sombra:0 12px 30px #0002}
+
+.aa-barra-fija .tabs{display:flex;gap:5px;align-items:center;justify-content:space-around;padding:6px;background:var(--nav-fondo);border:0;border-radius:16px;box-shadow:none;min-height:0}
+.aa-barra-fija .tabs .tab{flex:1 1 auto;padding:8px 10px;border:0;border-radius:11px;background:transparent;color:var(--nav-tx);font-weight:600;box-shadow:none;transition:background .2s,color .2s,box-shadow .2s}
+.aa-barra-fija .tabs .tab.active{background:var(--nav-elegida);color:var(--nav-tx-el);box-shadow:var(--nav-sombra)}
+@media (hover:hover){.aa-barra-fija .tabs .tab:not(.active):hover{color:var(--nav-tx-el)}}
+@media (max-width:430px){.aa-barra-fija .tabs{gap:3px;padding:5px}.aa-barra-fija .tabs .tab{padding:8px 4px;font-size:.76rem}}
+
+.aa-app .aa-fila-nav .btn,.aa-app .aa-ctrl,.aa-app .aa-accion,.aa-app .aa-fv-boton,.aa-app .aa-fv-mini,
+.aa-app .aa-boton-grande,.aa-app .aa-continuar-aprendiendo,.aa-app #v-guide .reading>.btn{
+  border:0;border-radius:14px;background:var(--b8-fondo);color:var(--b8-tx);font-weight:600;box-shadow:var(--b8-sombra);
+  cursor:pointer;transition:transform .22s,box-shadow .22s,opacity .2s}
+@media (hover:hover){
+  .aa-app .aa-fila-nav .btn:not(:disabled):hover,.aa-app .aa-ctrl:not(:disabled):hover,.aa-app .aa-accion:hover,.aa-app .aa-fv-boton:hover,.aa-app .aa-fv-mini:hover,
+  .aa-app .aa-boton-grande:hover,.aa-app .aa-continuar-aprendiendo:hover,.aa-app #v-guide .reading>.btn:hover{transform:translateY(-3px)}
+}
+.aa-app .aa-fv-mini.peligro{color:#d1453b}
+html:not([data-modo="claro"]) .aa-app .aa-fv-mini.peligro{color:#ff7a6e}
+/* apagados: sin sombra ni elevación */
+.aa-app .aa-fila-nav .btn:disabled,.aa-app .aa-ctrl:disabled{box-shadow:none;transform:none;opacity:.35}
+/* «Lección y» encendida conserva su brillo */
+.aa-app .aa-fila-nav .btn.aa-nav-lec.aa-listo{border:2.5px solid transparent}
+
+/* =====================================================================
+   Pantallas horizontales (escritorio y tableta apaisada): el tablero a la izquierda,
+   del alto de la pantalla; título, leyenda, globo del tutor y botones a su derecha.
+   ===================================================================== */
+@media (orientation:landscape) and (min-width:900px) and (min-height:500px){
+  .aa-app .train{max-width:min(1240px,96vw)!important}
+  .aa-app .boardcol{display:grid;grid-template-columns:auto minmax(330px,420px);
+    grid-template-areas:"tab head" "tab ley" "tab tutor" "tab nav" "tab resto";grid-template-rows:auto auto auto auto 1fr;
+    column-gap:clamp(18px,2.4vw,34px);align-items:start;justify-content:center}
+  .aa-app .boardcol>*{grid-column:2}
+  .aa-app .aa-boardhead{grid-area:head;margin:0;padding-top:4px;--aa-bh-pt:4px}
+  .aa-app .aa-tablero-fila{grid-area:tab;grid-column:1;width:calc(100dvh - 104px + 50px);max-width:min(780px,58vw);min-width:380px;margin:0}
+  .aa-app .aa-leyenda,.aa-app .aa-leyenda[hidden]{grid-area:ley;max-width:none;margin:.5rem 0 0}
+  .aa-app .aa-leyenda .aa-ley:first-child{margin-left:0}
+  .aa-app .aa-tutor{grid-area:tutor;max-width:none;margin:.6rem 0 0}
+  .aa-app .aa-tutor-texto{height:calc(1.5em * 6)}
+  .aa-app .aa-fila-nav{grid-area:nav;max-width:none;margin:.9rem 0 0;flex-wrap:wrap;row-gap:.6rem}
+  .aa-app .aa-fila-nav .btn{min-height:46px}
+  .aa-app #aa-controles .aa-ctrl{min-height:46px}
+}
+/* leyenda: un solo renglón bajo, con pocas señales */
+.aa-app .aa-leyenda,.aa-app .aa-leyenda[hidden]{height:20px;margin-top:.3rem;font-size:.7rem;gap:.7rem}
+.aa-app .aa-leyenda .aa-ley{display:inline-flex;align-items:center;gap:.3rem;line-height:1}
+@media (orientation:landscape) and (min-width:900px) and (min-height:500px){
+  .aa-app .aa-fila-nav-izq,.aa-app .aa-fila-nav-der{display:flex;flex:1 1 100%;gap:.6rem}
+  .aa-app .aa-fila-nav-izq>.btn,.aa-app .aa-fila-nav-der>.btn{flex:1 1 0;justify-content:center}
+  .aa-app .aa-fila-nav-izq>.aa-btn-icono{flex:0 0 52px}
+  .aa-app .aa-tutor-acciones .aa-controles{width:100%;display:flex;gap:.6rem}
+  .aa-app .aa-tutor-acciones .aa-controles .aa-ctrl{flex:0 0 52px;justify-content:center}
+  .aa-app .aa-tutor-acciones .aa-controles .aa-ctrl-play{flex:1 1 auto}
+}
+@media (orientation:landscape) and (min-width:900px) and (min-height:500px){
+  .aa-app .aa-boardhead{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;column-gap:.5rem}
+  .aa-app .aa-boardhead .boardhead-left{min-width:0;overflow:hidden;justify-self:stretch}
+}
+.aa-app .aa-boardhead .boardhead-left{justify-self:stretch}
+@media (orientation:landscape) and (min-width:900px) and (min-height:500px){
+  .aa-app .boardcol{grid-template-columns:auto minmax(360px,440px)}
+  .aa-app .aa-tablero-fila{max-width:min(780px,calc(96vw - 360px - 40px))}
+  .aa-app .aa-eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media (orientation:landscape) and (min-width:900px) and (min-height:500px){
+  .aa-app .aa-boardhead,[data-enmarcado] .aa-app .aa-boardhead{padding-left:0!important}
+}
+/* Temario: la última lección abierta queda sombreada */
+.aa-fila-leccion.aa-ultima{background:color-mix(in srgb,var(--ink) 10%,transparent);box-shadow:inset 3px 0 0 var(--acento-tema,var(--gold))}
+.aa-fila-leccion.aa-ultima:hover{background:color-mix(in srgb,var(--ink) 14%,transparent)}
+/* Cinco pestañas (Mi lección, Temario, Mis favoritos, Repaso, Ayuda): en pantallas muy estrechas caben en una fila */
+@media (max-width:360px){.aa-barra-fija .tabs{gap:1px;padding:4px}.aa-barra-fija .tabs .tab{padding:8px 3px;font-size:.69rem;letter-spacing:-.015em}}
+/* Fila de abajo algo más pequeña: Historial, Pista, Solución, «Lección x» y «Lección y» con la misma altura;
+   las de lección, más estrechas y con letra más pequeña (triángulo arriba, nombre debajo) */
+.aa-app .aa-fila-nav{align-items:center}
+.aa-app .aa-fila-nav .btn.aa-btn-icono,.aa-app .aa-fila-nav .btn.aa-btn-historial{width:42px;min-width:42px;height:42px;min-height:42px}
+.aa-app .aa-fila-nav .btn.aa-btn-sol{height:42px;min-height:42px}
+.aa-app .aa-fila-nav .btn.aa-btn-icono svg,.aa-app .aa-fila-nav .btn.aa-btn-historial svg{width:18px;height:18px}
+.aa-app .aa-fila-nav .btn.aa-btn-sol svg{width:17px;height:17px}
+.aa-app .aa-fila-nav .btn.aa-nav-lec{height:42px;min-height:42px;min-width:0;padding:0 .7rem;gap:.15rem;justify-content:center}
+.aa-app .aa-nav-lec b svg{width:15px;height:15px}
+.aa-app .aa-nav-lec span{font-size:.7rem;line-height:1}
+@media (max-width:560px){.aa-app .aa-fila-nav .btn.aa-btn-sol{width:42px;min-width:42px}}
+@media (max-width:360px){
+  .aa-app .aa-fila-nav .btn.aa-btn-icono,.aa-app .aa-fila-nav .btn.aa-btn-historial,.aa-app .aa-fila-nav .btn.aa-btn-sol,.aa-app .aa-fila-nav .btn.aa-nav-lec{height:38px;min-height:38px}
+  .aa-app .aa-fila-nav .btn.aa-btn-icono,.aa-app .aa-fila-nav .btn.aa-btn-historial,.aa-app .aa-fila-nav .btn.aa-btn-sol{width:38px;min-width:38px}
+  .aa-app .aa-fila-nav .btn.aa-nav-lec{padding:0 .5rem}
+  .aa-app .aa-nav-lec span{font-size:.66rem}
+}
+@media (orientation:landscape) and (min-width:900px) and (min-height:500px){
+  .aa-app .aa-fila-nav .btn,.aa-app .aa-fila-nav .btn.aa-nav-lec{height:42px;min-height:42px}
+  .aa-app .aa-fila-nav-izq>.aa-btn-icono,.aa-app .aa-fila-nav-izq>.aa-btn-historial{flex:0 0 48px;width:48px}
+  .aa-app .aa-fila-nav .btn.aa-btn-sol{width:auto}
+  .aa-app .aa-fila-nav-der>.btn.aa-nav-lec{flex-direction:row;gap:.4rem}
+  .aa-app .aa-nav-lec span{font-size:.78rem}
+}
+/* Temario en horizontal: el estado (icono + texto) alineado en todas las filas; el corazón, a su izquierda */
+@media (orientation:landscape) and (min-width:521px){
+  .aa-fila-leccion{grid-template-columns:2.1em 1fr 1.1em 7.6rem}
+  .aa-fila-leccion .aa-fl-fav{grid-column:3;grid-row:1;justify-self:center}
+  .aa-fila-leccion .aa-fl-est{grid-column:4;grid-row:1;justify-self:start}
+}
+/* Pestañas: letra algo más pequeña y botón algo más alto, para que el texto respire dentro de la píldora */
+.aa-barra-fija .tabs .tab{padding:9px 12px}
+@media (max-width:430px){.aa-barra-fija .tabs{gap:2px;padding:5px}.aa-barra-fija .tabs .tab{padding:10px 5px;font-size:.68rem;letter-spacing:-.005em}}
+@media (max-width:360px){.aa-barra-fija .tabs{gap:1px;padding:4px}.aa-barra-fija .tabs .tab{padding:10px 3px;font-size:.62rem;letter-spacing:-.015em}}
+/* Buscador del Temario */
+.aa-buscador{position:relative;display:flex;align-items:center;margin:.2rem 0 1rem}
+.aa-buscador svg{position:absolute;left:14px;width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.aa-buscador input{width:100%;height:44px;padding:0 42px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:400 16px var(--sans);outline:none;-webkit-appearance:none;appearance:none;transition:border-color .2s,box-shadow .2s}
+.aa-buscador input::placeholder{color:var(--muted)}
+.aa-buscador input:focus{border-color:var(--acento-tema,var(--gold));box-shadow:0 0 0 3px color-mix(in srgb,var(--acento-tema,var(--gold)) 22%,transparent)}
+.aa-buscador input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.aa-buscar-x{position:absolute;right:6px;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:1.3rem;line-height:1;cursor:pointer}
+.aa-buscar-x:hover{background:var(--tinte-neutro)}
+.aa-buscar-cuenta,.aa-buscar-nada{margin:0 0 .6rem;color:var(--muted);font-size:.85rem}
+.aa-buscar-panel{padding:0}.aa-buscar-panel .aa-lista-lecciones{padding:.45rem .6rem}
+.aa-lista-buscar li{opacity:1!important;transform:none!important}
+.aa-fl-nivel{display:block;font-size:.72rem;color:var(--muted);font-weight:500;margin-top:1px}
+
+/* Compartir, junto a Solución (mismo tamaño que el historial y la pista) */
+.aa-app .aa-fila-nav .btn.aa-btn-compartir{width:42px;min-width:42px;height:42px;min-height:42px;padding:0;display:inline-grid;place-items:center}
+.aa-app .aa-fila-nav .btn.aa-btn-compartir svg{width:18px;height:18px;margin:0}
+@media (max-width:360px){.aa-app .aa-fila-nav .btn.aa-btn-compartir{width:38px;min-width:38px;height:38px;min-height:38px}}
+@media (orientation:landscape) and (min-width:900px) and (min-height:500px){.aa-app .aa-fila-nav-izq>.aa-btn-compartir{flex:0 0 48px;width:48px}}
+/* Guardar favorito: cada carpeta con su lápiz para renombrarla */
+.aa-fv-lista>li:has(.aa-fv-editar){display:flex;align-items:center;gap:6px}
+.aa-fv-lista>li>.aa-fv-fila{flex:1 1 auto;min-width:0}
+.aa-fv-lista .aa-fv-nombre{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aa-fv-editar{flex:0 0 40px}
+/* Flechas de jugada: se dibujan de la cola a la cabeza; la punta aparece cuando el trazo llega */
+.aa-flecha.anim:not(.t-amenaza):not(.t-defensa):not(.t-linea) polygon{opacity:0;animation:aaPunta .14s ease-out .5s forwards}
+@keyframes aaPunta{to{opacity:.92}}
+@media (prefers-reduced-motion:reduce){.aa-flecha.anim polygon{animation:none!important;opacity:.92!important}}
+/* Casillas que menciona el tutor: entran con un pequeño "pop", laten tres veces y quedan marcadas. */
+.aa-app #board .sq.aa-mencion::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:rgba(138,84,250,.34);box-shadow:inset 0 0 0 3px rgba(112,56,230,.9);
+  animation:aaMencionEntra .45s cubic-bezier(.2,.9,.3,1.3) var(--aa-m-t,0ms) both,
+            aaMencionLatido .9s ease-in-out calc(var(--aa-m-t,0ms) + .45s) 3 both}
+.aa-app #board .sq.aa-mencion .pc{position:relative;z-index:2}
+@keyframes aaMencionEntra{
+  0%{opacity:0;transform:scale(.35);border-radius:50%}
+  70%{opacity:1;transform:scale(1.04);border-radius:12%}
+  100%{opacity:1;transform:scale(1);border-radius:0}}
+@keyframes aaMencionLatido{
+  0%,100%{background:rgba(138,84,250,.34);box-shadow:inset 0 0 0 3px rgba(112,56,230,.9)}
+  50%{background:rgba(138,84,250,.62);box-shadow:inset 0 0 0 6px rgba(112,56,230,1)}}
+@media (prefers-reduced-motion:reduce){.aa-app #board .sq.aa-mencion::before{animation:none}}
+/* Temario: la cabecera del nivel abierto queda fija bajo las pestañas mientras recorres sus lecciones */
+.aa-nivel{overflow:hidden;overflow:clip}
+.aa-nivel.abierto>.aa-nivel-cab{position:sticky;top:var(--aa-barra-alto,58px);z-index:6;background:var(--panel);
+  border-bottom:1px solid transparent;transition:border-color .2s ease}
+.aa-nivel.abierto>.aa-nivel-cab.fija{border-bottom-color:var(--line);box-shadow:0 6px 12px -10px rgba(0,0,0,.25)}
+/* Temario: buscador flotante. Botón circular abajo a la derecha; al tocarlo se abre una caja horizontal
+   bajo las pestañas, con sus propios resultados, sin mover la página.
+   Va a 88px del borde: en iPhone, con la barra de Safari recogida, un toque en la franja inferior
+   (unos 44–72px) solo vuelve a mostrar la barra y no llega al botón. */
+.aa-buscar-flotante{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(88px + env(safe-area-inset-bottom));z-index:20;
+  width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;
+  box-shadow:0 8px 22px rgba(0,0,0,.16);opacity:0;transform:scale(.6) translateY(10px);pointer-events:none;
+  transition:opacity .2s ease,transform .25s cubic-bezier(.2,.9,.3,1.25)}
+.aa-bflot.visible:not(.abierto) .aa-buscar-flotante{opacity:1;transform:none;pointer-events:auto}
+.aa-buscar-flotante svg,.aa-bflot-lupa{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.aa-buscar-flotante:active{transform:scale(.92)}
+.aa-bflot-barra{position:fixed;z-index:21;top:calc(var(--aa-barra-alto,58px) + 8px);left:50%;width:min(560px,calc(100% - 32px));
+  display:flex;align-items:center;gap:6px;height:50px;padding:0 6px 0 14px;border:1px solid var(--line);border-radius:14px;
+  background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.16);
+  opacity:0;transform:translate(-50%,-8px) scaleX(.2);transform-origin:right center;pointer-events:none;
+  transition:opacity .18s ease,transform .28s cubic-bezier(.2,.9,.3,1.1)}
+.aa-bflot.abierto .aa-bflot-barra{opacity:1;transform:translate(-50%,0) scaleX(1);pointer-events:auto}
+.aa-bflot-lupa{flex:none;width:18px;height:18px;color:var(--muted);stroke-width:2}
+.aa-bflot-barra input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--ink);font:400 16px var(--sans);outline:none;-webkit-appearance:none;appearance:none;padding:0}
+.aa-bflot-barra input::placeholder{color:var(--muted)}
+.aa-bflot-barra input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.aa-bflot-barra .aa-buscar-x{position:static;flex:none}
+.aa-bflot-barra .aa-buscar-x[hidden]{display:none}
+.aa-bflot-cerrar{flex:none;height:36px;padding:0 12px;border:0;border-radius:10px;background:var(--tinte-neutro,rgba(0,0,0,.05));color:var(--ink);font:500 .85rem var(--sans);cursor:pointer}
+.aa-bflot-res{position:fixed;z-index:21;top:calc(var(--aa-barra-alto,58px) + 66px);left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 32px));
+  max-height:min(60vh,calc(100vh - var(--aa-barra-alto,58px) - 90px));overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding:.7rem;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 14px 34px rgba(0,0,0,.18)}
+.aa-bflot-res[hidden],.aa-bflot:not(.abierto) .aa-bflot-res{display:none}
+.aa-bflot-res .aa-buscar-panel{box-shadow:none;border:0;margin:0}
+.aa-bflot-res .aa-buscar-panel .aa-lista-lecciones{padding:0}
+@media (prefers-reduced-motion:reduce){.aa-buscar-flotante,.aa-bflot-barra{transition:opacity .15s}}
+/* Mac y iPad horizontal: el globo es más alto (6 renglones), así que la mascota del tutor crece
+   para acompañarlo; la punta del globo baja hasta la altura de su cara. */
+@media (orientation:landscape) and (min-width:900px) and (min-height:500px){
+  .aa-app .aa-tutor{gap:.9rem}
+  .aa-app .aa-tutor-cara{width:104px;height:104px;flex:0 0 104px;margin-top:6px}
+  .aa-app .aa-tutor-globo:before{top:40px}
+  .aa-app .aa-cara-notas i{max-width:28px}
+}
+@media (orientation:landscape) and (min-width:900px) and (min-height:500px) and (max-width:1100px){
+  .aa-app .aa-tutor-cara{width:88px;height:88px;flex-basis:88px}
+  .aa-app .aa-tutor-globo:before{top:34px}
+}
+
+
+/* =====================================================================
+   Los botones de color y los círculos de los ítems siguen el tema del tablero
+   (los botones blancos o transparentes no cambian)
+   ===================================================================== */
+.aa-app{--aa-tema:var(--acento-tema,#53707F);--aa-tema-ink:var(--acento-ink,#fff);--aa-tema-txt:var(--acento-txt,var(--aa-tema))}
+.aa-etapa.hecha i,.aa-app .aa-etapa.hecha i{background:var(--aa-tema);border-color:transparent;color:var(--aa-tema-ink)}
+.aa-app .aa-etapa.activa.hecha i{color:var(--aa-tema-ink)}
+.e-completada .aa-fl-est i,.aa-fl-est.e-completada i{background:var(--aa-tema);color:var(--aa-tema-ink);border-color:transparent}
+.e-iniciada .aa-fl-est i,.aa-fl-est.e-iniciada i{border-color:var(--aa-tema);color:var(--aa-tema-txt)}
+.aa-ruta li.hecha button{color:var(--aa-tema-txt)}
+.aa-accion.principal{background:var(--aa-tema);border-color:var(--aa-tema);color:var(--aa-tema-ink)}
+.aa-fila-nav .btn.aa-nav-lec.aa-listo{--aa-oro:color-mix(in srgb,var(--aa-tema) 55%,#fff);--aa-oro2:color-mix(in srgb,var(--aa-tema) 22%,#fff)}
+html[data-modo="oscuro"] .aa-fila-nav .btn.aa-nav-lec.aa-listo{--aa-oro:color-mix(in srgb,var(--aa-tema) 60%,#fff)}
+@keyframes aaLuciernaga{
+  0%,100%{box-shadow:0 0 0 2px var(--panel2,#fff),0 0 0 3.5px var(--aa-tema),0 0 5px 3px color-mix(in srgb,var(--aa-tema) 22%,transparent)}
+  50%{box-shadow:0 0 0 2px var(--panel2,#fff),0 0 0 3.5px var(--aa-tema),0 0 14px 6px color-mix(in srgb,var(--aa-tema) 55%,transparent)}}
+@keyframes aaNumeroColor{0%,100%{color:inherit}50%{color:var(--aa-tema-txt)}}
+@media (prefers-reduced-motion:reduce){
+  .aa-app .aa-etapa.activa i{box-shadow:0 0 0 2px var(--panel2,#fff),0 0 0 3.5px var(--aa-tema),0 0 10px 4px color-mix(in srgb,var(--aa-tema) 45%,transparent)}
+}
+.aa-cuenta,#aa-cuenta{background:var(--aa-tema)}
+
+/* el anillo del ítem actual y su onda de luz también toman el color del tema */
+.aa-app .aa-etapa.activa::after{border-color:color-mix(in srgb,var(--aa-tema) 85%,#fff)}
+@keyframes aaLuciernaga2{
+  0%,100%{box-shadow:0 0 0 2px var(--panel2,#fff),0 0 0 4px var(--aa-tema),0 0 4px 2px color-mix(in srgb,var(--aa-tema) 25%,transparent)}
+  50%{box-shadow:0 0 0 2px var(--panel2,#fff),0 0 0 4px color-mix(in srgb,var(--aa-tema) 75%,#fff),0 0 12px 5px color-mix(in srgb,var(--aa-tema) 60%,transparent)}}
+@media (prefers-reduced-motion:reduce){
+  .aa-app .aa-etapa.activa i{box-shadow:0 0 0 2px var(--panel2,#fff),0 0 0 4px var(--aa-tema),0 0 10px 4px color-mix(in srgb,var(--aa-tema) 45%,transparent)}
+}
+
+/* Teléfonos de 320 px: la fila de botones de la lección cabe sin desbordar
+   (las lecciones siguiente y anterior muestran solo su flecha; el nombre queda en aria-label) */
+@media (max-width:359px){
+  .aa-app .aa-fila-nav,.aa-app .aa-fila-nav-der,.aa-app .aa-fila-nav-izq{gap:.25rem}
+  .aa-app .aa-fila-nav .btn.aa-btn-icono,.aa-app .aa-fila-nav .btn.aa-btn-historial,.aa-app .aa-fila-nav .btn.aa-btn-sol,.aa-app .aa-fila-nav .btn.aa-btn-compartir{width:36px;min-width:36px;height:36px;min-height:36px;padding:0}
+  .aa-app .aa-fila-nav .btn.aa-btn-sol .aa-sol-txt{display:none}
+  .aa-app .aa-fila-nav .btn.aa-nav-lec{width:44px;min-width:44px;height:36px;min-height:36px;padding:0}
+  .aa-app .aa-nav-lec span{display:none}
+  .aa-titulo{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+/* «Reproducir» cabe completo en el botón de la lección */
+.aa-app .aa-ctrl-play{min-width:8.4em}
+
+/* Mientras la app arranca, las vistas no se muestran: así nunca se ve una lección que todavía no responde.
+   Al arrancar vuelve su animación de entrada de siempre. Si algo fallara, aparecen solas a los 6 s. */
+.aa-app:not(.aa-arrancada) > .view{opacity:0;pointer-events:none;animation:aaMostrarIgual 0s 6s forwards}
+@keyframes aaMostrarIgual{to{opacity:1;pointer-events:auto}}
+
+/* Casillas del globo que se pueden tocar: subrayado discreto; al tocarlas, la casilla late en el tablero.
+   Lila en modo claro; mostaza brillante en modo oscuro. Late como un corazón: dos pulsos y una pausa. */
+.aa-app .aa-cref{--aa-cref:#7A4BE8;cursor:pointer;border-radius:6px;padding:0 3px;margin:0 -3px;
+  text-decoration:underline dotted color-mix(in srgb,var(--aa-cref) 70%,transparent);text-decoration-thickness:1.5px;text-underline-offset:3px;
+  -webkit-tap-highlight-color:transparent;transition:background .2s,color .2s,box-shadow .2s}
+html[data-modo="oscuro"] .aa-app .aa-cref{--aa-cref:#F2BE32}
+@media (hover:hover){.aa-app .aa-cref:hover{background:color-mix(in srgb,var(--aa-cref) 12%,transparent)}}
+.aa-app .aa-cref:focus-visible{outline:2px solid var(--aa-cref);outline-offset:1px}
+.aa-app .aa-cref.activa{background:color-mix(in srgb,var(--aa-cref) 20%,transparent);text-decoration-style:solid;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--aa-cref) 45%,transparent)}
+.aa-app #board .sq.aa-latido{--aa-lt:122,75,232;position:relative;z-index:4}
+.aa-app #board .sq.aa-latido::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;border-radius:0;
+  animation:aaLatido 1.25s cubic-bezier(.3,0,.3,1) infinite}
+.aa-app #board .sq.aa-latido .pc{position:relative;z-index:2}
+html[data-modo="oscuro"] .aa-app #board .sq.aa-latido{--aa-lt:242,190,50}
+@keyframes aaLatido{
+  0%,38%,100%{background:rgba(var(--aa-lt),.16);box-shadow:inset 0 0 0 3px rgba(var(--aa-lt),.95),inset 0 0 10px rgba(var(--aa-lt),.30),0 0 0 0 rgba(var(--aa-lt),0)}
+  12%{background:rgba(var(--aa-lt),.30);box-shadow:inset 0 0 0 5px rgba(var(--aa-lt),1),inset 0 0 22px rgba(var(--aa-lt),.55),0 0 18px 3px rgba(var(--aa-lt),.55)}
+  20%{background:rgba(var(--aa-lt),.18);box-shadow:inset 0 0 0 3px rgba(var(--aa-lt),.9),inset 0 0 12px rgba(var(--aa-lt),.32),0 0 8px 1px rgba(var(--aa-lt),.25)}
+  28%{background:rgba(var(--aa-lt),.28);box-shadow:inset 0 0 0 5px rgba(var(--aa-lt),1),inset 0 0 20px rgba(var(--aa-lt),.5),0 0 16px 3px rgba(var(--aa-lt),.5)}}
+@media (prefers-reduced-motion:reduce){.aa-app #board .sq.aa-latido::before{animation:none;background:rgba(var(--aa-lt),.22);box-shadow:inset 0 0 0 4px rgba(var(--aa-lt),1),0 0 12px 2px rgba(var(--aa-lt),.45)}}
+/* mientras una casilla late, las demás mencionadas se atenúan para que se note cuál tocaste */
+.aa-app #board.aa-con-latido .sq.aa-mencion:not(.aa-latido)::before{animation:none;background:rgba(138,84,250,.12);box-shadow:inset 0 0 0 2px rgba(112,56,230,.3)}
+
+/* «Ocultar / Mostrar» en Aprende Ajedrez: igual que en los métodos, centrado arriba, a la altura de
+   «Nivel · Lección»; el texto de la lección nunca pasa por debajo del botón */
+.aa-app .aa-boardhead{position:relative}
+.aa-app .aa-boardhead .boardhead-center{position:absolute;left:50%;top:calc(var(--aa-bh-pt,0px) + .6rem);transform:translate(-50%,-50%);padding:0;margin:0;z-index:2;line-height:0}
+/* la columna de la lección es el encabezado menos el corazón (≈52 px): su mitad menos 14 px deja 8 px antes del botón */
+.aa-app .aa-eyebrow{max-width:calc(50% - 14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* con la barra plegada, las pestañas ya quedan a la derecha del botón de menú: la lección no necesita apartarse */
+html[data-enmarcado="si"][data-barra="oculta"] .aa-app .aa-boardhead{padding-left:0!important;padding-right:0!important}
+@media(max-width:360px){.aa-app .aa-eyebrow{font-size:.74rem}}
+@media(max-width:360px){.aa-app .aa-boardhead .boardhead-center{top:calc(var(--aa-bh-pt,0px) + .5rem)}}
+/* Pantallas anchas (computadora, iPad horizontal): el encabezado de la lección va en la columna lateral,
+   pero «Ocultar / Mostrar» queda centrado en la página, debajo de las pestañas y sobre el tablero */
+@media (orientation:landscape) and (min-width:900px) and (min-height:500px){
+  /* se abre una franja propia para el botón entre las pestañas y el tablero (no pisa el marco del tablero) */
+  .aa-app .boardcol{position:relative;padding-top:34px}
+  .aa-app .aa-boardhead{position:static}
+  .aa-app .aa-boardhead .boardhead-center{left:50%;top:1px;transform:translate(-50%,-50%)}
+  /* las pestañas se corren 4 px por el hueco del menú (66 px) frente al de la mascota (58 px): el botón las sigue */
+  html[data-enmarcado="si"] .aa-app .aa-boardhead .boardhead-center{left:calc(50% + 4px)}
+}
+
+/* Android: mientras sube o baja la persiana de Mostrar/Ocultar no hay desenfoque de fondo (vidrio) sobre
+   el contenido que se mueve, igual que en el encabezado de PC1 y PC2: en Android esa mezcla hace que la
+   página parezca acercarse, alejarse o correrse de lado. Al terminar, el vidrio vuelve */
+html[data-android][data-barra-anim] .aa-barra-fija,
+html[data-android][data-barra-anim] .aa-barra-fija *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-android][data-barra-anim] .aa-barra-fija{background:var(--bg)!important}
+/* las ventanas solo llevan desenfoque cuando están abiertas (ocultas, no dejan una capa de vidrio sobre la página) */
+.aa-fv-fondo:not(.open){-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* Android: la página de Aprende siempre es un poco más alta que la pantalla, como la de PC1 y PC2.
+   Si al pulsar «Mostrar» pasaba de «cabe en la pantalla» a «hay que desplazarla», Chrome de Android cambiaba
+   en ese instante la forma de manejar la sección (la que mueve la barra del navegador), y se veía un zoom leve */
+html[data-android]{height:100%}
+html[data-android] body.aa-app{min-height:calc(100% + 2px)!important;box-sizing:border-box}
+
+/* El globo del tutor muestra solo el rostro de la mascota elegida, quieto: la que se mueve es la del tablero */
+.aa-app .aa-tutor-cara,.aa-app .aa-tutor.habla .aa-tutor-cara,.aa-app .aa-tutor.festeja .aa-cara-baile{animation:none!important}
+.aa-app .aa-cara-notas{display:none!important}
+.aa-app .aa-tutor-cara img{object-fit:contain;object-position:50% 100%}
