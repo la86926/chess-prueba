@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es" data-piel data-seccion="es">
+<head><meta name="robots" content="noindex"><script>
+/* Copia de prueba: su propio almacenamiento, separado del de la web publicada */
+(function(){
+  var real=window.localStorage,P='prueba:';
+  if(!real.getItem(P+'__copiado')){
+    for(var ks=[],i=0;i<real.length;i++)ks.push(real.key(i));
+    ks.forEach(function(k){if(/^(wp2?_|aa_|pc_|c17_)/.test(k)&&k.indexOf('pc_cloud_')!==0)real.setItem(P+k,real.getItem(k));});
+    real.setItem(P+'__copiado','1');
+  }
+  function llaves(){for(var o=[],i=0;i<real.length;i++){var k=real.key(i);if(k.indexOf(P)===0&&k!==P+'__copiado')o.push(k.slice(P.length));}return o;}
+  var s={getItem:function(k){return real.getItem(P+k);},setItem:function(k,v){real.setItem(P+k,v);},removeItem:function(k){real.removeItem(P+k);},key:function(i){var l=llaves();return i<l.length?l[i]:null;},clear:function(){llaves().forEach(function(k){real.removeItem(P+k);});},get length(){return llaves().length;}};
+  Object.defineProperty(window,'localStorage',{value:s,configurable:true});
+  window.addEventListener('storage',function(e){
+    if(!e.isTrusted)return;e.stopImmediatePropagation();
+    if(e.key&&e.key.indexOf(P)===0)window.dispatchEvent(new StorageEvent('storage',{key:e.key.slice(P.length),oldValue:e.oldValue,newValue:e.newValue}));
+  },true);
+})();
+</script>
+<link rel="preload" href="estructuras-datos.js?v=1" as="script">
+<link rel="preload" href="aperturas.js?v=13" as="script">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0F1411">
+<title>Estructuras de peones</title>
+<script>window.PC_SECCION='6';window.PC_CLAVE='aa_';window.PC_CLAVE_PESTANA='';</script>
+<script src="pc-inicio.js?v=1"></script>
+<link rel="icon" type="image/svg+xml" sizes="any" href="c17/logo.svg?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="c17/apple-touch-icon.png">
+<link rel="stylesheet" href="pc-base.css?v=1">
+<link rel="stylesheet" href="pc-tactica.css?v=1">
+<link rel="stylesheet" href="pc-diseno.css?v=1">
+<link rel="stylesheet" href="c17/fuentes.css?v=3">
+<link rel="stylesheet" href="c17/tokens.css?v=11">
+<link rel="stylesheet" href="c17/piel.css?v=16">
+<link rel="stylesheet" href="partidas.css?v=7">
+<link rel="stylesheet" href="aperturas.css?v=10">
+<script src="c17/piel.js?v=9" defer></script>
+<script src="c17/fondos.js?v=5"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="hdr-marca">
+    <button class="home-icon" id="b-home" type="button" aria-label="Ir al inicio"><span class="crest c17-logo" role="img" aria-label="Chess de L"></span></button>
+    <span class="titulo"><b>Estructuras de peones</b><small id="pt-total"></small></span>
+  </div>
+  <div class="hdr-centro">
+    <div class="pc-modo" id="pc-modo" role="group" aria-label="Apariencia">
+      <button type="button" data-modo="claro" aria-pressed="false" title="Claro" aria-label="Apariencia: Claro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"/></svg></button>
+      <button type="button" data-modo="oscuro" aria-pressed="false" title="Oscuro" aria-label="Apariencia: Oscuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.1A8.3 8.3 0 1 1 11 3.2a6.6 6.6 0 0 0 9.8 9.9z"/></svg></button>
+      <button type="button" data-modo="sistema" aria-pressed="false" title="Como el sistema" aria-label="Apariencia: Como el sistema"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.8" width="17.6" height="11.6" rx="1.7"/><path d="M8.6 19.6h6.8"/></svg></button>
+    </div>
+    <button class="pc-tablero" id="pc-tablero-btn" type="button" aria-haspopup="dialog" aria-label="Cambiar el tema del tablero"><i class="pc-muestra" aria-hidden="true"></i><span id="pc-tablero-nombre">Cielo</span></button>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" type="button" data-v="c">Cerradas</button>
+    <button class="tab" type="button" data-v="a">Abiertas</button>
+    <button class="tab" type="button" data-v="e">Estudiadas</button>
+    <button class="tab" type="button" data-v="f">Favoritas</button>
+  </nav>
+</header>
+
+<main class="pt-lista" id="pt-lista">
+  <div class="pt-cab">
+    <div class="pt-cab-txt"><h1 id="pt-titulo"></h1><p id="pt-cuenta"></p></div>
+    <label class="pt-buscar" id="pt-buscar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.800" cy="10.800" r="6.300"/><path d="M15.500 15.500L20 20"/></svg><input id="pt-busca" type="search" placeholder="Nombre" aria-label="Buscar en favoritas" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>
+  </div>
+  <div class="pt-rejilla" id="pt-rejilla"></div>
+</main>
+
+<section class="pt-partida ap-leccion" id="pt-partida" hidden>
+  <div class="boardcol">
+    <div class="pt-barra">
+      <button class="pt-volver" id="pt-atras" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span></button>
+      <button class="pt-fav pt-fav-g" id="pt-guardar" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.300S3.600 15.400 3.600 9.400A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.400 2.900c0 6-8.400 10.900-8.400 10.900z"/></svg><span></span></button>
+    </div>
+    <div class="ap-rotulo" id="ap-rotulo"></div>
+    <div class="frame"><div class="board" id="board"></div></div>
+    <div class="pt-ctrl sin-clave" role="group" aria-label="Controles del tablero">
+      <button type="button" id="b-ini" aria-label="Volver a empezar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 5l-8 7 8 7"/></svg></button>
+      <button type="button" id="b-ant" aria-label="Jugada anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" id="b-play" class="play" aria-label="Reproducir"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg><svg class="i-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
+      <button type="button" id="b-sig" aria-label="Jugada siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" id="b-flip" aria-label="Girar el tablero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 4L4 8M7 4l3 4M17 20V4M17 20l3-4M17 20l-3-4"/></svg></button>
+      <button type="button" id="b-sound" aria-label="Sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.3 6a8.6 8.6 0 0 1 0 12"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+    </div>
+    <div class="pt-fila">
+      <button type="button" class="pt-sf" id="b-motor" aria-pressed="false" aria-controls="engine-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="2.6"/><rect x="8.4" y="8.4" width="7.2" height="7.2" rx="1.2"/><path d="M6.5 1.5v3M9.3 1.5v3M12 1.5v3M14.7 1.5v3M17.5 1.5v3M6.5 19.5v3M9.3 19.5v3M12 19.5v3M14.7 19.5v3M17.5 19.5v3M1.5 6.5h3M1.5 9.3h3M1.5 12h3M1.5 14.7h3M1.5 17.5h3M19.5 6.5h3M19.5 9.3h3M19.5 12h3M19.5 14.7h3M19.5 17.5h3"/></svg>Stockfish</button>
+      <button type="button" class="pt-sf" id="ap-ver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M9 6.500h11M9 12h11M9 17.500h11M4.500 6.500h.01M4.500 12h.01M4.500 17.500h.01"/></svg>Apartados</button>
+    </div>
+    <div class="pt-motor" id="engine-box" hidden>
+      <b id="eng-eval">—</b><div id="eng-line"></div>
+      <p id="pt-var"></p><button type="button" id="b-volver" hidden>Volver al apartado</button>
+    </div>
+  </div>
+  <aside class="sidecol">
+    <div class="ap-hero" id="ap-hero"></div>
+    <div class="ap-texto" id="ap-texto">
+      <div class="ap-pasos" id="ap-pasos" aria-hidden="true"></div>
+      <div class="ap-dicho" id="ap-dicho" aria-live="polite"></div>
+    </div>
+    <nav class="ap-indice" id="ap-indice" aria-label="Apartados"></nav>
+    <div class="ap-pie"><h3>Video</h3><div class="panel-card pt-video" id="pt-video"></div><button class="pt-visto" id="pt-visto" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span></span></button>
+      <div class="ap-vecinas">
+        <button type="button" data-ir="previa"><small>Anterior</small><b></b></button>
+        <button type="button" data-ir="proxima"><small>Siguiente</small><b></b></button>
+      </div>
+    </div>
+  </aside>
+</section>
+
+<div id="promo-modal" class="confirm-bg">
+  <div class="confirm-box">
+    <p>¿A qué pieza coronas?</p>
+    <div style="display:flex;gap:.5rem;justify-content:center" id="promo-opts">
+      <button class="btn" data-promo="q" style="width:4.8rem;height:4.8rem;padding:.25rem"></button>
+      <button class="btn" data-promo="r" style="width:4.8rem;height:4.8rem;padding:.25rem"></button>
+      <button class="btn" data-promo="b" style="width:4.8rem;height:4.8rem;padding:.25rem"></button>
+      <button class="btn" data-promo="n" style="width:4.8rem;height:4.8rem;padding:.25rem"></button>
+    </div>
+  </div>
+</div>
+
+<script src="pc-ajedrez.js?v=1"></script>
+<script src="pc-tablero.js?v=6"></script>
+<script src="pc-motor.js?v=1"></script>
+<script src="aa-datos.js?v=20261224-estructuras"></script>
+<script src="estructuras-datos.js?v=1"></script>
+<script src="pt-comun.js?v=2"></script>
+<script src="aperturas.js?v=13"></script>
+<script src="pc-sistema.js?v=2"></script>
+<script>aperturasListas();</script>
+</body>
+</html>
