@@ -7,7 +7,6 @@ html[data-piel][data-seccion="ap"]{--c-sec:var(--c-ap);--c-sec-t:var(--c-rosa);-
 .ap-carta b{padding-right:1.6rem}
 .ap-jugadas{font-size:.86rem;line-height:1.5;color:var(--c-tinta2);font-variant-numeric:tabular-nums}
 .ap-jugadas span{white-space:nowrap}
-.ap-jugadas .fig{display:inline}
 [data-seccion="ap"] .fig svg{vertical-align:-.16em}
 .pt-ir{color:#7A1E46}
 html[data-modo="oscuro"] .pt-ir{background:color-mix(in srgb,var(--c-ap) 20%,transparent);color:var(--c-ap)}

@@ -76,14 +76,14 @@
     $('pt-titulo').textContent=TITULO[pestana];
     $('pt-buscar').hidden=pestana!=='f'||!b.length;
     $('pt-cuenta').textContent=pestana==='w'?'Las blancas eligen el plan':pestana==='b'?'Las negras responden':contar(b.length,'guardada','guardadas');
-    if(pestana==='e')$('pt-cuenta').textContent=b.length+' de '+TODAS.length;
+    if(pestana==='e')$('pt-cuenta').textContent='Lecciones que ya terminaste: '+b.length+' de '+TODAS.length;
     let g='',h='';
     l.forEach(a=>{
       const n=pestana==='w'||pestana==='b'?a.g:a.t==='w'?'Aperturas':'Defensas';
       if(n!==g){g=n;h+='<h2 class="pt-grupo">'+n+'</h2>';}
       h+=tarjeta(a);
     });
-    $('pt-rejilla').innerHTML=h||'<p class="pt-vacio">'+(pestana==='e'?'Aquí aparecen las lecciones que termines.':b.length?'Ninguna favorita coincide.':'Toca el corazón de una apertura o defensa para guardarla aquí.')+'</p>';
+    $('pt-rejilla').innerHTML=h||'<p class="pt-vacio">'+(pestana==='e'?'Cuando termines una lección, aparecerá aquí con un visto. Así sabes cuáles te faltan.':b.length?'Ninguna favorita coincide.':'Toca el corazón de una apertura o defensa para guardarla aquí.')+'</p>';
     pintarCorazones();
   }
   function pintarCorazones(){
