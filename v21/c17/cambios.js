@@ -3,7 +3,7 @@
 window.C17_CAMBIOS=[
   {v:'2.0.21',f:'24 dic 2026',c:[
     'Nueva sección Partidas: 71 partidas históricas y de los Mundiales, ordenadas por año',
-    'Cada una con su apertura, la jugada clave y, en muchas, un video',
+    'Con la jugada brillante animada y, en la mayoría, un video en español',
     'La web ya funciona sin internet, también en iPhone',
     'La mascota y los cambios hechos en dos dispositivos ya no se pierden'
   ]},
