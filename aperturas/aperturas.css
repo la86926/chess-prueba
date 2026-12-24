@@ -115,6 +115,7 @@ html[data-piel][data-seccion="ap"]{--c-sec:var(--c-ap);--c-sec-t:var(--c-rosa);-
 @media(max-width:600px){
   [data-seccion="ap"] .tabs .tab{flex:1 1 auto;padding-left:.3rem;padding-right:.3rem;font-size:.84rem;letter-spacing:-.015em}
   .ap-dicho p{font-size:1.06rem;line-height:1.36}
+  .ap-rotulo{gap:.45rem;padding-left:.2rem;padding-right:.2rem}.ap-rotulo b{font-size:1.04rem}.ap-rotulo small{font-size:.75rem;padding:.16rem .5rem}
 }
 /* teléfono: tablero, explicación y controles entran en la pantalla sin bajar */
 @media(max-width:600px) and (max-aspect-ratio:1/1){

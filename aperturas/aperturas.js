@@ -22,7 +22,7 @@
   /* ---------- apartados: c tipo (y color) · g grupo del índice · r rótulo sobre el tablero · n nombre · s subtítulo · fin lo que se dice al acabar ---------- */
   const plural=(n,u,v)=>n+' '+(n===1?u:v);
   function apartados(a){
-    const L=[{id:'m',c:'m',g:'La base',r:'La base',n:'Línea principal',s:plural(Math.ceil(a.s.length/2),'jugada explicada','jugadas explicadas'),fin:'Fin de la línea principal'}];
+    const L=[{id:'m',c:'m',g:'La base',r:'Línea principal',n:a.r,s:'Línea principal · '+plural(Math.ceil(a.s.length/2),'jugada','jugadas'),fin:'Fin de la línea principal'}];
     [['o','Objetivo','Fin del objetivo'],['f','Puntos fuertes','Fin de los puntos fuertes'],['c','Puntos débiles','Fin de los puntos débiles']].forEach(x=>L.push({id:x[0],c:x[0],g:'La base',r:'La base',n:x[1],s:plural(a[x[0]].length,'idea','ideas'),fin:x[2]}));
     L.push({id:'x',c:'x',g:'Error y truco',r:'Error',n:a.x.n,s:'Error que debes evitar',fin:'Fin del error'},{id:'k',c:'k',g:'Error y truco',r:'Truco',n:a.k.n,s:'Truco para ganar ventaja',fin:'Fin del truco'});
     a.l.forEach((l,i)=>L.push({id:'l'+i,c:'l',i:i,g:'Otras líneas',r:'Línea '+(i+1)+' de '+a.l.length,n:l[0],s:l[2],fin:'Fin de la línea'}));
