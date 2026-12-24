@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="es" data-piel data-seccion="aa">
+<head><meta name="robots" content="noindex"><script>
+/* Copia de prueba: su propio almacenamiento, separado del de la web publicada */
+(function(){
+  var real=window.localStorage,P='prueba:';
+  if(!real.getItem(P+'__copiado')){
+    for(var ks=[],i=0;i<real.length;i++)ks.push(real.key(i));
+    ks.forEach(function(k){if(/^(wp2?_|aa_|pc_|c17_)/.test(k)&&k.indexOf('pc_cloud_')!==0)real.setItem(P+k,real.getItem(k));});
+    real.setItem(P+'__copiado','1');
+  }
+  function llaves(){for(var o=[],i=0;i<real.length;i++){var k=real.key(i);if(k.indexOf(P)===0&&k!==P+'__copiado')o.push(k.slice(P.length));}return o;}
+  var s={getItem:function(k){return real.getItem(P+k);},setItem:function(k,v){real.setItem(P+k,v);},removeItem:function(k){real.removeItem(P+k);},key:function(i){var l=llaves();return i<l.length?l[i]:null;},clear:function(){llaves().forEach(function(k){real.removeItem(P+k);});},get length(){return llaves().length;}};
+  Object.defineProperty(window,'localStorage',{value:s,configurable:true});
+  window.addEventListener('storage',function(e){
+    if(!e.isTrusted)return;e.stopImmediatePropagation();
+    if(e.key&&e.key.indexOf(P)===0)window.dispatchEvent(new StorageEvent('storage',{key:e.key.slice(P.length),oldValue:e.oldValue,newValue:e.newValue}));
+  },true);
+})();
+</script>
+<link rel="preload" href="pc-base.css?v=1" as="style">
+<link rel="preload" href="pc-tactica.css?v=1" as="style">
+<link rel="preload" href="pc-diseno.css?v=1" as="style">
+<link rel="preload" href="pc-ajedrez.js?v=1" as="script">
+<link rel="preload" href="pc-tablero.js?v=4" as="script">
+<link rel="preload" href="pc-tactica.js?v=4" as="script">
+<link rel="preload" href="pc-sistema.js?v=2" as="script">
+<link rel="preload" href="c17/tokens.css?v=9" as="style">
+<link rel="preload" href="c17/piel.css?v=15" as="style">
+<link rel="preload" href="c17/piel.js?v=9" as="script">
+<link rel="preload" href="c17/fondos.js?v=5" as="script">
+<!-- las lecciones y la app se piden desde el principio, junto con la página -->
+<link rel="preload" href="aa-app.css?v=20261021-aa69" as="style">
+<link rel="preload" href="aa-catalogo.js?v=20261021-aa69" as="script">
+<link rel="preload" href="aa-datos.js?v=20261224-aperturas" as="script">
+<link rel="preload" href="aa-lecciones-n1.js?v=20261021-aa69" as="script">
+<link rel="preload" href="aa-lecciones-n2.js?v=20261021-aa69" as="script">
+<link rel="preload" href="aa-lecciones-n3.js?v=20261021-aa69" as="script">
+<link rel="preload" href="aa-lecciones-n4.js?v=20261021-aa69" as="script">
+<link rel="preload" href="aa-lecciones-n5.js?v=20261021-aa69" as="script">
+<link rel="preload" href="aa-lecciones-n6.js?v=20261021-aa69" as="script">
+<link rel="preload" href="aa-app.js?v=20261223-aa71" as="script">
+<link rel="preload" href="pc-compartir.js?v=3" as="script">
+<link rel="preload" href="pc-mascota.js?v=24" as="script">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<meta name="theme-color" content="#0F1411">
+<title>Aprende Ajedrez</title>
+<script>window.PC_SECCION='3';window.PC_CLAVE='aa_';window.PC_CLAVE_PESTANA='aa_tab_ultimo';</script>
+<script src="pc-inicio.js?v=1"></script>
+<link rel="icon" type="image/png" sizes="16x16" href="c17/fav-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="c17/fav-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="c17/fav-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="c17/fav-96.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="c17/logo.svg?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="c17/apple-touch-icon.png">
+<!-- El tablero y los estilos vienen de los archivos comunes pc-*.js y pc-*.css;
+     lo propio de Aprende Ajedrez está aquí y en aa-*.js / aa-app.css. -->
+<link rel="stylesheet" href="pc-base.css?v=1">
+<link rel="stylesheet" href="pc-tactica.css?v=1">
+<link rel="stylesheet" href="pc-diseno.css?v=1">
+
+<link rel="stylesheet" href="aa-app.css?v=20261021-aa69">
+<link rel="stylesheet" href="c17/fuentes.css?v=3">
+<link rel="stylesheet" href="c17/tokens.css?v=9">
+<link rel="stylesheet" href="c17/piel.css?v=15">
+<script src="c17/piel.js?v=9" defer></script>
+<script src="c17/fondos.js?v=5"></script>
+</head>
+<body class="aa-app">
+<header class="topbar">
+  <div class="hdr-marca">
+    <button class="home-icon" id="b-home" type="button" aria-label="Ir a la lección"> <span class="crest c17-logo" role="img" aria-label="Chess de L"></span> </button>
+    <span class="titulo"><b>Aprende Ajedrez</b><small id="aa-subtitulo-app">Temario</small></span>
+  </div>
+  <div class="hdr-centro">
+    <div class="pc-modo" id="pc-modo" role="group" aria-label="Apariencia">
+        <button type="button" data-modo="claro" aria-pressed="false" title="Claro" aria-label="Apariencia: Claro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"/></svg></button>
+        <button type="button" data-modo="oscuro" aria-pressed="false" title="Oscuro" aria-label="Apariencia: Oscuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.1A8.3 8.3 0 1 1 11 3.2a6.6 6.6 0 0 0 9.8 9.9z"/></svg></button>
+        <button type="button" data-modo="sistema" aria-pressed="false" title="Como el sistema" aria-label="Apariencia: Como el sistema"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.8" width="17.6" height="11.6" rx="1.7"/><path d="M8.6 19.6h6.8"/></svg></button>
+    </div>
+    <button class="pc-tablero" id="pc-tablero-btn" type="button" aria-haspopup="dialog" aria-label="Cambiar el tema del tablero">
+      <i class="pc-muestra" aria-hidden="true"></i><span id="pc-tablero-nombre">Cielo</span>
+    </button>
+  </div>
+  <button class="gift-btn aa-oculto" id="b-gift" type="button" aria-label="Plan de entrenamiento" tabindex="-1"><img src="regalo1.png" alt="" style="width:1.5rem;height:1.5rem;object-fit:contain;display:block"></button>
+</header>
+
+<!-- Barra fija: las pestañas siempre a la vista y, dentro de una lección, el botón para volver a la lista -->
+<div class="aa-barra-fija" id="aa-barra-fija">
+  <nav class="tabs" id="tabs">
+    <button class="tab" data-v="mia">Mi lección</button>
+    <button class="tab active" data-v="levels">Temario</button>
+    <button class="tab" data-v="favs">Mis favoritos</button>
+    <button class="tab" data-v="discover">Repaso</button>
+  </nav>
+</div>
+
+<section class="view active" id="v-train">
+ <div class="train">
+  <div class="boardcol">
+
+    <div class="boardhead aa-boardhead">
+      <div class="boardhead-left">
+        <div class="aa-eyebrow" id="aa-eyebrow">NIVEL I · LECCIÓN 1</div>
+        <h1 class="exno aa-titulo" id="aa-titulo">Aprende Ajedrez</h1>
+        <div class="aa-meta">
+          <span class="chip F" id="chip">Lección</span>
+          <span class="toplay" id="toplay">Juegan: <b>Blancas</b></span>
+          <span id="exno" class="aa-oculto"></span>
+        </div>
+      </div>
+
+      <div class="boardhead-center">
+        <button class="engine-banner-toggle" id="b-banner" type="button" aria-pressed="false">Ocultar</button>
+      </div>
+
+      <div class="aa-head-fav">
+        <button class="aa-corazon" id="aa-corazon" type="button" aria-haspopup="dialog" aria-label="Guardar en favoritos" aria-pressed="false">
+          <svg class="aa-corazon-vacio" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Tablero con las cinco etapas a su derecha, alineadas arriba -->
+    <div class="aa-tablero-fila">
+      <div class="frame">
+        <div class="board" id="board"></div>
+      </div>
+      <nav class="aa-etapas" id="aa-etapas" aria-label="Etapas de la lección"></nav>
+    </div>
+
+    <section class="aa-tutor" id="aa-tutor" aria-live="polite">
+      <!-- La mascota del tutor: quieta mientras explica; al resolver un ejercicio toca la guitarra y festeja -->
+      <div class="aa-tutor-cara" id="aa-tutor-cara" data-pose="0" aria-hidden="true">
+        <span class="aa-cara-baile"><img fetchpriority="low" class="p0" src="mascota-cara.png" alt=""><img fetchpriority="low" class="p1" src="mascota-cara.png" alt=""><img fetchpriority="low" class="p2" src="mascota-cara.png" alt=""><img fetchpriority="low" class="p3" src="mascota-cara.png" alt=""></span>
+        <span class="aa-cara-notas"></span>
+      </div>
+      <div class="aa-tutor-globo">
+        <p class="aa-tutor-texto" id="aa-dice">¡Hola! Elige una lección para empezar.</p>
+        <div class="aa-opciones" id="aa-opciones" role="group" hidden></div>
+        <div class="aa-tutor-acciones" id="aa-tutor-acciones">
+          <!-- Controles de la lección: paso anterior · pausar/reproducir · paso siguiente -->
+          <div class="aa-controles" id="aa-controles" role="group" aria-label="Controles de la lección" hidden>
+            <button class="aa-ctrl" id="aa-atras" type="button" aria-label="Paso anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button class="aa-ctrl aa-ctrl-play" id="aa-pausa" type="button" aria-label="Pausar"><svg class="i-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span id="aa-pausa-txt">Pausar</span><i class="aa-cuenta" id="aa-cuenta" aria-hidden="true"></i></button>
+            <button class="aa-ctrl" id="aa-adelante" type="button" aria-label="Paso siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+          <button class="aa-accion" id="aa-otra-vez" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Explícame otra vez</button>
+          <button class="aa-accion" id="aa-reintentar" type="button" hidden aria-label="Intentar de nuevo" title="Intentar de nuevo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Intentar de nuevo</button>
+          <button class="aa-accion principal" id="aa-continuar" type="button">Continuar<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fila de navegación: Historial a la izquierda; lección anterior y siguiente a la derecha -->
+    <div class="aa-fila-nav" id="aa-fila-nav">
+      <span class="aa-fila-nav-izq" id="aa-fila-nav-izq"></span>
+      <span class="aa-fila-nav-der">
+        <button class="btn aa-nav-lec" id="b-prev-top" type="button" aria-label="Lección anterior"><b>◂</b><span>Anterior</span></button>
+        <button class="btn aa-nav-lec" id="b-next-top" type="button" aria-label="Lección siguiente"><b>▸</b><span>Siguiente</span></button>
+      </span>
+    </div>
+
+    <div class="aa-demo" id="aa-demo" role="group" aria-label="Controles de la demostración">
+      <button class="btn aa-demo-btn" id="aa-paso-ant" type="button" aria-label="Paso anterior" title="Paso anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path d="M18 6l-9 6 9 6z"/></svg></button>
+      <button class="btn aa-demo-btn aa-play" id="aa-play" type="button" aria-label="Reproducir" title="Reproducir"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg><svg class="i-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span id="aa-play-txt">Reproducir</span></button>
+      <button class="btn aa-demo-btn" id="aa-paso-sig" type="button" aria-label="Paso siguiente" title="Paso siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14"/><path d="M6 6l9 6-9 6z"/></svg></button>
+      <span class="aa-paso-n" id="aa-paso-n">1 / 1</span>
+      <button class="btn aa-demo-btn" id="aa-velocidad" type="button" aria-label="Velocidad de la demostración" title="Velocidad">1×</button>
+      <button class="btn aa-demo-btn" id="aa-repetir" type="button" aria-label="Repetir explicación" title="Repetir explicación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
+    </div>
+
+    <div class="aa-oculto-s1" style="display:flex; gap:.5rem; width:100%; max-width:620px; margin:.7rem auto 0;">
+      <button class="btn" id="b-reset" style="flex:1; justify-content:center; padding:.6rem .4rem; font-size:0.95rem; font-weight:600;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg>Reiniciar</button>
+      <button class="btn" id="b-edit" style="flex:1; justify-content:center; padding:.6rem .4rem; font-size:0.95rem; font-weight:600;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="2.6"/><rect x="8.4" y="8.4" width="7.2" height="7.2" rx="1.2"/><path d="M6.5 1.5v3M9.3 1.5v3M12 1.5v3M14.7 1.5v3M17.5 1.5v3M6.5 19.5v3M9.3 19.5v3M12 19.5v3M14.7 19.5v3M17.5 19.5v3M1.5 6.5h3M1.5 9.3h3M1.5 12h3M1.5 14.7h3M1.5 17.5h3M19.5 6.5h3M19.5 9.3h3M19.5 12h3M19.5 14.7h3M19.5 17.5h3"/></svg>Stockfish</button>
+      <button class="btn" id="b-anotar" type="button" aria-pressed="false" style="flex:1; justify-content:center; padding:.6rem .4rem; font-size:0.95rem; font-weight:600;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L19 5"/><path d="M11 5h8v8"/></svg>Flechas</button>
+      <button class="btn" id="b-ana-prev" aria-label="Jugada anterior" style="flex:1; justify-content:center; align-items:center; padding:0 .4rem; height:2.55rem; display:none;"><svg viewBox="0 0 24 24" style="width:1.9rem;height:1.9rem" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg></button>
+      <button class="btn" id="b-ana-next" aria-label="Jugada siguiente" style="flex:1; justify-content:center; align-items:center; padding:0 .4rem; height:2.55rem; display:none;"><svg viewBox="0 0 24 24" style="width:1.9rem;height:1.9rem" fill="currentColor"><path d="M8 4l10 8-10 8z"/></svg></button>
+    </div>
+
+    <div id="engine-box" style="display:none;max-width:620px;margin:.7rem auto 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem">
+        <b id="eng-eval" style="font-family:var(--mono);font-size:1rem">—</b>
+
+        <button class="btn" id="b-engine" style="padding:.35rem .6rem;font-size:.78rem">
+
+  Analizar
+</button>
+
+      </div>
+      <div id="eng-line" style="margin-top:.35rem;color:var(--muted);font-family:var(--mono);font-size:.8rem;line-height:1.8">Stockfish apagado.</div>
+    </div>
+
+    <div class="status" id="status"><span class="ico">♟</span><span id="statustext">Encuentra la mejor jugada.</span></div>
+
+    <div class="actions pc-fila-controles" id="pc-fila-controles">
+      <button class="btn btn-icono" id="b-hint" type="button" aria-label="Pista" title="Pista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c.7.7 1 1.5 1 2h6c0-.5.3-1.3 1-2a6 6 0 0 0-4-10z"/></svg></button>
+      <button class="btn" id="b-sol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9V3z"/></svg>Solución</button>
+      <button class="btn" id="b-flip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4v16M7 4l-3 4M7 4l3 4M17 20V4M17 20l3-4M17 20l-3-4"/></svg>Girar</button>
+      <button class="btn btn-icono" id="b-sound" type="button" aria-label="Sonido" title="Sonido"><svg id="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><svg id="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg><span id="txt-sound" class="pc-oculto">Sonido</span></button>
+      <button class="btn btn-icono" id="b-explain" type="button" aria-label="Explicación de la posición" title="Explicación de la posición"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.6C10.3 5.2 7.6 4.6 4.6 5v13.2c3-.4 5.7.2 7.4 1.6 1.7-1.4 4.4-2 7.4-1.6V5c-3-.4-5.7.2-7.4 1.6Z"/><path d="M12 6.6v13.2"/><path d="M4.6 7.2H2.6V20h18.8V7.2h-2"/></svg></button>
+      <button class="btn btn-icono" id="b-share" type="button" aria-label="Compartir" title="Compartir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button>
+    </div>
+
+    <div class="actions pc-backup-actions" id="pc-backup-actions" style="justify-content:center">
+      <button class="btn" id="b-backup-export" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Exportar copia</button>
+      <button class="btn" id="b-backup-import" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21V9"/><path d="M7 14l5-5 5 5"/><path d="M5 3h14"/></svg>Importar copia</button>
+      <input id="pc-backup-file" type="file" accept="application/json,.json" hidden>
+    </div>
+
+    <div class="moves" id="movelist"></div>
+  </div>
+
+  <aside class="sidecol">
+    <div class="panel-card aa-panel-continuar">
+      <h3>Tu lección</h3>
+      <ol class="aa-ruta" id="aa-ruta"></ol>
+      <button class="btn primary aa-continuar-aprendiendo" id="aa-continuar-aprendiendo-lateral" type="button">Continuar donde me quedé</button>
+    </div>
+
+    <div class="panel-card">
+      <h3>Progreso</h3>
+      <div class="prog">
+        <div class="cell"><div class="big" id="p-num">0</div><div class="lbl">completadas</div></div>
+        <div class="cell"><div class="big" id="p-pct">0%</div><div class="lbl">del programa</div></div>
+        <div class="cell"><div class="big" id="p-streak">0</div><div class="lbl">días seguidos</div></div>
+      </div>
+      <div class="bar"><i id="p-bar"></i></div>
+      <div class="aa-niveles-mini" id="aa-niveles-mini"></div>
+      <div class="prog-actions">
+        <button class="btn" id="b-export">Exportar PGN</button>
+        <button class="btn" id="b-export-fen">Exportar FEN</button>
+        <button class="btn" id="b-import">Importar PGN/FEN</button>
+        <button class="btn" id="b-hist-open">Historial</button>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h3>Idea clave</h3>
+      <div class="ref">
+        <div class="vs" id="ref-vs">—</div>
+        <div class="ev" id="ref-ev"></div>
+        <div class="tags" id="ref-tags"></div>
+        <div class="note" id="ref-note" style="display:none"></div>
+        <details class="expl" id="expl"><summary>Lo que dijo tu tutor</summary>
+          <div class="body" id="ref-full"></div>
+        </details>
+      </div>
+    </div>
+
+    <div class="aa-oculto" id="aa-legado" aria-hidden="true">
+      <button class="btn" id="b-random" type="button" tabindex="-1">Aleatorio</button>
+      <div class="jump"><input id="jump" tabindex="-1"><button class="btn primary" id="b-go" tabindex="-1">Ir</button></div>
+      <div class="filters" id="filters"><button class="fbtn active" data-f="all" tabindex="-1">Todos<small id="c-all">0</small></button></div>
+    </div>
+  </aside>
+ </div>
+</section>
+
+<section class="view" id="v-levels">
+ <div class="aa-pagina">
+  <div class="aa-cabecera-pagina">
+    <h1>Temario</h1>
+  </div>
+  <div class="aa-buscador" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4.2-4.2"/></svg>
+    <input id="aa-buscar" type="search" placeholder="Buscar una lección" aria-label="Buscar una lección" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+    <button class="aa-buscar-x" id="aa-buscar-x" type="button" aria-label="Borrar la búsqueda" hidden>×</button>
+  </div>
+  <div class="aa-buscar-res" id="aa-buscar-res" hidden></div>
+  <div class="aa-bflot" id="aa-bflot">
+    <div class="aa-bflot-barra" role="search">
+      <svg class="aa-bflot-lupa" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4.2-4.2"/></svg>
+      <input id="aa-bflot-input" type="search" placeholder="Buscar una lección" aria-label="Buscar una lección" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" tabindex="-1">
+      <button class="aa-buscar-x" id="aa-bflot-x" type="button" aria-label="Borrar la búsqueda" hidden>×</button>
+      <button class="aa-bflot-cerrar" id="aa-bflot-cerrar" type="button">Cerrar</button>
+    </div>
+    <div class="aa-bflot-res" id="aa-bflot-res" hidden></div>
+    <button class="aa-buscar-flotante" id="aa-buscar-flotante" type="button" aria-label="Buscar una lección" aria-expanded="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4.2-4.2"/></svg></button>
+  </div>
+  <div class="aa-continuar-bloque" id="aa-continuar-bloque"></div>
+  <div class="aa-niveles" id="aa-niveles"></div>
+ </div>
+</section>
+
+<section class="view" id="v-mia">
+ <div class="aa-pagina aa-pagina-estrecha aa-mia-vacia">
+  <h1>Mi lección</h1>
+  <p class="lead">Aún no has empezado ninguna lección. Elige una en el Temario.</p>
+  <button class="btn primary aa-boton-grande" id="aa-mia-temario" type="button">Ir al Temario</button>
+ </div>
+</section>
+
+<section class="view" id="v-discover">
+ <div class="aa-pagina aa-pagina-estrecha">
+  <h1>Repaso</h1>
+  <p class="lead">Una posición, sin el nombre del tema. Encuentra la mejor jugada como en una partida real; si lo necesitas, pide pistas graduales. Al terminar te revelo qué táctica era.</p>
+  <div class="aa-descubre-stats" id="aa-descubre-stats"></div>
+  <label class="aa-campo"><span>Posiciones de</span>
+    <select id="aa-descubre-nivel" class="aa-select">
+      <option value="auto">Lo que ya estudiaste (recomendado)</option>
+      <option value="1">Hasta el Nivel I</option>
+      <option value="2">Hasta el Nivel II</option>
+      <option value="3">Hasta el Nivel III</option>
+      <option value="4">Hasta el Nivel IV</option>
+      <option value="5">Hasta el Nivel V</option>
+      <option value="6">Hasta el Nivel VI</option>
+    </select>
+  </label>
+  <button class="btn primary aa-boton-grande" id="aa-descubre-empezar" type="button">Nueva posición</button>
+  <p class="aa-nota" id="aa-descubre-nota"></p>
+ </div>
+</section>
+
+<section class="view" id="v-favs">
+ <div class="aa-pagina">
+  <div class="aa-fav-cabecera" id="aa-fav-cabecera">
+    <div>
+      <button class="aa-fav-volver" id="aa-fav-atras" type="button" hidden aria-label="Volver a todas las carpetas"><span class="aa-fav-volver-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></span>Volver a carpetas</button>
+      <h1 id="aa-fav-titulo">Mis favoritos</h1>
+      <p class="lead" id="aa-fav-lead">Guarda cualquier ítem de una lección con el corazón y organízalo en carpetas para repasarlo cuando quieras.</p>
+    </div>
+  </div>
+  <div class="aa-fav-barra">
+    <label class="aa-fv-buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="aa-fav-buscar" type="search" placeholder="Buscar favoritos" autocomplete="off" aria-label="Buscar favoritos"></label>
+    <select id="aa-fav-orden" class="aa-select aa-fv-orden" aria-label="Ordenar favoritos">
+      <option value="fecha">Más recientes</option>
+      <option value="nombre">Por nombre</option>
+      <option value="nivel">Por nivel</option>
+    </select>
+    <button class="aa-fv-boton" id="aa-fav-nueva" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v4"/><path d="M16 19h6"/><path d="M19 16v6"/></svg>Nueva carpeta</button>
+  </div>
+  <div class="aa-fav-contenido" id="aa-fav-contenido"></div>
+ </div>
+</section>
+
+<section class="view" id="v-guide">
+ <div class="reading">
+  <h1>Cómo aprender aquí</h1>
+  <p class="lead">Aprende Ajedrez enseña con el tablero: primero observas, luego practicas con ayuda y al final lo haces tú solo.</p>
+
+  <h2><span class="k">01</span> Los pasos de cada lección</h2>
+  <p>Cada número junto al tablero es <strong>un paso</strong> de la lección: primero exploras la posición, luego ves la demostración paso a paso y un resumen de la idea, y al final resuelves los ejercicios en el tablero. Cada número se pone verde cuando lo terminas. Toca cualquiera para ir a él, aunque no hayas hecho los anteriores.</p>
+
+  <h2><span class="k">02</span> Señales sobre el tablero</h2>
+  <p>Las señales significan siempre lo mismo y no dependen solo del color: la <strong>flecha continua dorada</strong> es una jugada; la <strong>roja con trazo grueso</strong>, un ataque; la <strong>roja discontinua</strong>, una amenaza del rival; la <strong>verde punteada</strong>, una defensa; la <strong>azul a trazos largos</strong>, una línea de influencia. Un anillo con <strong>!</strong> marca una pieza amenazada; con <strong>✓</strong>, una pieza defendida; con <strong>?</strong>, una pieza indefensa; un rombo marca una casilla clave. Debajo del tablero siempre ves la leyenda de lo que aparece.</p>
+
+  <h2><span class="k">03</span> La lección avanza sola</h2>
+  <p>Cada lección se reproduce sola y se detiene en los ejercicios hasta que muevas o toques en el tablero. Con <strong>Pausar</strong> la detienes, y así quedan todas las lecciones hasta que toques <strong>Reproducir</strong>; con <strong>‹</strong> y <strong>›</strong> pasas al número anterior o al siguiente. Al terminar la lección, el botón de la <strong>lección siguiente</strong> (abajo, a la derecha) se ilumina: tócalo para seguir.</p>
+
+  <h2><span class="k">04</span> Repaso</h2>
+  <p>En la pestaña <strong>Repaso</strong> recibes posiciones sin saber qué táctica esconden, como en una partida real. Las pistas son graduales: primero una idea general, luego la pieza y, por último, la jugada. Al terminar descubres el nombre del motivo y puedes ir a su lección.</p>
+
+  <h2><span class="k">05</span> Mis favoritos en carpetas</h2>
+  <p>El <strong>corazón</strong> guarda el ítem que estás viendo: su nivel, su lección y su número. Elige una o varias carpetas y pulsa Guardar favorito. Empiezas con seis carpetas (Nivel I a Nivel VI) que puedes renombrar o eliminar, y puedes crear las tuyas. Al tocar un favorito vuelves exactamente a ese ítem.</p>
+
+  <h2><span class="k">06</span> Tu avance se guarda</h2>
+  <p>Cada lección iniciada o completada, cada ejercicio resuelto y tu último punto de estudio quedan guardados; el botón del reloj, junto a Solución, abre tu <strong>historial</strong>. Con <strong>Continuar donde me quedé</strong> vuelves al lugar exacto donde te quedaste. Con tu <strong>ID</strong> (en «Mi ID», en el menú) recuperas tu avance, tu historial y tus carpetas en otro dispositivo. El progreso de Aprende Ajedrez es independiente del Método PC1 y del Método PC2.</p>
+
+  <div class="callout">Consejo: antes de mover, pregúntate siempre qué amenaza tu rival y qué jaques, capturas y amenazas tienes tú. Ese hábito es la base de todas las lecciones.</div>
+ </div>
+</section>
+
+<div id="hist-modal" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Historial de aprendizaje</h3>
+      <button class="modal-x" id="b-hist-close" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div class="hist-list" id="hist-list"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:1rem">
+      <h3 style="margin:0;font-family:var(--serif);font-size:.95rem">Actividad</h3>
+      <div class="tabs" style="padding:2px;flex:0 0 auto;width:max-content">
+        <button class="gtab active" id="g-sem" type="button">Semanas</button>
+        <button class="gtab" id="g-dia" type="button">Días</button>
+      </div>
+    </div>
+    <div id="grafica" style="display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:.6rem"></div>
+    <div class="prog-actions" style="margin-top:.8rem">
+
+      <button class="btn" id="b-hist-reset" style="flex:1">Resetear historial</button>
+      <button class="btn" id="b-hist-recover" style="flex:1">Recuperar historial</button>
+    </div>
+  </div>
+</div>
+<div id="aviso-modal" class="confirm-bg">
+  <div class="confirm-box">
+    <p id="aviso-text">Listo.</p>
+    <button class="btn primary" id="aviso-ok" style="width:100%;justify-content:center;padding:.7rem">Cerrar</button>
+  </div>
+</div>
+<div id="confirm-modal" class="confirm-bg">
+
+  <div class="confirm-box">
+    <p id="confirm-text">¿Confirmar?</p>
+    <div class="confirm-acts">
+      <button class="btn" id="confirm-no">Cancelar</button>
+      <button class="btn primary" id="confirm-yes">Aceptar</button>
+    </div>
+  </div>
+</div>
+<div id="random-modal" class="confirm-bg">
+  <div class="confirm-box">
+    <p>Ejercicio aleatorio, ¿de qué nivel?</p>
+    <div style="display:flex;flex-direction:column;gap:.5rem">
+      <button class="btn" data-rl="F">Fácil</button>
+      <button class="btn" data-rl="I">Intermedio</button>
+      <button class="btn" data-rl="A">Avanzado</button>
+      <button class="btn primary" data-rl="all">Cualquiera (todos)</button>
+      <button class="btn" id="b-random-close" style="margin-top:.3rem;color:var(--muted)">Cancelar</button>
+    </div>
+  </div>
+</div>
+<div id="promo-modal" class="confirm-bg">
+  <div class="confirm-box">
+    <p>¿A qué pieza coronas?</p>
+    <div style="display:flex;gap:.5rem;justify-content:center" id="promo-opts">
+      <button class="btn" data-promo="q" style="width:4.8rem;height:4.8rem;padding:.25rem"></button>
+      <button class="btn" data-promo="r" style="width:4.8rem;height:4.8rem;padding:.25rem"></button>
+      <button class="btn" data-promo="b" style="width:4.8rem;height:4.8rem;padding:.25rem"></button>
+      <button class="btn" data-promo="n" style="width:4.8rem;height:4.8rem;padding:.25rem"></button>
+    </div>
+  </div>
+</div>
+<div id="gift-modal" class="workspace-bg" aria-hidden="true">
+  <section class="workspace-shell plan-shell" role="dialog" aria-modal="true" aria-labelledby="plan-title">
+    <header class="workspace-topbar">
+      <div>
+        <span class="workspace-eyebrow">EL MÉTODO PC1</span>
+        <h2 id="plan-title">Tu entrenamiento</h2>
+        <p>Continúa con intención, repasa tus errores y cumple una meta posible cada día.</p>
+      </div>
+      <div class="pc-modo pc-modo-mini" role="group" aria-label="Apariencia"><button type="button" data-modo="claro" aria-pressed="false" title="Claro" aria-label="Apariencia: Claro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"/></svg></button><button type="button" data-modo="oscuro" aria-pressed="false" title="Oscuro" aria-label="Apariencia: Oscuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.1A8.3 8.3 0 1 1 11 3.2a6.6 6.6 0 0 0 9.8 9.9z"/></svg></button><button type="button" data-modo="sistema" aria-pressed="false" title="Como el sistema" aria-label="Apariencia: Como el sistema"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.8" width="17.6" height="11.6" rx="1.7"/><path d="M8.6 19.6h6.8"/></svg></button></div>
+      <button class="workspace-close" id="b-gift-close" type="button" aria-label="Cerrar plan de entrenamiento">✕</button>
+    </header>
+
+    <div class="plan-layout">
+      <section class="frase-card" aria-live="polite">
+        <div class="frase-mini" aria-hidden="true">
+          <i></i><i class="d"></i><i></i><i class="d meta"></i>
+          <i class="d"></i><i></i><i class="d"></i><i></i>
+          <i></i><i class="d"></i><i></i><i class="d"></i>
+          <i class="d"></i><i></i><i class="d"></i><i></i>
+          <span class="frase-caballo" id="frase-caballo"></span>
+        </div>
+        <div class="frase-copy">
+          <span class="frase-eyebrow">Frase del día</span>
+          <p class="frase-texto" id="frase-texto">Golpe tras golpe sobre el mismo punto: así se graban los patrones.</p>
+          <button class="frase-otra" id="frase-otra" type="button">Otra frase ↻</button>
+        </div>
+      </section>
+
+      <section class="plan-hero-card">
+        <div class="goal-ring" id="goal-ring" style="--goal:0deg">
+          <div><strong id="plan-today">0</strong><span id="plan-goal-label">de 10 hoy</span></div>
+        </div>
+        <div class="plan-hero-copy">
+          <span class="plan-pill" id="plan-message">Una sesión breve también cuenta.</span>
+          <h3 id="plan-next-title">Tu siguiente paso</h3>
+          <p id="plan-next-text">Retoma el último ejercicio o revisa una posición que te costó.</p>
+          <div class="plan-main-actions">
+            <button class="plan-primary" id="plan-continue" type="button">Continuar donde quedé</button>
+            <button class="plan-secondary" id="plan-recommended" type="button">Ejercicio recomendado</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="plan-stat-grid">
+        <article class="plan-stat"><span>Meta diaria</span><strong id="plan-goal">10</strong><div class="goal-stepper"><button id="b-goal-minus" type="button" aria-label="Reducir meta">−</button><button id="b-goal-plus" type="button" aria-label="Aumentar meta">+</button></div></article>
+        <article class="plan-stat"><span>Racha de días</span><strong id="plan-day-streak">0</strong><small>con actividad</small></article>
+        <article class="plan-stat"><span>Por resolver</span><strong id="plan-unresolved">0</strong><small>del libro</small></article>
+        <article class="plan-stat"><span>Errores pendientes</span><strong id="plan-errors">0</strong><small>para dominar</small></article>
+      </section>
+
+      <section class="error-book">
+        <div class="section-heading">
+          <div><span class="workspace-eyebrow">CUADERNO DE ERRORES</span><h3>Posiciones para volver a mirar</h3></div>
+          <button class="text-action" id="plan-errors-start" type="button">Practicar la primera</button>
+        </div>
+        <p class="error-book-intro">Aquí entran los ejercicios con una jugada incorrecta, una pista o la solución vista. Se consideran dominados después de resolverlos limpiamente dos veces.</p>
+        <div class="error-list" id="error-list"></div>
+      </section>
+    </div>
+  </section>
+</div>
+<div id="explain-modal" class="workspace-bg explanation-bg" aria-hidden="true" data-theme-mode="system" data-resolved-theme="light">
+  <article class="workspace-shell explanation-shell" role="dialog" aria-modal="true" aria-labelledby="explain-title">
+    <header class="workspace-topbar explanation-topbar">
+      <div>
+        <span class="workspace-eyebrow" id="explain-kicker">ANÁLISIS TÁCTICO</span>
+        <h2 id="explain-title">Por qué funciona la combinación</h2>
+        <p id="explain-subtitle">Lectura local de la posición y de la línea principal.</p>
+      </div>
+      <div class="explanation-topbar-actions">
+        <div class="pc-modo pc-modo-mini" role="group" aria-label="Apariencia"><button type="button" data-modo="claro" aria-pressed="false" title="Claro" aria-label="Apariencia: Claro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"/></svg></button><button type="button" data-modo="oscuro" aria-pressed="false" title="Oscuro" aria-label="Apariencia: Oscuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.1A8.3 8.3 0 1 1 11 3.2a6.6 6.6 0 0 0 9.8 9.9z"/></svg></button><button type="button" data-modo="sistema" aria-pressed="false" title="Como el sistema" aria-label="Apariencia: Como el sistema"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.8" width="17.6" height="11.6" rx="1.7"/><path d="M8.6 19.6h6.8"/></svg></button></div>
+        <div class="explain-theme-switch" id="explain-theme-switch" role="group" aria-label="Apariencia de la explicación">
+          <button type="button" data-explain-theme="light">Claro</button>
+          <button type="button" data-explain-theme="dark">Oscuro</button>
+          <button type="button" data-explain-theme="system">Sistema</button>
+        </div>
+        <button class="workspace-close" id="b-explain-close" type="button" aria-label="Cerrar explicación">✕</button>
+      </div>
+    </header>
+
+    <main class="explanation-content">
+      <section class="explanation-hero">
+        <div class="move-orb"><span>Jugada clave</span><strong id="explain-move">—</strong></div>
+        <div class="explanation-lead">
+          <div class="explain-chips" id="explain-chips"></div>
+          <h3 id="explain-objective">Idea principal</h3>
+          <p id="explain-summary">La explicación aparecerá aquí.</p>
+        </div>
+      </section>
+
+      <section class="explain-section snapshot-section">
+        <div class="snapshot-board-wrap">
+          <div class="explain-board" id="explain-board" role="img" aria-label="Posición inicial del ejercicio"></div>
+        </div>
+        <div class="snapshot-copy">
+          <span class="workspace-eyebrow">POSICIÓN ORIGINAL</span>
+          <h3>El tablero antes de realizar la jugada</h3>
+          <div class="snapshot-meta" id="explain-board-meta"></div>
+          <p class="snapshot-fen" id="explain-fen"></p>
+        </div>
+      </section>
+
+      <section class="explain-grid" id="explain-grid"></section>
+
+      <section class="explain-section">
+        <div class="section-heading compact"><div><span class="workspace-eyebrow">SECUENCIA</span><h3>Línea del ejercicio</h3></div></div>
+        <div class="line-flow" id="explain-line"></div>
+      </section>
+
+      <section class="explain-section source-section">
+        <div class="section-heading compact"><div><span class="workspace-eyebrow">MATERIAL ORIGINAL</span><h3>Variantes incluidas en el ejercicio</h3></div></div>
+        <p id="explain-source"></p>
+      </section>
+
+      <p class="local-note">Esta explicación se construye dentro del navegador mediante reglas de ajedrez, el FEN y la línea principal. No envía información a Internet ni utiliza inteligencia artificial.</p>
+    </main>
+  </article>
+</div>
+
+<div class="aa-fv-fondo" id="aa-fav-modal" aria-hidden="true">
+  <section class="aa-fv-panel" role="dialog" aria-modal="true" aria-labelledby="aa-fv-titulo" aria-describedby="aa-fv-subtitulo">
+    <header class="aa-fv-cab">
+      <div>
+        <h2 id="aa-fv-titulo">Guardar favorito</h2>
+        <p class="aa-fv-sub" id="aa-fv-subtitulo">Selecciona una o varias carpetas</p>
+        <p class="aa-fv-leccion" id="aa-fv-leccion"></p>
+      </div>
+      <button class="aa-fv-x" id="aa-fv-cerrar" type="button" aria-label="Cerrar"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </header>
+    <ul class="aa-fv-lista" id="aa-fv-lista" role="group" aria-label="Carpetas"></ul>
+    <button class="aa-fv-nueva" id="aa-fv-nueva" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v4"/><path d="M16 19h6"/><path d="M19 16v6"/></svg>Nueva carpeta</button>
+    <p class="aa-fv-aviso" id="aa-fv-aviso" role="status"></p>
+    <div class="aa-fv-sep"></div>
+    <footer class="aa-fv-pie">
+      <button class="aa-fv-sec" id="aa-fv-cancelar" type="button">Cancelar</button>
+      <button class="aa-fv-pri" id="aa-fv-guardar" type="button">Guardar favorito</button>
+    </footer>
+  </section>
+</div>
+
+<div class="aa-fv-fondo aa-fv-chico" id="aa-carpeta-modal" aria-hidden="true">
+  <section class="aa-fv-panel" role="dialog" aria-modal="true" aria-labelledby="aa-cm-titulo">
+    <header class="aa-fv-cab">
+      <div><h2 id="aa-cm-titulo">Nueva carpeta</h2><p class="aa-fv-sub" id="aa-cm-sub">Escribe un nombre para tu carpeta</p></div>
+      <button class="aa-fv-x" id="aa-cm-cerrar" type="button" aria-label="Cerrar"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </header>
+    <label class="aa-fv-campo"><span class="aa-oculto-visual">Nombre de la carpeta</span><input id="aa-cm-nombre" type="text" maxlength="40" autocomplete="off" placeholder="Por ejemplo: Para repasar"></label>
+    <p class="aa-fv-aviso error" id="aa-cm-error" role="alert"></p>
+    <div class="aa-fv-sep"></div>
+    <footer class="aa-fv-pie">
+      <button class="aa-fv-sec" id="aa-cm-cancelar" type="button">Cancelar</button>
+      <button class="aa-fv-pri" id="aa-cm-aceptar" type="button">Crear</button>
+    </footer>
+  </section>
+</div>
+
+<div class="aa-fv-fondo aa-fv-chico" id="aa-elegir-modal" aria-hidden="true">
+  <section class="aa-fv-panel" role="dialog" aria-modal="true" aria-labelledby="aa-em-titulo">
+    <header class="aa-fv-cab">
+      <div><h2 id="aa-em-titulo">Mover a otra carpeta</h2><p class="aa-fv-sub" id="aa-em-sub"></p></div>
+      <button class="aa-fv-x" id="aa-em-cerrar" type="button" aria-label="Cerrar"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </header>
+    <ul class="aa-fv-lista" id="aa-em-lista" role="radiogroup"></ul>
+    <div class="aa-fv-sep"></div>
+    <footer class="aa-fv-pie">
+      <button class="aa-fv-sec" id="aa-em-cancelar" type="button">Cancelar</button>
+      <button class="aa-fv-pri" id="aa-em-aceptar" type="button">Mover</button>
+    </footer>
+  </section>
+</div>
+
+<div class="aa-confirmado" id="aa-confirmado" role="status" aria-live="polite"></div>
+
+<input
+  type="file"
+  id="filein"
+  accept=".pgn,.fen,.txt,.json,text/plain,application/json,application/x-chess-pgn"
+  hidden
+>
+
+<script src="pc-ajedrez.js?v=1"></script>
+<script src="pc-tablero.js?v=4"></script>
+<script src="pc-motor.js?v=1"></script>
+<script>/* Aprende no usa el libro de ejercicios: posición neutra; las lecciones están en aa-lecciones-*.js */
+window.PC_EJERCICIOS=[{"n":0,"lv":"F","fen":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","o":"w","ln":[],"u":[],"w":"","b":"","ev":"","tg":[],"v":0,"full":""}];</script>
+<script src="pc-tactica.js?v=4"></script>
+
+<script src="pc-sistema.js?v=2"></script>
+
+<script src="pc-compartir.js?v=3"></script>
+<script src="aa-catalogo.js?v=20261021-aa69"></script>
+<script src="aa-datos.js?v=20261224-aperturas"></script>
+<script src="aa-lecciones-n1.js?v=20261021-aa69"></script>
+<script src="aa-lecciones-n2.js?v=20261021-aa69"></script>
+<script src="aa-lecciones-n3.js?v=20261021-aa69"></script>
+<script src="aa-lecciones-n4.js?v=20261021-aa69"></script>
+<script src="aa-lecciones-n5.js?v=20261021-aa69"></script>
+<script src="aa-lecciones-n6.js?v=20261021-aa69"></script>
+<script src="aa-app.js?v=20261223-aa71"></script>
+<script src="pc-mascota.js?v=24"></script>
+</body>
+</html>

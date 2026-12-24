@@ -1,0 +1,111 @@
+/* Chess de L · Aperturas. Lo común (tarjetas, tablero, controles, video) está en partidas.css */
+html[data-piel][data-seccion="ap"]{--c-sec:var(--c-ap);--c-sec-t:var(--c-rosa);--c-sec-txt:var(--c-ap-t);--ap-mia:#12A07F;--ap-rival:#E2502F;--ap-floja:#E5304F}
+/* tarjeta con el tablero en pequeño */
+.ap-carta{grid-template-columns:88px minmax(0,1fr) auto;padding:.7rem .9rem .7rem .7rem}
+.ap-mini{display:block;width:88px;height:88px;border-radius:13px}
+.ap-mini .l{fill:var(--light)}.ap-mini .d{fill:var(--dark)}.ap-mini .u{fill:var(--c-sec);opacity:.42}
+.ap-carta b{padding-right:1.6rem}
+.ap-jugadas{font-size:.86rem;line-height:1.5;color:var(--c-tinta2);font-variant-numeric:tabular-nums}
+.ap-jugadas span{white-space:nowrap}
+.ap-jugadas .fig{display:inline}
+[data-seccion="ap"] .fig svg{vertical-align:-.16em}
+.pt-ir{color:#7A1E46}
+html[data-modo="oscuro"] .pt-ir{background:color-mix(in srgb,var(--c-ap) 20%,transparent);color:var(--c-ap)}
+
+/* lección */
+.ap-nombre{margin:0;font-size:1.5rem;font-weight:680;letter-spacing:-.03em;line-height:1.2;color:var(--c-tinta);text-wrap:balance}
+.ap-caps{display:flex;flex-wrap:wrap;gap:.35rem}
+.ap-caps button{flex:0 0 auto;display:inline-flex;align-items:center;gap:.25rem;min-height:44px;padding:0 .85rem;border:0;border-radius:999px;background:var(--c-relleno);color:var(--c-tinta2);font-size:.92rem;font-weight:600;white-space:nowrap;touch-action:manipulation;transition:background .2s,color .2s}
+.ap-caps button[aria-pressed="true"]{background:var(--c-tinta);color:var(--c-papel)}
+.ap-caps svg{width:15px;height:15px;margin-left:-.2rem;fill:none;stroke:var(--c-bien);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ap-caps button[aria-pressed="true"] svg{stroke:currentColor}
+.ap-texto{--tono:var(--c-ap);--tono-t:var(--c-ap-t);min-height:9.2rem;padding:.8rem 1rem 1rem;border-radius:20px;background:color-mix(in srgb,var(--tono) 9%,var(--c-sup));box-shadow:0 0 0 .5px var(--c-linea)}
+.ap-texto.c-f,.ap-texto.c-k{--tono:var(--ap-mia);--tono-t:var(--c-bien)}
+.ap-texto.c-c,.ap-texto.c-x{--tono:var(--ap-floja);--tono-t:var(--c-mal)}
+.ap-pasos{display:flex;gap:3px;height:4px;margin-bottom:.7rem}
+.ap-pasos:empty{display:none}
+.ap-pasos i{flex:1;border-radius:9px;background:color-mix(in srgb,var(--tono) 20%,transparent)}
+.ap-pasos i.ya{background:var(--tono)}
+.ap-pasos i.aqui{animation:ap-llena .35s ease-out}
+.ap-cab-t{display:flex;align-items:center;flex-wrap:wrap;gap:.2rem .55rem;min-height:1.6rem}
+.ap-cab-t b{font-size:1rem;font-weight:660;color:var(--tono-t);font-variant-numeric:tabular-nums}
+.ap-cab-t .ap-san{font-size:1.12rem}
+.ap-cab-t small{margin-left:auto;font-size:.82rem;color:var(--c-tinta3)}
+.ap-cab-t em{padding:.12rem .55rem;border-radius:999px;font-style:normal;font-size:.78rem;font-weight:660;color:#fff;background:var(--s,#12A07F);animation:ap-salta .4s cubic-bezier(.3,1.6,.5,1) .25s both}
+.s-brillante,.ap-signo.brillante{--s:#0F857B}.s-buena,.ap-signo.buena{--s:#13805F}.s-mala,.ap-signo.mala{--s:#C2541B}.s-grave,.ap-signo.grave{--s:#C42341}.s-duda,.ap-signo.duda{--s:#8A6400}
+.ap-dicho p{margin:.3rem 0 0;font-size:1.14rem;font-weight:520;line-height:1.42;letter-spacing:-.01em;color:var(--c-tinta);text-wrap:pretty}
+.ap-dicho p.simple{color:var(--c-tinta2);font-weight:450}
+.ap-dicho p span{display:inline-block;animation:ap-palabra .38s cubic-bezier(.22,1,.36,1) calc(var(--i)*32ms) both}
+.ap-lineas{display:grid;gap:.15rem;margin:0 -.45rem -.45rem}
+.ap-lineas button{display:grid;grid-template-columns:minmax(0,1fr) 20px;align-items:center;gap:0 .6rem;min-height:54px;padding:.5rem .45rem;border:0;border-radius:14px;background:none;text-align:left;color:var(--c-tinta)}
+.ap-lineas button+button{box-shadow:0 -.5px 0 var(--c-linea2)}
+.ap-lineas button:active{background:var(--c-relleno)}
+.ap-lineas b{font-size:1rem;font-weight:640}
+.ap-lineas small{grid-column:1;font-size:.86rem;line-height:1.35;color:var(--c-tinta2)}
+.ap-lineas svg{grid-column:2;grid-row:1/3;width:20px;height:20px;fill:none;stroke:var(--c-tinta3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ap-pie .pt-visto{width:100%}
+
+/* dibujos sobre el tablero */
+.ap-capa{position:absolute;pointer-events:none}
+.ap-dibujo{inset:0;width:100%;height:100%;z-index:11;overflow:visible}
+.ap-dibujo .mia{--f:var(--ap-mia)}.ap-dibujo .rival{--f:var(--ap-rival)}
+.ap-dibujo g{opacity:.86}
+.ap-dibujo .t{fill:none;stroke:var(--f);stroke-width:.17;stroke-linejoin:round}
+.ap-dibujo .t.punteada{stroke-width:.12;stroke-linecap:round;stroke-dasharray:.02 .24;animation:ap-marcha 1.1s linear infinite}
+.ap-dibujo .p{fill:var(--f)}
+.ap-casilla{width:12.5%;height:12.5%;z-index:9;border-radius:22%;--f:var(--ap-mia);box-shadow:inset 0 0 0 clamp(3px,.75vw,5px) var(--f);background:color-mix(in srgb,var(--f) 30%,transparent)}
+.ap-casilla.floja{--f:var(--ap-floja)}
+.ap-casilla::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 3px var(--f);opacity:0;animation:ap-late 1.7s ease-out .5s infinite}
+.ap-huella,.ap-fantasma{width:12.5%;height:12.5%}
+.ap-huella{z-index:8;opacity:.5}
+.ap-fantasma{z-index:14;filter:drop-shadow(0 5px 7px rgba(0,0,0,.4))}
+.ap-huella svg,.ap-fantasma svg{display:block;width:100%;height:100%}
+.ap-tinte{width:12.5%;height:12.5%;z-index:1;opacity:.45;background:#13805F}
+.ap-tinte.mala{background:#E07A2F}.ap-tinte.grave{background:#E5304F}.ap-tinte.duda{background:#E2B02E}
+.ap-signo{display:grid;place-items:center;width:7.2%;height:7.2%;z-index:12;border-radius:50%;background:var(--s);color:#fff;font:750 clamp(11px,3.4vw,19px)/1 var(--c-ft);letter-spacing:-.06em;box-shadow:0 0 0 1.5px #fff,0 2px 6px rgba(0,0,0,.35)}
+@keyframes ap-late{0%{opacity:.8;transform:none}70%,100%{opacity:0;transform:scale(1.38)}}
+@keyframes ap-marcha{to{stroke-dashoffset:-.52}}
+@keyframes ap-palabra{from{opacity:0;transform:translateY(.4em)}}
+@keyframes ap-salta{from{opacity:0;transform:scale(.4)}}
+@keyframes ap-llena{from{transform:scaleX(0);transform-origin:left}}
+
+/* mano que enseña el primer toque */
+.pt-ctrl .play{position:relative}
+.ap-mano{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:30}
+.ap-mano svg{position:absolute;left:-9px;top:-2px;width:54px;height:54px;fill:#fff;stroke:#1C1B22;stroke-width:2;animation:ap-toca 1.5s ease-in-out infinite;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+.ap-mano i{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 3px var(--c-sec);animation:ap-late 1.5s ease-out infinite}
+@keyframes ap-toca{0%,100%{transform:translate(9px,13px)}45%,60%{transform:none}}
+
+.ap-caps button:focus-visible,.ap-lineas button:focus-visible{outline:2px solid var(--c-sec);outline-offset:2px}
+@media(hover:hover){.ap-lineas button:hover{background:var(--c-relleno)}}
+@media(max-width:880px) and (max-aspect-ratio:1/1){
+  /* una sola columna: nombre y capítulos arriba, la explicación pegada al tablero */
+  .ap-leccion{display:flex;flex-direction:column;align-items:center;gap:0}
+  .ap-leccion .boardcol,.ap-leccion .sidecol{display:contents}
+  .ap-leccion .boardcol>*,.ap-leccion .sidecol>*{width:100%;max-width:620px}
+  .ap-leccion .pt-barra{order:1}.ap-nombre{order:2}.ap-caps{order:3}.ap-leccion .frame{order:4}.ap-texto{order:5}
+  .ap-leccion .pt-ctrl{order:6}.ap-leccion .pt-fila{order:7}.ap-leccion .pt-motor{order:8}
+  .pt-partida.ap-leccion .pt-video{order:9;margin-top:.9rem!important}.ap-pie{order:10;margin-top:.9rem}
+  .ap-nombre{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .ap-caps{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:.1rem .15rem .55rem;-webkit-overflow-scrolling:touch}
+  .ap-caps::-webkit-scrollbar{display:none}
+  .ap-texto{margin:.5rem 0 .4rem;min-height:7.9rem;padding:.7rem .9rem .8rem}
+}
+@media(max-width:600px){
+  [data-seccion="ap"] .tabs .tab{flex:1 1 auto;padding-left:.3rem;padding-right:.3rem;font-size:.84rem;letter-spacing:-.015em}
+  .ap-dicho p{font-size:1.06rem}
+}
+/* tableta: tablero, explicación y controles caben juntos */
+@media(min-width:601px) and (max-width:880px) and (max-aspect-ratio:1/1){.pt-partida.ap-leccion .frame{max-width:max(400px,min(620px,calc(100dvh - 440px)))!important}}
+/* teléfono acostado: tablero a la izquierda y explicación a la derecha */
+@media(max-width:880px) and (min-aspect-ratio:1/1){
+  .pt-partida.ap-leccion{grid-template-columns:auto minmax(0,1fr);gap:1rem}
+  .pt-partida.ap-leccion .boardcol{width:max(270px,calc(100dvh - 125px));margin:0}
+  .pt-partida.ap-leccion .sidecol{max-width:none}
+  .pt-partida.ap-leccion .pt-video{order:0}
+  .ap-leccion .pt-fila .pt-ir{padding:0 .4rem;font-size:.84rem}
+  .en-partida .topbar .tabs,.en-partida .topbar .hdr-centro{display:none!important}
+}
+@media(min-width:881px){.pt-partida.ap-leccion .boardcol{max-width:max(400px,min(640px,calc(100dvh - 300px)))}}
+@media(max-width:374px){.ap-mini{width:74px;height:74px}.ap-carta{grid-template-columns:74px minmax(0,1fr) auto}[data-seccion="ap"] .tabs .tab{font-size:.74rem}}
+@media(prefers-reduced-motion:reduce){.ap-dicho p span,.ap-cab-t em,.ap-casilla::after,.ap-dibujo .t.punteada,.ap-pasos i.aqui,.ap-mano svg,.ap-mano i{animation:none}}

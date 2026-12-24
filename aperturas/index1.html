@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es" data-piel data-seccion="pc1">
+<head><meta name="robots" content="noindex"><script>
+/* Copia de prueba: su propio almacenamiento, separado del de la web publicada */
+(function(){
+  var real=window.localStorage,P='prueba:';
+  if(!real.getItem(P+'__copiado')){
+    for(var ks=[],i=0;i<real.length;i++)ks.push(real.key(i));
+    ks.forEach(function(k){if(/^(wp2?_|aa_|pc_|c17_)/.test(k)&&k.indexOf('pc_cloud_')!==0)real.setItem(P+k,real.getItem(k));});
+    real.setItem(P+'__copiado','1');
+  }
+  function llaves(){for(var o=[],i=0;i<real.length;i++){var k=real.key(i);if(k.indexOf(P)===0&&k!==P+'__copiado')o.push(k.slice(P.length));}return o;}
+  var s={getItem:function(k){return real.getItem(P+k);},setItem:function(k,v){real.setItem(P+k,v);},removeItem:function(k){real.removeItem(P+k);},key:function(i){var l=llaves();return i<l.length?l[i]:null;},clear:function(){llaves().forEach(function(k){real.removeItem(P+k);});},get length(){return llaves().length;}};
+  Object.defineProperty(window,'localStorage',{value:s,configurable:true});
+  window.addEventListener('storage',function(e){
+    if(!e.isTrusted)return;e.stopImmediatePropagation();
+    if(e.key&&e.key.indexOf(P)===0)window.dispatchEvent(new StorageEvent('storage',{key:e.key.slice(P.length),oldValue:e.oldValue,newValue:e.newValue}));
+  },true);
+})();
+</script>
+<link rel="preload" href="pc-base.css?v=1" as="style">
+<link rel="preload" href="pc-tactica.css?v=1" as="style">
+<link rel="preload" href="pc-diseno.css?v=1" as="style">
+<link rel="preload" href="pc-ajedrez.js?v=1" as="script">
+<link rel="preload" href="pc-tablero.js?v=4" as="script">
+<link rel="preload" href="pc-tactica.js?v=4" as="script">
+<link rel="preload" href="pc-sistema.js?v=2" as="script">
+<!-- la piel se pide desde el principio, en paralelo con la página -->
+<link rel="preload" href="c17/tokens.css?v=9" as="style">
+<link rel="preload" href="c17/piel.css?v=15" as="style">
+<link rel="preload" href="c17/piel.js?v=9" as="script">
+<link rel="preload" href="c17/fondos.js?v=5" as="script">
+<!-- los ejercicios se piden desde el principio, junto con la página -->
+<link rel="preload" href="pc1-ejercicios.js?v=4" as="script">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<meta name="theme-color" content="#0F1411">
+<title>Método PC1</title>
+<script>window.PC_SECCION='1';window.PC_CLAVE='wp_';window.PC_CLAVE_PESTANA='pc_tab_ultimo_l1';</script>
+<script src="pc-inicio.js?v=1"></script>
+<link rel="icon" type="image/png" sizes="16x16" href="c17/fav-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="c17/fav-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="c17/fav-48.png">
+<link rel="icon" type="image/png" sizes="96x96" href="c17/fav-96.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="c17/logo.svg?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="c17/apple-touch-icon.png">
+<link rel="stylesheet" href="pc-base.css?v=1">
+<link rel="stylesheet" href="pc-tactica.css?v=1">
+<link rel="stylesheet" href="pc-diseno.css?v=1">
+
+<link rel="stylesheet" href="c17/fuentes.css?v=3">
+<link rel="stylesheet" href="c17/tokens.css?v=9">
+<link rel="stylesheet" href="c17/piel.css?v=15">
+<script src="c17/piel.js?v=9" defer></script>
+<script src="c17/fondos.js?v=5"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="hdr-marca">
+    <button class="home-icon" id="b-home" type="button" aria-label="Ir al inicio"> <span class="crest c17-logo" role="img" aria-label="Chess de L"></span> </button>
+    <span class="titulo"><b>El Método PC1</b><small>1128 ejercicios tácticos</small></span>
+  </div>
+  <div class="hdr-centro">
+    <div class="pc-modo" id="pc-modo" role="group" aria-label="Apariencia">
+        <button type="button" data-modo="claro" aria-pressed="false" title="Claro" aria-label="Apariencia: Claro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"/></svg></button>
+        <button type="button" data-modo="oscuro" aria-pressed="false" title="Oscuro" aria-label="Apariencia: Oscuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.1A8.3 8.3 0 1 1 11 3.2a6.6 6.6 0 0 0 9.8 9.9z"/></svg></button>
+        <button type="button" data-modo="sistema" aria-pressed="false" title="Como el sistema" aria-label="Apariencia: Como el sistema"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.8" width="17.6" height="11.6" rx="1.7"/><path d="M8.6 19.6h6.8"/></svg></button>
+    </div>
+    <button class="pc-tablero" id="pc-tablero-btn" type="button" aria-haspopup="dialog" aria-label="Cambiar el tema del tablero">
+      <i class="pc-muestra" aria-hidden="true"></i><span id="pc-tablero-nombre">Cielo</span>
+    </button>
+  </div>
+  <button class="gift-btn" id="b-gift" type="button" aria-label="Un regalo"><img src="regalo1.png" alt="Regalo" style="width:1.5rem;height:1.5rem;object-fit:contain;display:block"></button>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-v="train">Entrenar</button>
+    <button class="tab" data-v="guide">Guía</button>
+    <button class="tab" data-v="method">Método</button>
+    <button class="tab" data-v="motifs">Motivos</button>
+  </nav>
+</header>
+
+<section class="view active" id="v-train">
+ <div class="train">
+  <div class="boardcol">
+
+  <div class="boardhead">
+      <div class="boardhead-left">
+        <div class="exno">Ejercicio <span id="exno">1</span></div>
+        <div style="display:flex;gap:.5rem;align-items:center;white-space:nowrap;">
+          <span class="chip" id="chip">Fácil</span>
+          <span class="toplay" id="toplay">Juegan: <b>Blancas</b></span>
+        </div>
+      </div>
+
+      <div class="boardhead-center">
+        <button class="engine-banner-toggle" id="b-banner" type="button" aria-pressed="false">Ocultar</button>
+      </div>
+
+      <div class="boardhead-right">
+        <button class="btn" id="b-prev-top" style="justify-content:center;padding:.55rem .8rem;font-weight:600;">◂ Ant</button>
+        <button class="btn" id="b-next-top" style="justify-content:center;padding:.55rem .8rem;font-weight:600;">Sig ▸</button>
+      </div>
+    </div>
+
+ <div class="frame">
+      <div class="board" id="board"></div>
+    </div>
+
+    <div style="display:flex; gap:.5rem; width:100%; max-width:620px; margin:.7rem auto 0;">
+      <button class="btn" id="b-reset" style="flex:1; justify-content:center; padding:.6rem .4rem; font-size:0.95rem; font-weight:600;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg>Reiniciar</button>
+      <button class="btn" id="b-edit" style="flex:1; justify-content:center; padding:.6rem .4rem; font-size:0.95rem; font-weight:600;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="2.6"/><rect x="8.4" y="8.4" width="7.2" height="7.2" rx="1.2"/><path d="M6.5 1.5v3M9.3 1.5v3M12 1.5v3M14.7 1.5v3M17.5 1.5v3M6.5 19.5v3M9.3 19.5v3M12 19.5v3M14.7 19.5v3M17.5 19.5v3M1.5 6.5h3M1.5 9.3h3M1.5 12h3M1.5 14.7h3M1.5 17.5h3M19.5 6.5h3M19.5 9.3h3M19.5 12h3M19.5 14.7h3M19.5 17.5h3"/></svg>Stockfish</button>
+      <button class="btn" id="b-anotar" type="button" aria-pressed="false" style="flex:1; justify-content:center; padding:.6rem .4rem; font-size:0.95rem; font-weight:600;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L19 5"/><path d="M11 5h8v8"/></svg>Flechas</button>
+      <button class="btn" id="b-ana-prev" style="flex:1; justify-content:center; align-items:center; padding:0 .4rem; height:2.55rem; display:none;"><svg viewBox="0 0 24 24" style="width:1.9rem;height:1.9rem" fill="currentColor"><path d="M16 4L6 12l10 8z"/></svg></button>
+      <button class="btn" id="b-ana-next" style="flex:1; justify-content:center; align-items:center; padding:0 .4rem; height:2.55rem; display:none;"><svg viewBox="0 0 24 24" style="width:1.9rem;height:1.9rem" fill="currentColor"><path d="M8 4l10 8-10 8z"/></svg></button>    </div>    
+
+    <div id="engine-box" style="display:none;max-width:620px;margin:.7rem auto 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem">
+        <b id="eng-eval" style="font-family:var(--mono);font-size:1rem">—</b>
+
+        <button class="btn" id="b-engine" style="padding:.35rem .6rem;font-size:.78rem">
+
+  Analizar
+</button>
+
+      </div>
+      <div id="eng-line" style="margin-top:.35rem;color:var(--muted);font-family:var(--mono);font-size:.8rem;line-height:1.8">Stockfish apagado.</div>
+    </div>
+
+    <div class="status" id="status"><span class="ico">♟</span><span id="statustext">Encuentra la mejor jugada.</span></div>
+
+    <div class="actions pc-fila-controles" id="pc-fila-controles">
+      <button class="btn btn-icono" id="b-hint" type="button" aria-label="Pista" title="Pista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c.7.7 1 1.5 1 2h6c0-.5.3-1.3 1-2a6 6 0 0 0-4-10z"/></svg></button>
+      <button class="btn" id="b-sol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9V3z"/></svg>Solución</button>
+      <button class="btn" id="b-flip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4v16M7 4l-3 4M7 4l3 4M17 20V4M17 20l3-4M17 20l-3-4"/></svg>Girar</button>
+      <button class="btn btn-icono" id="b-sound" type="button" aria-label="Sonido" title="Sonido"><svg id="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><svg id="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/></svg><span id="txt-sound" class="pc-oculto">Sonido</span></button>
+      <button class="btn btn-icono" id="b-explain" type="button" aria-label="Explicación" title="Explicación"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.6C10.3 5.2 7.6 4.6 4.6 5v13.2c3-.4 5.7.2 7.4 1.6 1.7-1.4 4.4-2 7.4-1.6V5c-3-.4-5.7.2-7.4 1.6Z"/><path d="M12 6.6v13.2"/><path d="M4.6 7.2H2.6V20h18.8V7.2h-2"/></svg></button>
+      <button class="btn btn-icono" id="b-share" type="button" aria-label="Compartir" title="Compartir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button>
+    </div>
+
+    <div class="actions pc-backup-actions" id="pc-backup-actions" style="justify-content:center">
+      <button class="btn" id="b-backup-export" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Exportar copia</button>
+      <button class="btn" id="b-backup-import" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21V9"/><path d="M7 14l5-5 5 5"/><path d="M5 3h14"/></svg>Importar copia</button>
+      <input id="pc-backup-file" type="file" accept="application/json,.json" hidden>
+    </div>
+
+    <div class="moves" id="movelist"><span style="color:var(--muted2)">La línea principal aparecerá aquí conforme aciertes.</span></div>
+  </div>
+
+  <aside class="sidecol">
+
+   <div class="panel-card">
+      <h3>Navegación</h3>
+      <button class="btn" id="b-random" style="width:100%;justify-content:center;margin-bottom:.6rem">🎲 Ejercicio aleatorio</button>
+
+      <div class="jump">
+        <input id="jump" inputmode="numeric" placeholder="N.º (1–1128)…">
+        <button class="btn primary" id="b-go">Ir</button>
+      </div>
+      <div class="filters" id="filters">
+        <button class="fbtn active" data-f="all">Todos<small id="c-all">1128</small></button>
+        <button class="fbtn" data-f="F">Fácil<small>222</small></button>
+        <button class="fbtn" data-f="I">Intermedio<small>762</small></button>
+        <button class="fbtn" data-f="A">Avanzado<small>144</small></button>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <h3>Progreso</h3>
+      <div class="prog">
+        <div class="cell"><div class="big" id="p-num">0</div><div class="lbl">resueltos</div></div>
+        <div class="cell"><div class="big" id="p-pct">0%</div><div class="lbl">del total</div></div>
+        <div class="cell"><div class="big" id="p-streak">0</div><div class="lbl">racha</div></div>
+      </div>
+      <div class="bar"><i id="p-bar"></i></div>
+
+  <div class="prog-actions">
+  <button class="btn" id="b-export">Exportar PGN</button>
+  <button class="btn" id="b-export-fen">Exportar FEN</button>
+  <button class="btn" id="b-import">Importar PGN/FEN</button>
+  <button class="btn" id="b-hist-open">Historial</button>
+</div>
+    </div>
+
+    <div class="panel-card">
+      <h3>La partida</h3>
+      <div class="ref">
+        <div class="vs" id="ref-vs">—</div>
+        <div class="ev" id="ref-ev"></div>
+        <div class="tags" id="ref-tags"></div>
+        <div class="note" id="ref-note" style="display:none"></div>
+        <details class="expl" id="expl"><summary>Explicación del libro</summary>
+          <div class="body" id="ref-full"></div>
+        </details>
+      </div>
+    </div>
+  </aside>
+ </div>
+</section>
+
+<section class="view" id="v-guide">
+ <div class="reading">
+  <h1>Cómo usar este entrenador</h1>
+  <p class="lead">Mil ciento veintiocho ejercicios tácticos del libro de AS y nss, listos para resolver sobre un tablero interactivo y en español.</p>
+
+  <h2><span class="k">01</span> Resuelve sobre el tablero</h2>
+  <p>En cada ejercicio te indicamos quién mueve (<b>Juegan: Blancas</b> o <b>Negras</b>). Toca una de tus piezas: se iluminan sus casillas legales. Arrástrala o toca la casilla de destino para jugar. Si tu jugada coincide con la línea principal del libro, la posición avanza y el rival responde solo. Si fallas, las casillas se marcan en rojo, suena un aviso y la pieza vuelve a su sitio. Al resolverlo, la mascota que está sobre el tablero baila con su guitarra. Con el botón de su carita, junto a la pesa, eliges entre 11 mascotas o la quitas; también con doble toque sobre ella.</p>
+
+  <h2><span class="k">02</span> Pista, solución y reinicio</h2>
+  <p><strong>Pista</strong> (💡) resalta la casilla de la pieza que debe mover. <strong>Solución</strong> reproduce la línea completa. <strong>Explicación</strong> (el libro) abre la explicación del ejercicio. <strong>Reiniciar</strong> devuelve el ejercicio a la posición inicial para que lo intentes de nuevo. <strong>Girar</strong> cambia la orientación del tablero.</p>
+
+    <h2><span class="k">03</span> Analiza y comparte</h2>
+  <p><strong>Stockfish</strong> (el chip) enciende el motor de ajedrez: solo entonces aparecen la evaluación de la posición y la mejor línea. <strong>Flechas</strong> te deja dibujar flechas sobre el tablero. <strong>Compartir</strong> envía la imagen del ejercicio con su enlace: quien lo toque llega directo a ese ejercicio. El parlante activa o silencia el sonido y <strong>Ocultar</strong> esconde el encabezado de arriba para que el tablero tenga más espacio (<strong>Mostrar</strong> lo vuelve a poner).</p>
+
+  <h2><span class="k">04</span> Navega y filtra</h2>
+  <p>Avanza con <span class="kbd">◂</span> y <span class="kbd">▸</span>, salta a cualquier número, o filtra por nivel: <strong>Fácil</strong> (1–222), <strong>Intermedio</strong> (223–984) y <strong>Avanzado</strong> (985–1128). También puedes usar el teclado: flechas <span class="kbd">←</span> <span class="kbd">→</span> para cambiar de ejercicio, <span class="kbd">H</span> para pista, <span class="kbd">S</span> solución, <span class="kbd">R</span> reiniciar, <span class="kbd">F</span> girar, <span class="kbd">E</span> explicación.</p>
+
+  <h2><span class="k">05</span> Tu progreso se guarda</h2>
+  <p>Cada ejercicio resuelto queda guardado y, cuando vuelves, continúas en el ejercicio donde te quedaste en ese dispositivo. Con tu <strong>ID</strong> (en «Mi ID», en el menú) tu avance se guarda en la nube: entra con el mismo ID en otro dispositivo y recuperas tus ejercicios resueltos. También puedes <strong>exportar</strong> una copia de tu progreso a un archivo e <strong>importarla</strong> después. Lo ideal del método es repetir el mismo bloque varias veces: el progreso te ayuda a llevar la cuenta, pero el verdadero objetivo es la velocidad y la automatización (lee la pestaña <strong>Método</strong>).</p>
+
+  <div class="callout">Consejo: no muevas las piezas para «tantear». Calcula primero en tu cabeza la secuencia completa y solo entonces ejecútala. Así entrenas la visualización, que es lo que de verdad mejora tu táctica.</div>
+ </div>
+</section>
+
+<section class="view" id="v-method">
+ <div class="reading">
+  <h1>El Método PC1</h1>
+  <p class="lead">La idea es sencilla y exigente: resolver un mismo conjunto de ejercicios una y otra vez, cada vez más rápido, hasta que el reconocimiento de patrones se vuelva automático.</p>
+
+  <p>El nombre viene del PC (<em>wp</em>): golpe tras golpe sobre el mismo punto. En táctica, ese «mismo punto» son los motivos que se repiten —clavadas, horquillas, desviaciones, mates de la última fila— y la repetición deliberada es lo que los graba en la memoria.</p>
+
+  <h2><span class="k">›</span> El ciclo de repetición</h2>
+  <ol class="steps">
+    <li><strong>Elige un bloque.</strong> Por ejemplo todo el nivel Fácil, o un tramo de 100–200 ejercicios. Debe ser un conjunto fijo que repetirás entero.</li>
+    <li><strong>Primera vuelta.</strong> Resuélvelos todos con calma, calculando de verdad. Anota cuánto tardas y cuántos aciertas. No importa si es lento.</li>
+    <li><strong>Repite el mismo bloque.</strong> En la segunda vuelta reconocerás posiciones; irás más rápido y fallarás menos.</li>
+    <li><strong>Acelera en cada ciclo.</strong> El objetivo es reducir el tiempo de forma sostenida —idealmente acercándote a la mitad— manteniendo la precisión muy alta.</li>
+    <li><strong>Hasta automatizar.</strong> Terminas cuando recorres el bloque entero con rapidez y casi sin errores: las soluciones «se ven» sin calcular.</li>
+  </ol>
+
+  <h2><span class="k">›</span> Por qué funciona</h2>
+  <p>Calcular cada táctica desde cero es lento. Pero el cerebro reconoce patrones que ya ha visto muchas veces de forma casi instantánea. Al repetir el mismo material, conviertes el cálculo lento en <strong>intuición rápida</strong>: en una partida real, el motivo aparece y tu mente ya conoce la idea ganadora.</p>
+
+  <h2><span class="k">›</span> Recomendaciones prácticas</h2>
+  <p>Resuelve en tu cabeza la línea completa antes de mover. Sé honesto: solo cuenta como acertado si viste la idea principal, no solo el primer golpe. Repite el bloque con días de descanso entre ciclos. La constancia —pocos ejercicios al día, pero todos los días— rinde más que sesiones largas y esporádicas.</p>
+
+  <div class="callout">Los autores diseñaron el libro precisamente para esto: un conjunto cerrado de ejercicios pensado para repetirse. Este entrenador te da el mismo material con validación interactiva; el método lo pones tú.</div>
+ </div>
+</section>
+
+<section class="view" id="v-motifs">
+ <div class="reading">
+  <h1>Motivos tácticos</h1>
+  <p class="lead">El vocabulario que se repite a lo largo del libro. Reconocer el motivo es la mitad de la solución.</p>
+  <div class="motif-grid">
+    <div class="motif"><h4>Clavada</h4><p>Una pieza no puede moverse porque dejaría expuesta a otra de mayor valor (o al rey) detrás de ella.</p></div>
+    <div class="motif"><h4>Horquilla (doble)</h4><p>Una sola pieza ataca dos objetivos a la vez. El caballo es el rey de este motivo.</p></div>
+    <div class="motif"><h4>Enfilada</h4><p>Como la clavada pero al revés: la pieza valiosa está delante y, al moverse, expone a la de atrás.</p></div>
+    <div class="motif"><h4>Ataque descubierto</h4><p>Al mover una pieza se «descubre» el ataque de otra que estaba detrás. Si además da jaque, es demoledor.</p></div>
+    <div class="motif"><h4>Jaque doble</h4><p>Dos piezas dan jaque a la vez. El rey está obligado a moverse: no hay forma de tapar ambos.</p></div>
+    <div class="motif"><h4>Desviación</h4><p>Obligar a una pieza defensora a abandonar la casilla o la línea que vigilaba.</p></div>
+    <div class="motif"><h4>Atracción</h4><p>Forzar (a menudo con un sacrificio) a una pieza o al rey a una casilla donde será vulnerable.</p></div>
+    <div class="motif"><h4>Sobrecarga</h4><p>Una pieza tiene demasiadas tareas defensivas; se la ataca para que no pueda cumplir todas.</p></div>
+    <div class="motif"><h4>Interferencia</h4><p>Interponer una pieza para cortar la comunicación entre dos piezas rivales que se defienden.</p></div>
+    <div class="motif"><h4>Rayos X</h4><p>Una pieza de largo alcance actúa «a través» de otra pieza sobre una casilla o pieza clave.</p></div>
+    <div class="motif"><h4>Última fila</h4><p>El rey, encerrado por sus propios peones, recibe mate de una torre o dama en la fila del fondo.</p></div>
+    <div class="motif"><h4>Molino</h4><p>Una serie de jaques al descubierto que va devorando material de forma sistemática.</p></div>
+    <div class="motif"><h4>Eliminación de la defensa</h4><p>Capturar o cambiar la pieza que sostiene la defensa del rival.</p></div>
+    <div class="motif"><h4>Promoción</h4><p>Llevar un peón a la última fila —a veces con sacrificios— para coronar dama.</p></div>
+  </div>
+ </div>
+</section>
+
+<footer>
+  Material: <em>WPMethod (Método PC1)</em> · AS &amp; nss. Entrenador interactivo en español ·
+  motor de legalidad <a href="https://github.com/jhlywa/chess.js">chess.js</a>. Sitio hecho por LA.
+</footer>
+
+<div id="hist-modal" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Historial de resueltos</h3>
+      <button class="modal-x" id="b-hist-close" aria-label="Cerrar">✕</button>
+    </div>
+
+    <div class="hist-list" id="hist-list"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:1rem">
+      <h3 style="margin:0;font-family:var(--serif);font-size:.95rem">Actividad</h3>
+      <div class="tabs" style="padding:2px;flex:0 0 auto;width:max-content">
+        <button class="gtab active" id="g-sem" type="button">Semanas</button>
+        <button class="gtab" id="g-dia" type="button">Días</button>
+      </div>
+    </div>
+    <div id="grafica" style="display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:.6rem"></div>
+    <div class="prog-actions" style="margin-top:.8rem">
+
+      <button class="btn" id="b-hist-reset" style="flex:1">Resetear historial</button>
+      <button class="btn" id="b-hist-recover" style="flex:1">Recuperar historial</button>
+    </div>
+  </div>
+</div>
+
+<div id="aviso-modal" class="confirm-bg">
+  <div class="confirm-box">
+    <p id="aviso-text">Listo.</p>
+    <button class="btn primary" id="aviso-ok" style="width:100%;justify-content:center;padding:.7rem">Cerrar</button>
+  </div>
+</div>
+
+<div id="confirm-modal" class="confirm-bg">
+
+  <div class="confirm-box">
+    <p id="confirm-text">¿Confirmar?</p>
+    <div class="confirm-acts">
+      <button class="btn" id="confirm-no">Cancelar</button>
+      <button class="btn primary" id="confirm-yes">Aceptar</button>
+    </div>
+  </div>
+</div>
+
+<div id="random-modal" class="confirm-bg">
+  <div class="confirm-box">
+    <p>Ejercicio aleatorio, ¿de qué nivel?</p>
+    <div style="display:flex;flex-direction:column;gap:.5rem">
+      <button class="btn" data-rl="F">Fácil</button>
+      <button class="btn" data-rl="I">Intermedio</button>
+      <button class="btn" data-rl="A">Avanzado</button>
+      <button class="btn primary" data-rl="all">Cualquiera (todos)</button>
+      <button class="btn" id="b-random-close" style="margin-top:.3rem;color:var(--muted)">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div id="promo-modal" class="confirm-bg">
+  <div class="confirm-box">
+    <p>¿A qué pieza coronas?</p>
+    <div style="display:flex;gap:.5rem;justify-content:center" id="promo-opts">
+      <button class="btn" data-promo="q" style="width:4.8rem;height:4.8rem;padding:.25rem"></button>
+      <button class="btn" data-promo="r" style="width:4.8rem;height:4.8rem;padding:.25rem"></button>
+      <button class="btn" data-promo="b" style="width:4.8rem;height:4.8rem;padding:.25rem"></button>
+      <button class="btn" data-promo="n" style="width:4.8rem;height:4.8rem;padding:.25rem"></button>
+    </div>
+  </div>
+</div>
+
+<div id="gift-modal" class="workspace-bg" aria-hidden="true">
+  <section class="workspace-shell plan-shell" role="dialog" aria-modal="true" aria-labelledby="plan-title">
+    <header class="workspace-topbar">
+      <div>
+        <span class="workspace-eyebrow">EL MÉTODO PC1</span>
+        <h2 id="plan-title">Tu entrenamiento</h2>
+        <p>Continúa con intención, repasa tus errores y cumple una meta posible cada día.</p>
+      </div>
+      <div class="pc-modo pc-modo-mini" role="group" aria-label="Apariencia"><button type="button" data-modo="claro" aria-pressed="false" title="Claro" aria-label="Apariencia: Claro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"/></svg></button><button type="button" data-modo="oscuro" aria-pressed="false" title="Oscuro" aria-label="Apariencia: Oscuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.1A8.3 8.3 0 1 1 11 3.2a6.6 6.6 0 0 0 9.8 9.9z"/></svg></button><button type="button" data-modo="sistema" aria-pressed="false" title="Como el sistema" aria-label="Apariencia: Como el sistema"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.8" width="17.6" height="11.6" rx="1.7"/><path d="M8.6 19.6h6.8"/></svg></button></div>
+      <button class="workspace-close" id="b-gift-close" type="button" aria-label="Cerrar plan de entrenamiento">✕</button>
+    </header>
+
+    <div class="plan-layout">
+      <section class="frase-card" aria-live="polite">
+        <div class="frase-mini" aria-hidden="true">
+          <i></i><i class="d"></i><i></i><i class="d meta"></i>
+          <i class="d"></i><i></i><i class="d"></i><i></i>
+          <i></i><i class="d"></i><i></i><i class="d"></i>
+          <i class="d"></i><i></i><i class="d"></i><i></i>
+          <span class="frase-caballo" id="frase-caballo"></span>
+        </div>
+        <div class="frase-copy">
+          <span class="frase-eyebrow">Frase del día</span>
+          <p class="frase-texto" id="frase-texto">Golpe tras golpe sobre el mismo punto: así se graban los patrones.</p>
+          <button class="frase-otra" id="frase-otra" type="button">Otra frase ↻</button>
+        </div>
+      </section>
+
+      <section class="plan-hero-card">
+        <div class="goal-ring" id="goal-ring" style="--goal:0deg">
+          <div><strong id="plan-today">0</strong><span id="plan-goal-label">de 10 hoy</span></div>
+        </div>
+        <div class="plan-hero-copy">
+          <span class="plan-pill" id="plan-message">Una sesión breve también cuenta.</span>
+          <h3 id="plan-next-title">Tu siguiente paso</h3>
+          <p id="plan-next-text">Retoma el último ejercicio o revisa una posición que te costó.</p>
+          <div class="plan-main-actions">
+            <button class="plan-primary" id="plan-continue" type="button">Continuar donde quedé</button>
+            <button class="plan-secondary" id="plan-recommended" type="button">Ejercicio recomendado</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="plan-stat-grid">
+        <article class="plan-stat"><span>Meta diaria</span><strong id="plan-goal">10</strong><div class="goal-stepper"><button id="b-goal-minus" type="button" aria-label="Reducir meta">−</button><button id="b-goal-plus" type="button" aria-label="Aumentar meta">+</button></div></article>
+        <article class="plan-stat"><span>Racha de días</span><strong id="plan-day-streak">0</strong><small>con actividad</small></article>
+        <article class="plan-stat"><span>Por resolver</span><strong id="plan-unresolved">0</strong><small>del libro</small></article>
+        <article class="plan-stat"><span>Errores pendientes</span><strong id="plan-errors">0</strong><small>para dominar</small></article>
+      </section>
+
+      <section class="error-book">
+        <div class="section-heading">
+          <div><span class="workspace-eyebrow">CUADERNO DE ERRORES</span><h3>Posiciones para volver a mirar</h3></div>
+          <button class="text-action" id="plan-errors-start" type="button">Practicar la primera</button>
+        </div>
+        <p class="error-book-intro">Aquí entran los ejercicios con una jugada incorrecta, una pista o la solución vista. Se consideran dominados después de resolverlos limpiamente dos veces.</p>
+        <div class="error-list" id="error-list"></div>
+      </section>
+    </div>
+  </section>
+</div>
+
+<div id="explain-modal" class="workspace-bg explanation-bg" aria-hidden="true" data-theme-mode="system" data-resolved-theme="light">
+  <article class="workspace-shell explanation-shell" role="dialog" aria-modal="true" aria-labelledby="explain-title">
+    <header class="workspace-topbar explanation-topbar">
+      <div>
+        <span class="workspace-eyebrow" id="explain-kicker">ANÁLISIS TÁCTICO</span>
+        <h2 id="explain-title">Por qué funciona la combinación</h2>
+        <p id="explain-subtitle">Lectura local de la posición y de la línea principal.</p>
+      </div>
+      <div class="explanation-topbar-actions">
+        <div class="pc-modo pc-modo-mini" role="group" aria-label="Apariencia"><button type="button" data-modo="claro" aria-pressed="false" title="Claro" aria-label="Apariencia: Claro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"/></svg></button><button type="button" data-modo="oscuro" aria-pressed="false" title="Oscuro" aria-label="Apariencia: Oscuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.1A8.3 8.3 0 1 1 11 3.2a6.6 6.6 0 0 0 9.8 9.9z"/></svg></button><button type="button" data-modo="sistema" aria-pressed="false" title="Como el sistema" aria-label="Apariencia: Como el sistema"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.8" width="17.6" height="11.6" rx="1.7"/><path d="M8.6 19.6h6.8"/></svg></button></div>
+        <div class="explain-theme-switch" id="explain-theme-switch" role="group" aria-label="Apariencia de la explicación">
+          <button type="button" data-explain-theme="light">Claro</button>
+          <button type="button" data-explain-theme="dark">Oscuro</button>
+          <button type="button" data-explain-theme="system">Sistema</button>
+        </div>
+        <button class="workspace-close" id="b-explain-close" type="button" aria-label="Cerrar explicación">✕</button>
+      </div>
+    </header>
+
+    <main class="explanation-content">
+      <section class="explanation-hero">
+        <div class="move-orb"><span>Jugada clave</span><strong id="explain-move">—</strong></div>
+        <div class="explanation-lead">
+          <div class="explain-chips" id="explain-chips"></div>
+          <h3 id="explain-objective">Idea principal</h3>
+          <p id="explain-summary">La explicación aparecerá aquí.</p>
+        </div>
+      </section>
+
+      <section class="explain-section snapshot-section">
+        <div class="snapshot-board-wrap">
+          <div class="explain-board" id="explain-board" role="img" aria-label="Posición inicial del ejercicio"></div>
+        </div>
+        <div class="snapshot-copy">
+          <span class="workspace-eyebrow">POSICIÓN ORIGINAL</span>
+          <h3>El tablero antes de realizar la jugada</h3>
+          <div class="snapshot-meta" id="explain-board-meta"></div>
+          <p class="snapshot-fen" id="explain-fen"></p>
+        </div>
+      </section>
+
+      <section class="explain-grid" id="explain-grid"></section>
+
+      <section class="explain-section">
+        <div class="section-heading compact"><div><span class="workspace-eyebrow">SECUENCIA</span><h3>Línea del ejercicio</h3></div></div>
+        <div class="line-flow" id="explain-line"></div>
+      </section>
+
+      <section class="explain-section source-section">
+        <div class="section-heading compact"><div><span class="workspace-eyebrow">MATERIAL ORIGINAL</span><h3>Variantes incluidas en el ejercicio</h3></div></div>
+        <p id="explain-source"></p>
+      </section>
+
+      <p class="local-note">Esta explicación se construye dentro del navegador mediante reglas de ajedrez, el FEN y la línea principal. No envía información a Internet ni utiliza inteligencia artificial.</p>
+    </main>
+  </article>
+</div>
+
+<input
+  type="file"
+  id="filein"
+  accept=".pgn,.fen,.txt,.json,text/plain,application/json,application/x-chess-pgn"
+  hidden
+>
+
+<script src="pc-ajedrez.js?v=1"></script>
+<script src="pc-tablero.js?v=4"></script>
+<script src="pc-motor.js?v=1"></script>
+<script src="pc1-ejercicios.js?v=4"></script>
+<script src="pc-tactica.js?v=4"></script>
+
+<script src="pc-sistema.js?v=2"></script>
+
+<script src="pc-compartir.js?v=3"></script>
+<script src="pc-mascota.js?v=24"></script>
+<script id="pc-comentarios">
+/* Los comentarios del libro llegan después del tablero: no hacen falta para empezar a resolver. */
+window.pcComentariosListos=function(){
+  try{
+    var p=curr();
+    if(p&&$('ref-vs').textContent===p.w+' vs '+p.b)$('ref-full').textContent=(p.full||'').trim()||'(sin texto de explicación)';
+    var m=$('explain-modal');if(m&&m.classList.contains('open'))exRender();
+  }catch(e){}
+};
+(function(){
+  var ya=false;
+  function cargar(){if(ya)return;ya=true;var s=document.createElement('script');s.src='pc1-comentarios.js?v=1';s.async=true;document.body.appendChild(s);}
+  if(document.readyState==='complete')setTimeout(cargar,0);
+  else{addEventListener('load',function(){setTimeout(cargar,0);},{once:true});setTimeout(cargar,2500);}
+})();
+</script>
+</body>
+</html>
