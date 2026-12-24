@@ -302,7 +302,7 @@
   function parar(){clearTimeout(reloj);reloj=null;$('b-play').classList.remove('on');$('b-play').setAttribute('aria-label','Reproducir');}
   function duracion(p){
     const n=p.d?p.d.split(/\s+/).length:0;
-    return (p.t?2400+p.t.length*60:1950)+n*560+(p.d.includes('>')?1800:0)+(p.s==='!!'?1800:0);
+    return (p.t?1950+p.t.length*47:1700)+n*430+(p.d.includes('>')?1500:0)+(p.s==='!!'?1600:0);
   }
   function tocar(){
     manoLista();
