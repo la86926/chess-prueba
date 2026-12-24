@@ -97,7 +97,7 @@ try{soundOn=localStorage.getItem('aa_partidas_sonido')!=='0';}catch(e){}
     const p=POR[id];if(!p)return;
     if(!abierta){yLista=scrollY;origen={ids:listaDe.slice()};}
     if(desde)origen={ids:desde};
-    parar();abierta=p;
+    parar();prender(false);rama=null;abierta=p;
     const otro=p.r==='w'?'b':'w';
     state.orient=p.r;
     $('pt-arriba').innerHTML=franja(p,otro);$('pt-abajo').innerHTML=franja(p,p.r);
@@ -126,7 +126,7 @@ try{soundOn=localStorage.getItem('aa_partidas_sonido')!=='0';}catch(e){}
   }
   function cerrarPartida(sinLista){
     if(!abierta)return false;
-    parar();apagar();abierta=null;$('pt-video').innerHTML='';
+    parar();prender(false);apagar();rama=null;abierta=null;$('pt-video').innerHTML='';
     $('pt-partida').hidden=true;$('pt-lista').hidden=false;document.body.classList.remove('en-partida');
     if(!sinLista){pintarLista();scrollTo(0,yLista);}
     return true;
@@ -139,19 +139,20 @@ try{soundOn=localStorage.getItem('aa_partidas_sonido')!=='0';}catch(e){}
   function ir(k,sinAnimar){
     const p=abierta;if(!p)return;
     k=Math.max(0,Math.min(p.s.length,k));
-    const paso=k===ptr+1&&!sinAnimar,estrella=paso&&k===p.c;
+    const deRama=!!rama;rama=null;state.sel=null;
+    const paso=k===ptr+1&&!sinAnimar&&!deRama,estrella=paso&&k===p.c;
     apagar();
     if(paso)state.game.move(p.s[k-1]);
-    else if(k===ptr-1&&!sinAnimar)state.game.undo();
+    else if(k===ptr-1&&!sinAnimar&&!deRama)state.game.undo();
     else{state.game=new Chess();for(let i=0;i<k;i++)state.game.move(p.s[i]);}
-    state.sinAnimacion=estrella||(!paso&&k!==ptr-1);ptr=k;
+    state.sinAnimacion=estrella||suelta||deRama||(!paso&&k!==ptr-1);ptr=k;
     renderBoard();
     const suena=()=>{if(p.s[k-1].includes('x'))sndCapture();else sndMove();};
     if(paso&&!estrella)suena();
     const ml=$('movelist'),a=ml.querySelector('.now');if(a)a.classList.remove('now');
     const n=ml.querySelector('[data-k="'+k+'"]');
     if(n){n.classList.add('now');const r=n.getBoundingClientRect().top-ml.getBoundingClientRect().top+ml.scrollTop-ml.clientHeight/2;ml.scrollTo({top:r,behavior:'auto'});}else ml.scrollTop=0;
-    $('b-ant').disabled=$('b-ini').disabled=k===0;$('b-sig').disabled=k===p.s.length;
+    botones();if(state.freemode)pintarRama();
     $('b-clave').setAttribute('aria-pressed',String(k===p.c));
     if(estrella)brillar(suena);else marcarClave(k===p.c);
     if(k===p.s.length){parar();marcar(p.id,true);}
@@ -221,6 +222,7 @@ try{soundOn=localStorage.getItem('aa_partidas_sonido')!=='0';}catch(e){}
   function parar(){clearTimeout(reloj);reloj=null;$('b-play').classList.remove('on');$('b-play').setAttribute('aria-label','Reproducir');}
   function tocar(){
     if(reloj){parar();return;}
+    if(rama)ir(ptr,true);
     if(ptr>=abierta.s.length)ir(0,true);
     $('b-play').classList.add('on');$('b-play').setAttribute('aria-label','Pausar');
     /* se detiene más en la jugada brillante */
@@ -230,6 +232,79 @@ try{soundOn=localStorage.getItem('aa_partidas_sonido')!=='0';}catch(e){}
     if(!abierta)return;const v=vista(abierta.id),b=$('pt-visto');
     b.setAttribute('aria-pressed',String(v));b.querySelector('span').textContent=v?'Vista':'Marcar como vista';
   }
+
+  /* ---------- Stockfish: analiza lo que se ve y deja mover las piezas ----------
+     rama = variante propia que sale de la partida en la media jugada ptr; n = cuántas de sus jugadas se ven */
+  let rama=null,suelta=false;
+  window.PC_MOTOR_MS=4000; /* aquí se estudia la posición con calma; al cambiar de jugada se corta */
+  function prender(si){
+    if(si===!!motorOn&&si===state.freemode)return;
+    if(si){
+      parar();apagar();state.freemode=true;$('engine-box').hidden=false;$('b-edit').setAttribute('aria-pressed','true');
+      if(!motor&&!iniciarMotor()){$('eng-line').textContent='No se pudo iniciar Stockfish.';pintarRama();return;}
+      motorOn=true;$('eng-eval').textContent='—';$('eng-line').textContent='Analizando posición…';pintarRama();analizarPosicion();
+    }else{
+      detenerMotor();state.freemode=false;state.sel=null;clearMarks();
+      $('engine-box').hidden=true;$('b-edit').setAttribute('aria-pressed','false');
+      if(rama)ir(ptr,true);
+    }
+    boardEl.classList.toggle('pt-libre',si);
+  }
+  function pintarRama(){
+    const v=$('pt-var');$('b-volver').hidden=!rama;
+    if(!rama){v.textContent='Mueve las piezas para probar otra jugada.';return;}
+    let h='';rama.m.forEach((s,i)=>{const k=ptr+i;h+=(k%2===0?(k/2+1)+'. ':i===0?((k-1)/2+1)+'… ':'')+'<span'+(i+1===rama.n?' class="now"':'')+'>'+figurina(s)+'</span> ';});
+    v.innerHTML='<small>Tu variante</small> '+h;
+  }
+  /* pone en el tablero la partida hasta ptr y las n primeras jugadas de la variante */
+  function verRama(n){
+    const sig=n>rama.n;state.sinAnimacion=suelta||Math.abs(n-rama.n)!==1;rama.n=n;
+    if(!n&&!sig){ir(ptr,true);return;}
+    state.sel=null;state.game=new Chess();for(let i=0;i<ptr;i++)state.game.move(abierta.s[i]);
+    let u;for(let i=0;i<n;i++)u=state.game.move(rama.m[i]);
+    renderBoard();marcarReyMate();if(sig){if(u.captured)sndCapture();else sndMove();}
+    pintarRama();botones();
+  }
+  function jugar(from,to,promotion){
+    const g=new Chess(state.game.fen()),m=g.move({from:from,to:to,promotion:promotion||'q'});if(!m)return;
+    /* si es la jugada de la partida, se sigue la partida */
+    if(!rama&&abierta.s[ptr]===m.san){ir(ptr+1);return;}
+    if(!rama)rama={m:[],n:0};
+    if(rama.m[rama.n]!==m.san)rama.m=rama.m.slice(0,rama.n).concat(m.san);
+    verRama(rama.n+1);
+  }
+  function avanzar(d){
+    parar();
+    if(!rama){ir(ptr+d);return;}
+    const n=rama.n+d;if(n>=0&&n<=rama.m.length)verRama(n);
+  }
+  function botones(){
+    $('b-ant').disabled=$('b-ini').disabled=ptr===0&&!rama;
+    $('b-sig').disabled=rama?rama.n===rama.m.length:ptr===abierta.s.length;
+  }
+  /* el tablero común llama a estas funciones; aquí se adaptan a Partidas */
+  window.actualizarBotonEditar=function(){};
+  window.tryMove=function(from,to){
+    clearMarks();state.sel=null;suelta=!!state.sinAnimacion&&boardEl.dataset.arrastre==='1';
+    const corona=state.game.moves({square:from,verbose:true}).some(m=>m.to===to&&m.promotion);
+    if(!corona){jugar(from,to);suelta=false;return;}
+    const c=state.game.turn(),op=$('promo-opts'),caja=$('promo-modal'),t0=Date.now();suelta=false;
+    op.querySelectorAll('button').forEach(b=>{b.innerHTML=PIECES[c+b.dataset.promo.toUpperCase()];b.style.background=c==='b'?'#e9e4d6':'';});
+    caja.classList.add('open');
+    caja.onclick=e=>{const b=e.target.closest('button[data-promo]');if(!b&&(e.target!==caja||Date.now()-t0<400))return;caja.classList.remove('open');caja.onclick=null;if(b)jugar(from,to,b.dataset.promo);};
+  };
+  function tocarCasilla(e){
+    const cell=e.target.closest('.sq');if(!cell)return;const sq=cell.dataset.sq;
+    if(state.sel){
+      if(sq===state.sel){state.sel=null;clearMarks();paintLast();return;}
+      if(state.game.moves({square:state.sel,verbose:true}).some(m=>m.to===sq)){const d=state.sel;boardEl.dataset.arrastre='';tryMove(d,sq);return;}
+    }
+    if(!canSelect(sq)){state.sel=null;clearMarks();paintLast();return;}
+    parar();apagar();state.sel=sq;showDests(sq);
+    if(innerWidth>=769&&e.isPrimary!==false){boardEl.dataset.arrastre='1';startDrag(e,sq,state.game.moves({square:sq,verbose:true}));}
+  }
+  $('b-edit').onclick=()=>prender(!state.freemode);
+  $('b-volver').onclick=()=>ir(ptr,true);
 
   /* ---------- video ---------- */
   function buscarUrl(p){return 'https://www.youtube.com/results?search_query='+encodeURIComponent('partida de ajedrez '+p.w+' vs '+p.b+' '+p.y+' en español');}
@@ -266,22 +341,22 @@ try{soundOn=localStorage.getItem('aa_partidas_sonido')!=='0';}catch(e){}
   $('b-ini').onclick=()=>{parar();ir(0,true);};
   $('b-play').onclick=tocar;
   $('b-clave').onclick=()=>{if(!abierta.c)return;parar();ir(abierta.c-1,true);reloj=setTimeout(()=>{reloj=null;if(abierta)ir(ptr+1);},420);};
-  $('b-flip').onclick=()=>{apagar();state.orient=state.orient==='w'?'b':'w';state.sinAnimacion=true;renderBoard();marcarClave(ptr===abierta.c);
+  $('b-flip').onclick=()=>{apagar();state.orient=state.orient==='w'?'b':'w';state.sinAnimacion=true;renderBoard();marcarClave(ptr===abierta.c&&!rama);
     const a=$('pt-arriba'),b=$('pt-abajo'),h=a.innerHTML;a.innerHTML=b.innerHTML;b.innerHTML=h;};
   $('b-sound').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('aa_partidas_sonido',soundOn?'1':'0');}catch(e){}pintarSonido();};
   function pintarSonido(){$('b-sound').classList.toggle('mudo',!soundOn);$('b-sound').setAttribute('aria-label',soundOn?'Silenciar':'Activar sonido');}
-  holdRepeat($('b-ant'),()=>{parar();ir(ptr-1);});holdRepeat($('b-sig'),()=>{parar();ir(ptr+1);});
-  [['b-ant',-1],['b-sig',1]].forEach(x=>$(x[0]).addEventListener('click',e=>{if(e.detail===0){parar();ir(ptr+x[1]);}}));
+  holdRepeat($('b-ant'),()=>avanzar(-1));holdRepeat($('b-sig'),()=>avanzar(1));
+  [['b-ant',-1],['b-sig',1]].forEach(x=>$(x[0]).addEventListener('click',e=>{if(e.detail===0)avanzar(x[1]);}));
   document.addEventListener('keydown',e=>{
     if(!abierta||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('.pc-panel.open,.modal-bg.open'))return;
     const t=e.key;
-    if(t==='ArrowRight'){e.preventDefault();parar();ir(ptr+1);}
-    else if(t==='ArrowLeft'){e.preventDefault();parar();ir(ptr-1);}
+    if(t==='ArrowRight'){e.preventDefault();avanzar(1);}
+    else if(t==='ArrowLeft'){e.preventDefault();avanzar(-1);}
     else if(t===' '&&!(e.target.closest&&e.target.closest('button,a'))){e.preventDefault();tocar();}
   });
-  /* deslizar sobre el tablero: jugada anterior o siguiente */
+  /* deslizar sobre el tablero: jugada anterior o siguiente (con Stockfish encendido, se mueven las piezas) */
   let x0=null;
-  boardEl.addEventListener('pointerdown',e=>{x0=e.clientX;});
+  boardEl.addEventListener('pointerdown',e=>{if(state.freemode){x0=null;tocarCasilla(e);}else x0=e.clientX;});
   boardEl.addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)<8){parar();ir(ptr+(e.clientX>boardEl.getBoundingClientRect().left+boardEl.offsetWidth/2?1:-1));}else if(Math.abs(d)>36){parar();ir(ptr+(d<0?1:-1));}});
   boardEl.addEventListener('pointercancel',()=>{x0=null;});
   window.addEventListener('storage',e=>{if(!e.key||e.key===CLAVE){if(abierta)pintarVisto();else pintarLista();}});
@@ -294,7 +369,7 @@ try{soundOn=localStorage.getItem('aa_partidas_sonido')!=='0';}catch(e){}
   window.partidasListas=function(){
     const atras=window.PC_ANDROID_BACK;
     window.PC_ANDROID_BACK=function(){
-      if(document.querySelector('.modal-bg.open,[role="dialog"].open'))return atras();
+      if(document.querySelector('.modal-bg.open,.confirm-bg.open,[role="dialog"].open'))return atras();
       if(cerrarPartida())return true;
       if(pestana==='j'&&jugador){jugador=null;pintarLista();return true;}
       if(pestana!=='m'){irPestana('m');return true;}

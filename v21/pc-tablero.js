@@ -982,44 +982,48 @@ function baseRecursoLocal(){
 function analizarPosicion(){
   if(!motorOn || motorPausado || !motor) return;
 
-  const fenNueva=state.game.fen();
-  fenAnalizado=fenNueva;
+  fenAnalizado=state.game.fen();
+  motorListo=false;
 
   const flechaAnterior=boardEl.querySelector('.eng-arrow');
   if(flechaAnterior) flechaAnterior.remove();
 
-  motor.postMessage('stop');
+  $('eng-line').textContent='Analizando nueva posición…';
+  if(motorBuscando) motor.postMessage('stop');
 
   clearTimeout(analizarPosicion.espera);
-
-  analizarPosicion.espera=setTimeout(()=>{
-    if(
-      !motorOn ||
-      motorPausado ||
-      !motor ||
-      state.game.fen()!==fenNueva
-    ) return;
-
-    fenAnalizado=fenNueva;
-    $('eng-line').textContent='Analizando nueva posición…';
-    motor.postMessage('position fen '+fenNueva);
-    motor.postMessage('go movetime 400');
-  },80);
+  analizarPosicion.espera=setTimeout(pedirAnalisis,80);
+}
+/* Pide la búsqueda de la posición actual. Stockfish no admite una orden nueva a mitad de otra
+   (se cae con «unreachable»): si aún busca o está arrancando, se pide al llegar «bestmove» o «uciok». */
+function pedirAnalisis(){
+  if(!motorOn || motorPausado || !motor || motorListo) return;
+  const fen=state.game.fen();
+  fenAnalizado=fen;
+  if(state.game.game_over()){
+    const mate=state.game.in_checkmate();
+    $('eng-eval').textContent=mate?'#':'0.00';
+    $('eng-line').textContent=mate?'Jaque mate: ganan las '+(state.game.turn()==='w'?'negras.':'blancas.'):'Tablas.';
+    return;
+  }
+  if(!motorVivo || motorBuscando) return;
+  motorBuscando=true;motorListo=true;
+  motor.postMessage('position fen '+fen);
+  motor.postMessage('go movetime '+(window.PC_MOTOR_MS||400));
 }
 function leerMotor(txt){
-  if(!motorOn) return;
-
   if(txt.startsWith('bestmove ')){
+    const vigente=motorOn && motorListo;
+    motorBuscando=false;
+    if(!vigente){ pedirAnalisis(); return; }
 
     const uci=txt.trim().split(/\s+/)[1];
-
-    if(uci && uci!=='(none)'){
-      dibujarFlechaMotor(uci);
-    }
-
+    if(uci && uci!=='(none)') dibujarFlechaMotor(uci);
     return;
   }
 
+  /* lo que todavía llegue de la posición anterior no se muestra */
+  if(!motorOn || !motorListo) return;
   if(txt.indexOf('info')!==0 || txt.indexOf(' pv ')<0) return;
 
   const mS=txt.match(/score (cp|mate) (-?\d+)/);
@@ -1159,6 +1163,7 @@ function actualizarBotonAnotar(){
 }
 function actualizarBotonMotor(analizando){
   const boton=$('b-engine');
+  if(!boton) return;
   boton.innerHTML=analizando
     ? '|| Pausar'
     : 'Analizar';
