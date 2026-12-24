@@ -18,6 +18,22 @@ html[data-modo="oscuro"] .pt-ir{background:color-mix(in srgb,var(--c-ap) 20%,tra
 .ap-caps button[aria-pressed="true"]{background:var(--c-tinta);color:var(--c-papel)}
 .ap-caps svg{width:15px;height:15px;margin-left:-.2rem;fill:none;stroke:var(--c-bien);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .ap-caps button[aria-pressed="true"] svg{stroke:currentColor}
+.ap-tira{margin-top:-.45rem}
+.ap-tira button{min-height:40px;padding:0 .8rem 0 .55rem;font-size:.88rem}
+.ap-tira button[aria-pressed="true"]{background:var(--c-sec-t);color:#7A1E46;box-shadow:inset 0 0 0 1.5px var(--c-sec)}
+html[data-modo="oscuro"] .ap-tira button[aria-pressed="true"]{background:color-mix(in srgb,var(--c-ap) 22%,transparent);color:var(--c-ap)}
+.ap-tira i{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:color-mix(in srgb,currentColor 14%,transparent);font-style:normal;font-size:.78rem;font-variant-numeric:tabular-nums}
+.ap-caps.ap-tira svg{width:14px;height:14px;margin:0;stroke:currentColor}
+.ap-leccion .pt-fila{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}
+.pt-ir.ap-ir{justify-content:space-between;gap:.15rem;padding:0 .7rem 0 .3rem;text-align:left}
+.pt-ir.ap-ir:last-child{padding:0 .3rem 0 .7rem;text-align:right}
+.ap-ir span{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.ap-ir small{font-size:.72rem;font-weight:560;opacity:.8}
+.ap-ir b{overflow:hidden;text-overflow:ellipsis;font-size:.88rem;font-weight:660}
+.ap-ir svg{flex:0 0 auto}
+.ap-fin button{display:flex;align-items:center;justify-content:space-between;gap:.6rem;width:100%;min-height:46px;margin-top:.7rem;padding:0 .7rem 0 .9rem;border:0;border-radius:14px;background:var(--c-tinta);color:var(--c-papel);font-size:.95rem;font-weight:520;text-align:left}
+.ap-fin b{font-weight:680}
+.ap-fin svg{flex:0 0 auto;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .ap-texto{--tono:var(--c-ap);--tono-t:var(--c-ap-t);min-height:9.2rem;padding:.8rem 1rem 1rem;border-radius:20px;background:color-mix(in srgb,var(--tono) 9%,var(--c-sup));box-shadow:0 0 0 .5px var(--c-linea)}
 .ap-texto.c-f,.ap-texto.c-k{--tono:var(--ap-mia);--tono-t:var(--c-bien)}
 .ap-texto.c-c,.ap-texto.c-x{--tono:var(--ap-floja);--tono-t:var(--c-mal)}
@@ -82,7 +98,7 @@ html[data-modo="oscuro"] .pt-ir{background:color-mix(in srgb,var(--c-ap) 20%,tra
   .ap-leccion{display:flex;flex-direction:column;align-items:center;gap:0}
   .ap-leccion .boardcol,.ap-leccion .sidecol{display:contents}
   .ap-leccion .boardcol>*,.ap-leccion .sidecol>*{width:100%;max-width:620px}
-  .ap-leccion .pt-barra{order:1}.ap-nombre{order:2}.ap-caps{order:3}.ap-leccion .frame{order:4}.ap-texto{order:5}
+  .ap-leccion .pt-barra{order:1}.ap-nombre{order:2}.ap-caps{order:3}.ap-tira{margin-top:-.1rem}.ap-leccion .frame{order:4}.ap-texto{order:5}
   .ap-leccion .pt-ctrl{order:6}.ap-leccion .pt-fila{order:7}.ap-leccion .pt-motor{order:8}
   .pt-partida.ap-leccion .pt-video{order:9;margin-top:.9rem!important}.ap-pie{order:10;margin-top:.9rem}
   .ap-nombre{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -92,7 +108,16 @@ html[data-modo="oscuro"] .pt-ir{background:color-mix(in srgb,var(--c-ap) 20%,tra
 }
 @media(max-width:600px){
   [data-seccion="ap"] .tabs .tab{flex:1 1 auto;padding-left:.3rem;padding-right:.3rem;font-size:.84rem;letter-spacing:-.015em}
-  .ap-dicho p{font-size:1.06rem}
+  .ap-dicho p{font-size:1.06rem;line-height:1.36}
+}
+/* teléfono: tablero, explicación y controles entran en la pantalla sin bajar */
+@media(max-width:600px) and (max-aspect-ratio:1/1){
+  .pt-partida.ap-leccion .frame{max-width:max(300px,calc(100dvh - 346px))!important}
+  .ap-leccion .ap-caps{padding-bottom:.35rem}
+  .ap-leccion .ap-texto{min-height:7rem;margin-top:.4rem;padding:.6rem .9rem .6rem}
+  .ap-leccion .ap-pasos{margin-bottom:.5rem}
+  .en-linea #ap-caps{display:none} /* dentro de una línea manda la tira de líneas; «Todas las líneas» regresa */
+  .ap-tira{margin-top:0}
 }
 /* tableta: tablero, explicación y controles caben juntos */
 @media(min-width:601px) and (max-width:880px) and (max-aspect-ratio:1/1){.pt-partida.ap-leccion .frame{max-width:max(400px,min(620px,calc(100dvh - 440px)))!important}}
@@ -102,7 +127,7 @@ html[data-modo="oscuro"] .pt-ir{background:color-mix(in srgb,var(--c-ap) 20%,tra
   .pt-partida.ap-leccion .boardcol{width:max(270px,calc(100dvh - 125px));margin:0}
   .pt-partida.ap-leccion .sidecol{max-width:none}
   .pt-partida.ap-leccion .pt-video{order:0}
-  .ap-leccion .pt-fila .pt-ir{padding:0 .4rem;font-size:.84rem}
+  .ap-leccion .pt-fila .pt-ir{padding:0 .3rem}
   .en-partida .topbar .tabs,.en-partida .topbar .hdr-centro{display:none!important}
 }
 @media(min-width:881px){.pt-partida.ap-leccion .boardcol{max-width:max(400px,min(640px,calc(100dvh - 300px)))}}

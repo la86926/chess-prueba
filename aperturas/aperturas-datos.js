@@ -462,21 +462,27 @@ m:`e4
 c6 | Prepara d5. | >d7d5
 d4
 d5 | Discute el centro. | d5e4
-Nc3
-dxe4
-Nxe4
-Bf5 | El alfil sale antes de jugar e6. | f5e4
-Ng3
-Bg6 | Se guarda en la diagonal. | g6c2
-h4 | Las blancas quieren atraparlo. | ->h4h5
-h6 | Le abre una casa en h7. | *h7
+e5 | La variante del Avance: la más jugada. Gana espacio. | -e5d6 -e5f6
+Bf5 | El alfil sale antes de cerrar con e6. Es la gran idea. | f5c2 *f5
 Nf3
-Nd7 | Evita el salto a e5. | d7e5`,
-o:[['Jugar e6 y Cgf6 con una posición sin defectos.','>e7e6 >g8f6'],['Golpear d4 con c5.','>c6c5 !d4']],
-f:[['Estructura muy sana: buenos finales.','*c6 *f7 *g7'],['El alfil de casillas claras está libre.','g6c2']],
-c:[['Las blancas tienen algo más de espacio.','-f3e5 !e5'],['Los peones blancos molestan al alfil.','->h4h5 !g6']],
-x:{n:'El mate ahogado',a:'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2',i:'La dama blanca en e2 esconde algo.',m:`Ngf6?? | Una jugada normal… y pierde ya.
-Nd6# | Mate: el peón de e7 está clavado. | -d6e8 -e2e7`,z:'Mejor: el otro caballo a f6, o e6.'},
+e6 | Ahora sí: el alfil ya está fuera. | e6d5
+Be2
+Nd7 | Mira a e5 y apoya el golpe c5. | d7e5 d7c5
+O-O
+Ne7 | Deja libre el camino a g6. | >e7g6
+Nbd2
+h6 | Le abre una casa al alfil en h7. | *h7
+Nb3 | Las blancas frenan c5. | -b3c5
+g5 | Gana espacio y prepara Cg6 contra e5. | >e7g6 !e5`,
+o:[['Atacar el peón de e5 con los dos caballos.','d7e5 >e7g6 !e5'],['Golpear el centro con c5 en buen momento.','>c6c5 !d4']],
+f:[['El alfil está fuera de la cadena de peones.','f5c2 *f5'],['El centro es muy firme.','c6d5 e6d5 *d5']],
+c:[['El peón de e5 te quita espacio.','-e5d6 -e5f6'],['Los peones blancos pueden perseguir al alfil.','->g2g4 !f5'],['El rey tarda en ponerse a salvo.','!e8']],
+x:{n:'El alfil atrapado',a:'e4 c6 d4 d5 e5 Bf5 h4',i:'Las blancas avanzan h4. ¿Seguir con e6, como siempre?',m:`e6?? | Aquí no: el alfil se queda sin salida.
+g4! | Lo ataca. | -g4f5
+Be4
+f3 | Otra vez. | -f3e4
+Bg6
+h5 | El alfil no tiene a dónde ir. | -h5g6 !g6`,z:'Mejor: responder h5 y frenar g4.'},
 k:{n:'Contra la variante Fantasía',a:'e4 c6 d4 d5 f3 dxe4 fxe4',i:'Las blancas abrieron la diagonal de su rey.',m:`e5!! | Ofrece un peón. | e5d4
 dxe5? | Si lo comen…
 Qh4+ | …jaque. | h4e1
@@ -484,7 +490,7 @@ g3
 Qxe4+ | Doble ataque. | e4e1 e4h1
 Qe2
 Qxh1 | Torre ganada.`,z:'Mejor para las blancas: Cf3.'},
-l:[['Variante del Avance','e4 c6 d4 d5 e5 Bf5','El alfil sale y luego llega c5.'],['Variante del Cambio','e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6','Juego simple y parejo.'],['Ataque Panov','e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3','Las blancas buscan piezas activas.']]},
+l:[['Clásica','e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7','El alfil sale con ganancia de tiempo y se guarda en h7.'],['Variante del Cambio','e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6','Juego simple y parejo.'],['Ataque Panov','e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3','Las blancas buscan piezas activas.'],['Avance con c5','e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Be3 cxd4 Nxd4 Ne7','Golpea el centro enseguida.'],['Trampa en la Clásica','e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6 Nd6#','¡Cuidado! El peón de e7 está clavado y es mate.']]},
 
 {id:'escandinava',t:'b',g:'Contra 1.e4',n:'Defensa Escandinava',p:2,e:'Directa',q:1,i:'Ataca e4 en la primera jugada.',v:'U6ykjD2-g5E',
 m:`e4

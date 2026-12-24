@@ -109,12 +109,8 @@
     const a=POR[id];if(!a)return;
     if(!abierta){yLista=scrollY;if(!listaDe.includes(id))listaDe=TODAS.filter(x=>x.t===a.t).map(x=>x.id);}
     parar();V.prender(false);V.soltar();abierta=a;vistos=new Set();state.orient=a.t;
-    $('pt-atras').querySelector('span').textContent=TITULO[pestana];
     $('pt-guardar').dataset.id=id;$('ap-nombre').textContent=$('pt-total').textContent=a.n;pintarCorazones();pintarEstudio();
     PT.video({v:a.v,que:a.n,buscar:'ajedrez '+a.n+' explicada en español',alVer:parar});
-    const i=listaDe.indexOf(id);
-    [['previa',i-1,'Anterior'],['proxima',i+1,'Siguiente']].forEach(x=>{const b=document.querySelector('[data-ir='+x[0]+']'),d=POR[listaDe[x[1]]];
-      b.disabled=!d;b.dataset.id=d?d.id:'';b.setAttribute('aria-label',x[2]+(d?': '+d.n:''));});
     $('pt-lista').hidden=true;$('pt-partida').hidden=false;document.body.classList.add('en-partida');
     capitulo('m');scrollTo(0,0);ponerMano();
     try{localStorage.setItem('aa_aperturas_ultima',id);}catch(e){}
@@ -127,19 +123,39 @@
     return true;
   }
   function capitulo(c,l,alFinal){
-    cap=c;linea=l===undefined?null:l;lista=pasos(abierta,cap,linea);pintarCaps();
+    cap=c;linea=l===undefined?null:l;lista=pasos(abierta,cap,linea);pintarCaps();pintarVecinas();
     $('ap-pasos').innerHTML=lista.length>1?lista.map(()=>'<i></i>').join(''):'';
     ir(alFinal?lista.length-1:0,true);
   }
   function pintarCaps(){
     $('ap-caps').innerHTML=CAPS.map(c=>'<button type="button" data-c="'+c[0]+'" class="c-'+c[0]+'" aria-pressed="'+(c[0]===cap)+'">'+(vistos.has(c[0])?svg(IC.bien):'')+c[1]+'</button>').join('');
-    const b=$('ap-caps').querySelector('[aria-pressed=true]'),z=$('ap-caps');
-    if(b&&z.scrollWidth>z.clientWidth)z.scrollTo({left:b.offsetLeft-(z.clientWidth-b.offsetWidth)/2,behavior:CALMA.matches?'auto':'smooth'});
+    centrar($('ap-caps'));
+    /* dentro de una línea, una segunda tira dice cuál se ve y cuáles hay */
+    const t=$('ap-tira');t.hidden=!enLinea();$('pt-partida').classList.toggle('en-linea',enLinea());
+    t.innerHTML=enLinea()?abierta.l.map((l,i)=>'<button type="button" data-l="'+i+'" aria-pressed="'+(i===linea)+'">'+'<i>'+(vistos.has('l'+i)?svg(IC.bien):i+1)+'</i>'+esc(l[0])+'</button>').join(''):'';
+    centrar(t);
   }
-  /* capítulo que sigue o antecede; las líneas se recorren una tras otra */
+  const enLinea=()=>cap==='l'&&linea!==null;
+  function centrar(z){
+    const b=z.querySelector('[aria-pressed=true]');
+    if(b&&z.scrollWidth>z.clientWidth)z.scrollTo({left:b.offsetLeft-z.offsetLeft-(z.clientWidth-b.offsetWidth)/2,behavior:CALMA.matches?'auto':'smooth'});
+  }
+  /* «anterior» y «siguiente» dicen a dónde llevan: en el apartado Líneas, a otra línea; en lo demás, a otra apertura */
+  const corto=a=>a.n.replace(/^(Apertura|Sistema|Defensa( de los)?) /,'');
+  function pintarVecinas(){
+    const enL=cap==='l',i=listaDe.indexOf(abierta.id);
+    [['previa',-1,'Anterior','Línea anterior'],['proxima',1,'Siguiente','Siguiente línea']].forEach(x=>{
+      const b=document.querySelector('[data-ir='+x[0]+']'),n=enL?(linea===null?(x[1]>0?0:-1):linea+x[1]):i+x[1],d=enL?abierta.l[n]:POR[listaDe[n]];
+      b.disabled=!d;b.dataset.id=d&&!enL?d.id:'';b.dataset.l=d&&enL?n:'';
+      b.querySelector('small').textContent=enL?x[3]:x[2];b.querySelector('b').textContent=d?(enL?d[0]:corto(d)):'—';
+      b.setAttribute('aria-label',(enL?x[3]:x[2])+(d?': '+(enL?d[0]:d.n):''));
+    });
+    $('pt-atras').querySelector('span').textContent=enLinea()?'Todas las líneas':TITULO[pestana];
+  }
+  /* capítulo que sigue o antecede; una línea termina en sí misma: la siguiente la elige la persona */
   function contiguo(d){
-    if(cap==='l'&&linea!==null){const n=linea+d;return n<0?['l']:n<abierta.l.length?['l',n]:null;}
-    if(cap==='l'&&d>0)return ['l',0];
+    if(enLinea())return d<0?['l']:null;
+    if(cap==='l'&&d>0)return null;
     const i=CAPS.findIndex(c=>c[0]===cap)+d;return CAPS[i]?[CAPS[i][0]]:null;
   }
   function seguir(d){
@@ -168,7 +184,7 @@
     if(n===lista.length-1&&!p.lista)terminado();
   }
   function terminado(){
-    if(!vistos.has(cap)){vistos.add(cap);pintarCaps();}
+    const c=enLinea()?'l'+linea:cap;if(!vistos.has(c)){vistos.add(c);pintarCaps();}
     if(CAPS.every(c=>c[0]==='l'||vistos.has(c[0]))&&ESTUDIO.poner(abierta.id,true))pintarEstudio();
   }
   function botones(){
@@ -188,7 +204,11 @@
     }
     const s=SIGNO[p.s],nombre=lista[0].n,cab=esJugada?'<b class="ap-san">'+Math.ceil(n/2)+(n%2?'. ':'… ')+figurina(san)+'</b>'+(s?'<em class="s-'+s[0]+'">'+s[1]+'</em>':''):'<b>'+esc(p.fin?nombre:p.n||('ofc'.includes(cap)?{o:'Objetivo',f:'Punto fuerte',c:'Punto débil'}[cap]+' '+(k+1):abierta.n))+'</b>';
     const t=p.t||decir(san);let i=0;
-    c.innerHTML='<div class="ap-cab-t">'+cab+(esJugada&&nombre?'<small>'+esc(nombre)+'</small>':'')+'</div><p'+(p.t?'':' class="simple"')+'>'+esc(t).split(' ').map(w=>'<span style="--i:'+(i++)+'">'+w+'</span>').join(' ')+'</p>';
+    c.innerHTML='<div class="ap-cab-t">'+cab+(enLinea()?'<small>Línea '+(linea+1)+' de '+abierta.l.length+'</small>':esJugada&&nombre?'<small>'+esc(nombre)+'</small>':'')+'</div><p'+(p.t?'':' class="simple"')+'>'+esc(t).split(' ').map(w=>'<span style="--i:'+(i++)+'">'+w+'</span>').join(' ')+'</p>'+(enLinea()&&k===lista.length-1?finDeLinea():'');
+  }
+  function finDeLinea(){
+    const s=abierta.l[linea+1],boton=(d,t)=>'<button type="button" '+d+'>'+t+svg('<path d="M9 5l7 7-7 7"/>')+'</button>';
+    return '<div class="ap-fin">'+(s?boton('data-l="'+(linea+1)+'"','<span>Siguiente línea: <b>'+esc(s[0])+'</b></span>'):boton('data-todas','<span>Última línea. <b>Ver todas</b></span>'))+'</div>';
   }
 
   /* ---------- animaciones de la explicación ---------- */
@@ -279,11 +299,12 @@
     if(reloj){parar();return;}
     if(V.rama())ir(k,true);
     if(cap==='l'&&linea===null)capitulo('l',0);
+    else if(!lista[k+1]&&!contiguo(1))ir(0,true);
     $('b-play').classList.add('on');$('b-play').setAttribute('aria-label','Pausar');
     (function sigue(primera){reloj=setTimeout(()=>{
       if(!abierta)return;
       if(lista[k+1])ir(k+1);
-      else{const c=contiguo(1);if(!c||(cap!=='l'&&c[0]==='l')){parar();return;}capitulo(c[0],c[1]);}
+      else{const c=contiguo(1);if(!c||c[0]==='l'){parar();return;}capitulo(c[0],c[1]);}
       if(reloj)sigue();
     },primera?500:duracion(lista[k]));})(k===0&&cap==='m');
   }
@@ -306,9 +327,11 @@
   document.addEventListener('click',e=>{const b=e.target.closest('.pt-fav');if(!b)return;FAV.poner(b.dataset.id,!FAV.tiene(b.dataset.id));pintarCorazones();if(pestana==='f'&&!abierta)$('pt-cuenta').textContent=contar(base().length,'guardada','guardadas');});
   $('pt-rejilla').addEventListener('click',e=>{const c=e.target.closest('.pt-carta');if(c)abrir(c.dataset.id);});
   $('ap-caps').addEventListener('click',e=>{const b=e.target.closest('button');if(b){parar();quitarMano();capitulo(b.dataset.c);}});
-  $('ap-dicho').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)capitulo('l',+b.dataset.l);});
-  document.querySelectorAll('[data-ir]').forEach(b=>{b.onclick=()=>{if(b.dataset.id)abrir(b.dataset.id);};});
-  $('pt-atras').onclick=()=>cerrar();
+  $('ap-dicho').addEventListener('click',e=>{const b=e.target.closest('button');if(b){parar();capitulo('l',b.dataset.l===undefined?undefined:+b.dataset.l);}});
+  $('ap-tira').addEventListener('click',e=>{const b=e.target.closest('button');if(b){parar();capitulo('l',+b.dataset.l);}});
+  document.querySelectorAll('[data-ir]').forEach(b=>{b.onclick=()=>{if(b.dataset.l){parar();capitulo('l',+b.dataset.l);}else if(b.dataset.id)abrir(b.dataset.id);};});
+  const volver=()=>{if(abierta&&enLinea()){parar();capitulo('l');return true;}return cerrar();};
+  $('pt-atras').onclick=volver;
   $('pt-visto').onclick=()=>{ESTUDIO.poner(abierta.id,!ESTUDIO.tiene(abierta.id));pintarEstudio();};
   $('b-ini').onclick=()=>{parar();ir(0,true);};
   $('b-flip').onclick=()=>{state.orient=state.orient==='w'?'b':'w';if(V.rama()){state.sinAnimacion=true;limpiar();renderBoard();marcarReyMate();}else ir(k,true);};
@@ -319,12 +342,11 @@
   /* se llama después de cargar pc-sistema.js, que define el botón Atrás de Android */
   window.aperturasListas=function(){
     PT.atras(()=>{
-      if(cap==='l'&&linea!==null&&abierta){parar();capitulo('l');return true;}
-      if(cerrar())return true;
+      if(volver())return true;
       if(pestana!=='w'){irPestana('w');return true;}
       return false;
     });
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented)cerrar();});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented)volver();});
   };
   window.apAbrir=function(id,c,l){const a=POR[id];if(!a)return false;irPestana(a.t);abrir(id);if(c)capitulo(c,l);return true;};
   window.apIr=n=>{parar();ir(n,true);}; /* para las pruebas */
