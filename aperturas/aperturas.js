@@ -155,7 +155,8 @@
     $('ap-pasos').innerHTML=lista.length>1?lista.map(()=>'<i></i>').join(''):'';
     pintarIndice();ir(0,true);
   }
-  function elegir(p){parar();eligio=true;cargar(p);ver(true);}
+  function elegir(p){parar();eligio=true;cargar(p);ver(true);fijarAlto();}
+  addEventListener('resize',()=>{if(abierta&&viendo)fijarAlto();});
   const FICHA={m:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 12h16M12 4v16"/>',o:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',f:'<path d="M12 5v14M5 12h14"/>',c:'<path d="M5 12h14"/>'};
   function pintarIndice(){
     let g='',h='';
@@ -210,12 +211,14 @@
     $('ap-texto').className='ap-texto c-'+ap.c;
     const cab=esJugada?'<b class="ap-san">'+Math.ceil(n/2)+(n%2?'. ':'… ')+figurina(san)+'</b>'+(s?'<em class="s-'+s[0]+'">'+s[1]+'</em>':''):'<b>'+(idea?'Idea '+(k+1):p.nota?'Recuerda':'Inicio')+'</b>';
     const t=p.t||decir(san);let i=0;
-    $('ap-dicho').innerHTML='<div class="ap-cab-t">'+cab+(final?'<strong>'+svg(IC.bien)+ap.fin+'</strong>':'<small>'+(k+1)+' de '+lista.length+'</small>')+'</div><p'+(p.t?'':' class="simple"')+'>'+esc(t).split(' ').map(w=>'<span style="--i:'+(i++)+'">'+w+'</span>').join(' ')+'</p>'+(final?alAcabar():'');
+    $('ap-dicho').innerHTML='<div class="ap-cab-t">'+cab+(final?'<strong>'+svg(IC.bien)+ap.fin+'</strong>':'<small>'+(k+1)+' de '+lista.length+'</small>')+'</div><p'+(p.t?'':' class="simple"')+'>'+esc(t).split(' ').map(w=>'<span style="--i:'+(i++)+'">'+w+'</span>').join(' ')+'</p>';
+    $('pt-partida').classList.toggle('acabo',final);
   }
-  /* al acabar, la persona decide: repetir o abrir el apartado que sigue */
-  function alAcabar(){
-    const s=partes[partes.indexOf(ap)+1];
-    return '<div class="ap-fin"><button type="button" data-f="otra">Repetir</button>'+(s?'<button type="button" data-f="sigue"><span>Siguiente'+(s.c==='l'?' línea':'')+': <b>'+esc(s.n)+'</b></span>'+FLECHA+'</button>':'')+'</div>';
+  /* reserva el alto del texto más largo del apartado: así los controles no se mueven bajo el dedo */
+  function fijarAlto(){
+    const c=$('ap-texto'),ya=k;let alto=0;c.style.minHeight='';
+    lista.forEach((p,i)=>{k=i;pintarTexto(p);alto=Math.max(alto,c.offsetHeight);});
+    k=ya;pintarTexto(lista[k]);if(alto)c.style.minHeight=alto+'px';
   }
 
   /* ---------- animaciones de la explicación ---------- */
@@ -331,7 +334,6 @@
   document.addEventListener('click',e=>{const b=e.target.closest('.pt-fav');if(!b)return;FAV.poner(b.dataset.id,!FAV.tiene(b.dataset.id));pintarCorazones();if(pestana==='f'&&!abierta)$('pt-cuenta').textContent=plural(base().length,'guardada','guardadas');});
   $('pt-rejilla').addEventListener('click',e=>{const c=e.target.closest('.pt-carta');if(c){abrir(c.dataset.id);scrollTo(0,0);}});
   $('ap-indice').addEventListener('click',e=>{const b=e.target.closest('.ap-fila');if(b)elegir(partes[+b.dataset.p]);});
-  $('ap-dicho').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f==='otra'){parar();ir(0,true);}else elegir(partes[partes.indexOf(ap)+1]);});
   $('ap-ver').onclick=()=>ver(false);
   document.querySelectorAll('[data-ir]').forEach(b=>{b.onclick=()=>{if(b.dataset.id){abrir(b.dataset.id);scrollTo(0,0);}};});
   $('pt-atras').onclick=volver;
