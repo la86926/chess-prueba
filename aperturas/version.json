@@ -1,8 +1,9 @@
 {
-  "v": "2.0.25",
+  "v": "2.0.26",
   "novedades": [
-    "29 partidas memorables nuevas: ya son 100 en total",
-    "De 1834 a 2018: Capablanca, Fischer, Tal, Kasparov, Carlsen y más",
-    "22 traen video en español y 22 tienen jugada brillante !!"
+    "Nueva sección Aperturas: 12 aperturas y 18 defensas explicadas sobre el tablero",
+    "Cada una con su línea principal, objetivo, puntos fuertes y débiles, un error y un truco",
+    "Otras líneas con su nombre, favoritas, Stockfish y video en español",
+    "Los apartados que terminas quedan marcados, y la lección pasa a «Estudiadas»"
   ]
 }

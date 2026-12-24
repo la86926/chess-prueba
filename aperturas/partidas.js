@@ -182,7 +182,7 @@
     if(ptr>=abierta.s.length)ir(0,true);
     $('b-play').classList.add('on');$('b-play').setAttribute('aria-label','Pausar');
     /* se detiene más en la jugada brillante */
-    (function sigue(){reloj=setTimeout(()=>{ir(ptr+1);if(reloj)sigue();},ptr===abierta.c?4200:ptr?1150:450);})();
+    (function sigue(){reloj=setTimeout(()=>{ir(ptr+1);if(reloj)sigue();},ptr===abierta.c?5200:ptr?1900:700);})();
   }
   function botones(){
     const x=V.rama();

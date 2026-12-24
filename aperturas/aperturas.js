@@ -302,7 +302,7 @@
   function parar(){clearTimeout(reloj);reloj=null;$('b-play').classList.remove('on');$('b-play').setAttribute('aria-label','Reproducir');}
   function duracion(p){
     const n=p.d?p.d.split(/\s+/).length:0;
-    return (p.t?1500+p.t.length*42:1250)+n*430+(p.d.includes('>')?1500:0)+(p.s==='!!'?1500:0);
+    return (p.t?2400+p.t.length*60:1950)+n*560+(p.d.includes('>')?1800:0)+(p.s==='!!'?1800:0);
   }
   function tocar(){
     manoLista();
@@ -313,7 +313,7 @@
     (function sigue(primera){reloj=setTimeout(()=>{
       if(!abierta)return;
       ir(k+1);if(lista[k+1])sigue();else parar();
-    },primera?700:duracion(lista[k]));})(k===0);
+    },primera?900:duracion(lista[k]));})(k===0);
   }
 
   /* ---------- la primera vez, una mano enseña qué tocar: un apartado y luego ▶ ---------- */

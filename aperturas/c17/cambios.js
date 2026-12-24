@@ -1,6 +1,12 @@
 /* Chess de L · cambios de cada versión, de la más nueva a la más antigua.
    En cada versión nueva se agrega una entrada aquí y se repite en version.json («novedades»). */
 window.C17_CAMBIOS=[
+  {v:'2.0.26',f:'24 dic 2026',c:[
+    'Nueva sección Aperturas: 12 aperturas y 18 defensas explicadas sobre el tablero',
+    'Cada una con su línea principal, objetivo, puntos fuertes y débiles, un error y un truco',
+    'Otras líneas con su nombre, favoritas, Stockfish y video en español',
+    'Los apartados que terminas quedan marcados, y la lección pasa a «Estudiadas»'
+  ]},
   {v:'2.0.25',f:'24 dic 2026',c:['29 partidas memorables nuevas: ya son 100 en total','De 1834 a 2018: Capablanca, Fischer, Tal, Kasparov, Carlsen y más','22 traen video en español y 22 tienen jugada brillante !!']},
   {v:'2.0.24',f:'24 dic 2026',c:['Cada partida muestra la apertura de las blancas y la defensa de las negras','Favoritas también se ordenan por defensa','Nombres revisados con un catálogo de aperturas']},
   {v:'2.0.23',f:'24 dic 2026',c:['Partidas: pasa a la partida anterior o siguiente junto a Stockfish','Botones más visibles para buscar más videos y ver la partida en YouTube','Pantalla más limpia: sin la lista de jugadas','El botón Stockfish de Partidas ya se ve completo']},
