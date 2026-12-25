@@ -39,6 +39,14 @@
   }
   TODAS.forEach(a=>{POR[a.id]=a;a.y=a.y||a.t;a.p=a.p||0;a.jug=leerJugadas(a.m,[]);a.s=a.jug[a.jug.length-1].h;if(ESTRUCTURAS)a.p=a.s.length;});
 
+  /* desde qué lado se mira cada apartado de Estructuras: el plan de cada bando, desde ese bando; el error, desde quien lo aprovecha;
+     lo demás, desde quien forma la estructura («y»), salvo que la línea diga otra cosa (y en sus notas) */
+  function yerra(a){const n=previas(a,a.x).length+leerJugadas(a.x.m,[]).findIndex(j=>/\?/.test(j.s));return n%2?'b':'w';}
+  function lado(a,p){
+    if(!ESTRUCTURAS)return a.y;
+    return {f:'w',w:'w',c:'b',b:'b'}[p.c]||(p.c==='x'?(yerra(a)==='w'?'b':'w'):p.c==='l'&&(a.l[p.i][3]||{}).y||a.y);
+  }
+
   /* ---------- apartados: c tipo (y color) · g grupo del índice · r rótulo sobre el tablero · n nombre · s subtítulo · fin lo que se dice al acabar ---------- */
   const plural=(n,u,v)=>n+' '+(n===1?u:v);
   function apartados(a){
@@ -48,7 +56,7 @@
       L.push({id:x[0],c:x[0],g:g,r:g,n:x[1],s:plural(a[x[0]].length,'idea','ideas'),fin:x[2]});
       if(plan)L.push({id:plan,c:plan,g:g,r:g,n:a[plan].n,s:'El plan, jugada por jugada',fin:'Fin del plan'});
     });
-    L.push({id:'x',c:'x',g:a.k?'Error y truco':'Error',r:'Error',n:a.x.n,s:'Error que debes evitar',fin:'Fin del error'});
+    L.push({id:'x',c:'x',g:a.k?'Error y truco':'Error',r:'Error',n:a.x.n,s:ESTRUCTURAS?'Error de las '+(yerra(a)==='w'?'blancas':'negras'):'Error que debes evitar',fin:'Fin del error'});
     if(a.k)L.push({id:'k',c:'k',g:'Error y truco',r:'Truco',n:a.k.n,s:SECCION.truco,fin:'Fin del truco'});
     a.l.forEach((l,i)=>L.push({id:'l'+i,c:'l',i:i,g:SECCION.otras,r:SECCION.otra+' '+(i+1)+' de '+a.l.length,n:l[0],s:l[2],fin:SECCION.finOtra}));
     return L;
@@ -146,7 +154,7 @@
   /* ---------- una apertura: índice de apartados y visor ----------
      En el teléfono son dos pantallas (clase «viendo» = visor); en pantallas anchas se ven a la vez. */
   const ANGOSTA=matchMedia('(max-width:880px) and (max-aspect-ratio:1/1)');
-  let partes=[],ap=null,lista=[],k=0,reloj=null,vistos=new Set(),movs=[],esperas=[],viendo=false,eligio=false,yIndice=0;
+  let partes=[],ap=null,lista=[],k=0,reloj=null,vistos=new Set(),movs=[],esperas=[],viendo=false,eligio=false,yIndice=0,mirada='w';
   const FLECHA=svg('<path d="M9 5l7 7-7 7"/>');
   /* apartados ya terminados: se recuerdan solo en este dispositivo */
   const VISTOS=SECCION.clave+'vistos',MANO=SECCION.clave+'mano';
@@ -185,7 +193,7 @@
   ANGOSTA.addEventListener&&ANGOSTA.addEventListener('change',()=>{if(abierta)rotuloAtras();});
   function volver(){if(abierta&&enVisor()){ver(false);return true;}return cerrar();}
   function cargar(p){
-    ap=p;lista=pasos(abierta,p);
+    ap=p;lista=pasos(abierta,p);mirada=lado(abierta,p);if(ESTRUCTURAS)state.orient=mirada;
     $('ap-rotulo').className='ap-rotulo c-'+p.c;$('ap-rotulo').innerHTML='<small>'+esc(p.r)+'</small><b>'+esc(p.n)+'</b>';
     $('ap-pasos').innerHTML=lista.length>1?lista.map(()=>'<i></i>').join(''):'';
     pintarIndice();ir(0,true);
@@ -273,7 +281,7 @@
     const l=d.split(/\s+/),dib=document.createElementNS(NS,'svg');
     dib.setAttribute('viewBox','0 0 8 8');dib.setAttribute('class','ap-capa ap-dibujo');dib.setAttribute('aria-hidden','true');boardEl.appendChild(dib);
     l.forEach((x,i)=>luego(demora+(i&&l[0]==='^'&&!seguido?1100:0)+i*430,()=>{
-      const rival=x[0]==='-';if(rival)x=x.slice(1);const cl=rival?'rival':'mia';
+      const menos=x[0]==='-';if(menos)x=x.slice(1);const cl=menos===(mirada===abierta.y)?'rival':'mia'; /* verde, el bando desde el que se mira */
       if(x==='^')esqueleto(!seguido);
       else if(x[0]==='*'||x[0]==='!')casilla(x.slice(1),x[0]==='!'?'floja':'buena');
       else if(x[0]==='>')camino(dib,x.slice(1).match(/../g),cl);
@@ -295,7 +303,7 @@
     });
     P.sort((a,b)=>centro(a[0])[0]-centro(b[0])[0]);
     P.forEach((p,i)=>{
-      const c=centro(p[0]),cl=p[1]===abierta.y?'mia':'rival',r=document.createElementNS(NS,'rect');
+      const c=centro(p[0]),cl=p[1]===mirada?'mia':'rival',r=document.createElementNS(NS,'rect');
       r.setAttribute('x',c[0]-.46);r.setAttribute('y',c[1]-.46);r.setAttribute('width',.92);r.setAttribute('height',.92);r.setAttribute('rx',.2);r.setAttribute('class',cl);s.appendChild(r);
       const t=420+i*55;if(an){r.style.transformBox='fill-box';r.style.transformOrigin='center';anima(r,[{opacity:0,transform:'scale(1.6)'},{opacity:1,transform:'none'}],{duration:340,delay:t,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});if(p[2])anima(p[2],[{transform:'none'},{transform:'scale(1.16)',offset:.45},{transform:'none'}],{duration:380,delay:t});}
       const f=FILES.indexOf(p[0][0]),n=+p[0][1]+(p[1]==='w'?1:-1);

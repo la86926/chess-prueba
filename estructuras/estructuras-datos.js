@@ -1,8 +1,10 @@
 /* Chess de L · Estructuras de peones. Mismo formato y señales que aperturas-datos.js (explicado allí), con estas diferencias:
-   t  'c' centro cerrado, 'a' centro abierto · y  lado desde el que se ve el tablero ('w' o 'b') · e  los peones que la forman
+   t  'c' centro cerrado, 'a' centro abierto · y  bando que forma la estructura ('w' o 'b') · e  los peones que la forman
    r, m  de qué apertura nace y sus jugadas · o  el esqueleto
    f, w  qué buscan las blancas y su plan jugado · c, b  qué buscan las negras y su plan jugado
    w, b, x  {n nombre, a jugadas previas (si falta, las de m; si empieza por +, las de m y esas), i presentación, m jugadas, z final}
+   El tablero se gira solo: f y w se ven con blancas, c y b con negras, x desde quien aprovecha el error, y lo demás desde «y»
+   (una línea de l con los colores cambiados lleva {y:'w'} o {y:'b'} al final).
    Señal nueva: ^ deja solo los peones y une los que se protegen. Las señales con - son del lado contrario a «y».
    Comprobar después de cada cambio: python3 tools/estructuras/validar.py --motor RUTA_DE_STOCKFISH */
 window.ESTRUCTURAS=[
@@ -227,7 +229,7 @@ x:{n:'Romper tu propio muro',a:'d4 f5 c4 Nf6 g3 e6 Bg2 d5 Nf3 c6 O-O Bd6 b3',i:'
 bxc4
 e5? | Parece que se liberan.
 dxe5 | El peón ataca dos piezas a la vez. | -e5d6 -e5f6`,z:'El muro vive de quedarse quieto: mantén el peón en d5.'},
-l:[['El muro de las blancas','d4 d5 e3 Nf6 Bd3 e6 f4 c5 c3 Nc6 Nf3 Bd6','Lo mismo con los colores cambiados: el hueco está en e4.'],['Desde la Eslava','d4 d5 c4 c6 Nc3 e6 e3 f5 Nf3 Nf6','Las negras levantan el muro un poco más tarde.']]},
+l:[['El muro de las blancas','d4 d5 e3 Nf6 Bd3 e6 f4 c5 c3 Nc6 Nf3 Bd6','Lo mismo con los colores cambiados: el hueco está en e4.',{y:'w'}],['Desde la Eslava','d4 d5 c4 c6 Nc3 e6 e3 f5 Nf3 Nf6','Las negras levantan el muro un poco más tarde.']]},
 
 {id:'nimzo-doblados',t:'c',y:'w',g:'Muros y bloqueos',n:'Peones doblados en c',e:'c3, c4, d4 y e4',q:3,i:'Centro ancho y dos alfiles, a cambio de un peón de c4 sin defensa.',
 r:'Defensa Nimzo-India, Sämisch',m:`d4
@@ -280,7 +282,7 @@ a4
 a5 | Todo queda trabado. | !a4 !c4`,z:'El alfil de d3 no tiene salida, y los peones de a4 y c4 son blancos fijos.'},
 x:{n:'Cerrar y regalar e5',i:'Las blancas quieren ganar espacio con d5.',m:`d5?
 Ne5 | Nadie puede echar pronto a este caballo. | -e5d3 -e5c4`,z:'Mejor: f4, que cuida e5 y prepara el ataque.'},
-l:[['Variante Hübner','d4 Nf6 c4 e6 Nc3 Bb4 e3 c5 Bd3 Nc6 Nf3 Bxc3+ bxc3 d6','Las negras cambian sin esperar a3.'],['Siciliana Rossolimo','e4 c5 Nf3 Nc6 Bb5 g6 Bxc6 dxc6','Aquí los peones doblados son de las negras.']]},
+l:[['Variante Hübner','d4 Nf6 c4 e6 Nc3 Bb4 e3 c5 Bd3 Nc6 Nf3 Bxc3+ bxc3 d6','Las negras cambian sin esperar a3.'],['Siciliana Rossolimo','e4 c5 Nf3 Nc6 Bb5 g6 Bxc6 dxc6','Aquí los peones doblados son de las negras.',{y:'b'}]]},
 
 {id:'benoni',t:'c',y:'b',g:'Mayorías',n:'Estructura Benoni',e:'d5 y e4 contra c5 y d6',q:3,i:'Nada es igual a los dos lados: centro blanco contra flanco de dama negro.',
 r:'Defensa Benoni Moderna',m:`d4
@@ -401,7 +403,7 @@ Bxc5
 Bxf6 | Fuera el otro defensor.
 Qxf6
 Nxd5 | Peón de más y ataque a la dama. | d5f6`,z:'Mejor: c6, que sostiene d5.'},
-l:[['Caro-Kann, cambio','e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6','La misma estructura con los colores cambiados.'],['Desde la Nimzo-India','d4 Nf6 c4 e6 Nc3 Bb4 Qc2 d5 cxd5 exd5 Bg5 h6','El cambio en d5 vuelve a crearla.']]},
+l:[['Caro-Kann, cambio','e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6','La misma estructura con los colores cambiados.',{y:'b'}],['Desde la Nimzo-India','d4 Nf6 c4 e6 Nc3 Bb4 Qc2 d5 cxd5 exd5 Bg5 h6','El cambio en d5 vuelve a crearla.']]},
 
 {id:'grunfeld',t:'a',y:'w',g:'De 1.d4',n:'Centro Grünfeld',e:'d4 y e4 contra a7 y b7',q:3,i:'Un centro enorme contra dos peones que quieren correr.',v:'7awESrdB_jU',
 r:'Defensa Grünfeld',m:`d4
@@ -874,7 +876,7 @@ Rxc3! | El caballo de c3 lo sostenía todo.
 bxc3
 Qa5 | | a5c3
 Kb1
-Qxc3`,z:'El rey blanco se quedó sin techo: eso vale la torre.'},
+Rc8 | La otra torre ocupa su lugar y también mira c3. | c8c3`,z:'El rey blanco se quedó sin techo: eso vale la torre.'},
 x:{n:'Una jugada lenta',a:'+h4',i:'Con enroques opuestos cada jugada cuenta.',m:`a6? | No frena nada.
 h5
 Nxh5

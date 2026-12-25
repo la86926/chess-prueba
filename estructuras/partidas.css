@@ -119,12 +119,12 @@ html[data-modo="oscuro"] .pt-jug b{background:color-mix(in srgb,var(--c-id) 20%,
 .pt-fila:has(.pt-vec){flex-wrap:wrap}
 .pt-vec{flex:1 0 100%;margin:0}
 .pt-vec .pt-ir{flex:1 1 0}
-.pt-ir{display:flex;align-items:center;justify-content:center;gap:.2rem;min-height:50px;padding:0 .8rem 0 .55rem;border:0;border-radius:15px;background:var(--c-sec-t);color:#6B2E0E;font-size:.95rem;font-weight:620;white-space:nowrap;touch-action:manipulation;transition:transform .15s,opacity .2s}
+/* Anterior y Siguiente toman el color del tema de tablero elegido (--dark) */
+.pt-ir{display:flex;align-items:center;justify-content:center;gap:.2rem;min-height:50px;padding:0 .8rem 0 .55rem;border:0;border-radius:15px;background:color-mix(in srgb,var(--dark,#7AA4BB) 38%,var(--c-papel));color:color-mix(in srgb,var(--dark,#7AA4BB) 16%,var(--c-tinta));font-size:.95rem;font-weight:620;white-space:nowrap;touch-action:manipulation;transition:transform .15s,opacity .2s,background .2s}
 .pt-ir:last-child{padding:0 .55rem 0 .8rem}
 .pt-ir:active{transform:scale(.96)}
 .pt-ir:disabled{opacity:.38}
 .pt-ir svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
-html[data-modo="oscuro"] .pt-ir{background:color-mix(in srgb,var(--c-pt) 20%,transparent);color:var(--c-pt)}
 .pt-sf{display:flex;align-items:center;justify-content:center;gap:.5rem;min-width:0;min-height:50px;padding:0 .6rem;border:0;border-radius:15px;background:var(--c-relleno);color:var(--c-tinta);font-size:1rem;font-weight:620;touch-action:manipulation;transition:background .2s}
 .pt-sf svg{width:21px;height:21px}
 .pt-sf[aria-pressed="true"]{background:var(--c-tinta);color:var(--c-papel)}
