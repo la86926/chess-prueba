@@ -47,7 +47,6 @@ html[data-piel][data-seccion="ap"]{--c-sec:var(--c-ap);--c-sec-t:var(--c-rosa);-
 .ap-rotulo{display:flex;align-items:baseline;gap:.6rem;min-height:2rem;padding:0 .4rem .45rem}
 .ap-rotulo b{min-width:0;font-size:1.18rem;font-weight:680;letter-spacing:-.02em;line-height:1.25;color:var(--c-tinta)}
 .ap-rotulo small{flex:0 0 auto;padding:.16rem .6rem;border-radius:999px;background:color-mix(in srgb,var(--tono) 14%,transparent);color:var(--tono-t);font-size:.8rem;font-weight:660}
-.ap-leccion .pt-fila{grid-template-columns:1fr 1fr}
 /* al acabar solo se señala el regreso; nada aparece ni se mueve cerca de los controles */
 .ap-leccion :is(#pt-atras,#ap-ver){transition:background .25s,color .25s}
 .ap-leccion.viendo.acabo #ap-ver{background:var(--c-tinta);color:var(--c-papel)}
@@ -138,10 +137,9 @@ html[data-piel][data-seccion="ap"]{--c-sec:var(--c-ap);--c-sec-t:var(--c-rosa);-
 }
 /* tableta: tablero, explicación y controles caben juntos */
 @media(min-width:601px) and (max-width:880px) and (max-aspect-ratio:1/1){.pt-partida.ap-leccion .frame{max-width:max(400px,min(620px,calc(100dvh - 440px)))!important}}
-.pt-mandos:has(#ap-ver) :is(#b-motor,#ap-ver){grid-column:span 5}
-@media(min-width:881px),(min-aspect-ratio:1/1){.pt-mandos:has(#ap-ver) #b-motor{grid-column:span 10}}
+.ap-leccion .pt-sf{min-width:max-content}
 /* pantallas anchas: el índice siempre está a la vista */
-@media(min-width:881px),(min-aspect-ratio:1/1){#ap-ver,.ap-hero .ap-mini{display:none}.ap-leccion .pt-fila{grid-template-columns:1fr}.ap-hero{grid-template-columns:1fr}}
+@media(min-width:881px),(min-aspect-ratio:1/1){#ap-ver,.ap-hero .ap-mini{display:none}.ap-hero{grid-template-columns:1fr}}
 /* teléfono acostado: tablero a la izquierda y lo demás a la derecha */
 @media(max-width:880px) and (min-aspect-ratio:1/1){
   .pt-partida.ap-leccion{grid-template-columns:auto minmax(0,1fr);gap:1rem}

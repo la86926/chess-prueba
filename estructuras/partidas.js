@@ -132,7 +132,7 @@
     if(p.g)d.push(['Campeón tras el duelo',p.g]);
     $('pt-datos').innerHTML=d.map(x=>'<div><dt>'+(x[2]?'<i class="'+x[2]+'"></i>':'')+x[0]+(x[2]?'<span class="pt-oculto"> de las '+(x[2]==='w'?'blancas':'negras')+'</span>':'')+'</dt><dd>'+esc(x[1])+'</dd></div>').join('');
     pintarVideo(p);pintarVisto();
-    $('b-clave').hidden=!p.c;$('b-clave').parentNode.classList.toggle('sin-clave',!p.c);
+    $('b-clave').hidden=!p.c;
     const l=vecinas();boton('[data-ir=previa]',l[0],'Partida anterior');boton('[data-ir=proxima]',l[1],'Partida siguiente');
     $('pt-lista').hidden=true;$('pt-partida').hidden=false;document.body.classList.add('en-partida');
     ir(0,true);scrollTo(0,0);

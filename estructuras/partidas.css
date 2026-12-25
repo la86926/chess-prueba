@@ -97,22 +97,28 @@ html[data-modo="oscuro"] .pt-ini.campeon{background:color-mix(in srgb,var(--c-id
 .pt-jug b{flex:0 0 auto;white-space:nowrap;display:inline-flex;align-items:center;gap:.25rem;margin-left:auto;padding:.25rem .65rem .25rem .5rem;border-radius:999px;background:var(--c-mant);color:#6B5000;font-size:.84rem;font-weight:640}
 html[data-modo="oscuro"] .pt-jug b{background:color-mix(in srgb,var(--c-id) 20%,transparent);color:var(--c-id)}
 .pt-jug b svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
-.pt-ctrl{display:grid;grid-template-columns:repeat(8,1fr);gap:.4rem;margin-top:.2rem}
-.pt-ctrl button{display:grid;place-items:center;height:50px;border:0;border-radius:15px;background:var(--c-relleno);color:var(--c-tinta);touch-action:manipulation;transition:transform .15s,background .2s}
-.pt-ctrl button:active{transform:scale(.94)}
+/* arriba, las jugadas (‹ y › ocupan el doble); abajo, Stockfish, girar, silencio y jugada brillante */
+.pt-ctrl,.pt-fila,.pt-vec{display:flex;gap:.4rem .35rem;margin-top:.4rem}
+.pt-ctrl{margin-top:.2rem}
+/* los de un solo icono son cuadrados de 50 px; en teléfonos muy angostos ceden un poco, menos el de reproducir */
+.pt-ctrl button,.pt-mini{display:grid;place-items:center;flex:0 1 50px;min-width:0;height:50px;padding:0;border:0;border-radius:15px;background:var(--c-relleno);color:var(--c-tinta);touch-action:manipulation;transition:transform .15s,background .2s}
+.pt-ctrl :is(#b-ant,#b-sig){flex:1 1 100px}
+:is(.pt-ctrl button,.pt-mini):active{transform:scale(.94)}
 .pt-ctrl button:disabled{opacity:.35}
-.pt-ctrl svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.pt-ctrl .play{background:var(--c-tinta);color:var(--c-papel)}
+:is(.pt-ctrl,.pt-mini) svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pt-ctrl .play{flex:0 0 50px;background:var(--c-tinta);color:var(--c-papel)}
 .pt-ctrl .play .i-play{fill:currentColor}
 .pt-ctrl .play .i-pausa,.pt-ctrl .play.on .i-play,#b-sound .off,#b-sound.mudo .on{display:none}
 .pt-ctrl .play.on .i-pausa,#b-sound.mudo .off{display:block}
-.pt-ctrl.sin-clave{grid-template-columns:repeat(7,1fr)}
-.pt-ctrl .clave[hidden]{display:none}
-.pt-ctrl .clave .pt-bang{width:33px;height:33px}
-.pt-ctrl .clave[aria-pressed="true"]{background:color-mix(in srgb,var(--pt-agua) 26%,transparent)}
+.clave[hidden]{display:none}
+.clave .pt-bang{width:33px;height:33px}
+.clave[aria-pressed="true"]{background:color-mix(in srgb,var(--pt-agua) 26%,transparent)}
 
 /* Stockfish */
-.pt-fila{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.4rem;margin-top:.4rem}
+.pt-fila .pt-sf{flex:1 1 0}
+.pt-fila:has(.pt-vec){flex-wrap:wrap}
+.pt-vec{flex:1 0 100%;margin:0}
+.pt-vec .pt-ir{flex:1 1 0}
 .pt-ir{display:flex;align-items:center;justify-content:center;gap:.2rem;min-height:50px;padding:0 .8rem 0 .55rem;border:0;border-radius:15px;background:var(--c-sec-t);color:#6B2E0E;font-size:.95rem;font-weight:620;white-space:nowrap;touch-action:manipulation;transition:transform .15s,opacity .2s}
 .pt-ir:last-child{padding:0 .55rem 0 .8rem}
 .pt-ir:active{transform:scale(.96)}
@@ -184,7 +190,7 @@ html[data-modo="oscuro"] .pt-ir{background:color-mix(in srgb,var(--c-pt) 20%,tra
 .pt-nav{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .pt-nav .btn{justify-content:center;min-height:48px;font-weight:600}
 .pt-carta:focus-visible,.pt-fav:focus-visible,.pt-persona:focus-visible,.pt-partida button:focus-visible,.pt-volver:focus-visible,.pt-filtro button:focus-visible,.pt-poner:focus-visible,.pt-enlace:focus-visible{outline:2px solid var(--c-sec);outline-offset:2px}
-@media(hover:hover){.pt-carta:hover{transform:translateY(-2px);box-shadow:0 0 0 .5px var(--c-linea2),var(--c-s2)}.pt-persona:hover{background:var(--c-relleno)}.pt-ctrl button:not(.play):hover:not(:disabled){background:var(--c-relleno2)}}
+@media(hover:hover){.pt-carta:hover{transform:translateY(-2px);box-shadow:0 0 0 .5px var(--c-linea2),var(--c-s2)}.pt-persona:hover{background:var(--c-relleno)}:is(.pt-ctrl button:not(.play),.pt-mini):hover:not(:disabled){background:var(--c-relleno2)}}
 /* en el teléfono, los videos van justo debajo del tablero */
 @media(max-width:880px){.pt-partida .pt-video{order:-1}.pt-partida{grid-template-columns:minmax(0,1fr)}.pt-partida .sidecol{max-width:620px;width:100%;margin:0 auto}}
 @media(max-width:600px){
@@ -193,22 +199,16 @@ html[data-modo="oscuro"] .pt-ir{background:color-mix(in srgb,var(--c-pt) 20%,tra
   .pt-partida{padding:0 .35rem 2.500rem;gap:.9rem}
   .pt-partida .pt-volver{margin-left:.1rem}
   .en-partida .topbar .tabs,.en-partida .topbar .hdr-centro{display:none!important}
-  .pt-ctrl{gap:.3rem;padding:0 .15rem}
-  .pt-fila{gap:.3rem;padding:0 .15rem}
+  .pt-ctrl,.pt-fila{padding:0 .15rem}
   .pt-ficha{grid-template-columns:98px minmax(0,1fr)}
 }
-/* de pie, y en el teléfono también acostado: ‹ y › ocupan el doble; girar y sonido bajan junto a Stockfish */
-.pt-mandos{display:contents}
-@media(max-aspect-ratio:1/1),(max-width:880px){
-  .pt-mandos{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:.4rem .35rem;margin-top:.2rem;padding:0 .15rem}
-  .pt-mandos>*{display:contents}
-  .pt-mandos button{grid-column:span 2}
-  .pt-mandos :is(#b-ant,#b-sig){grid-column:span 4}
-  .pt-mandos #b-motor{grid-column:span 10}
-  .pt-mandos:has(.clave:not([hidden])) #b-motor{grid-column:span 8}
-  .pt-mandos .pt-ir{grid-column:span 7}
+/* en computadora, Anterior y Siguiente van en la misma fila que Stockfish */
+@media(min-width:881px) and (min-aspect-ratio:1/1){
+  .pt-fila:has(.pt-vec){flex-wrap:nowrap}
+  .pt-fila #b-motor{flex:1 0 max-content}
+  .pt-vec{flex:0 0 auto}
 }
-@media(prefers-reduced-motion:reduce){.pt-carta,.pt-ctrl button,.pt-poner i{transition:none}}
+@media(prefers-reduced-motion:reduce){.pt-carta,.pt-ctrl button,.pt-mini,.pt-poner i{transition:none}}
 /* en computadora, tablero, nombres y controles caben juntos en la pantalla */
 @media(min-width:881px){.pt-partida .boardcol{max-width:max(400px,min(620px,calc(100dvh - 235px)))}}
 @media(max-width:480px){#pt-orden{width:100%}#pt-orden button{flex:1 1 auto;padding:0 .3rem}}
