@@ -97,7 +97,7 @@ html[data-modo="oscuro"] .pt-ini.campeon{background:color-mix(in srgb,var(--c-id
 .pt-jug b{flex:0 0 auto;white-space:nowrap;display:inline-flex;align-items:center;gap:.25rem;margin-left:auto;padding:.25rem .65rem .25rem .5rem;border-radius:999px;background:var(--c-mant);color:#6B5000;font-size:.84rem;font-weight:640}
 html[data-modo="oscuro"] .pt-jug b{background:color-mix(in srgb,var(--c-id) 20%,transparent);color:var(--c-id)}
 .pt-jug b svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
-.pt-ctrl{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem;margin-top:.2rem}
+.pt-ctrl{display:grid;grid-template-columns:repeat(8,1fr);gap:.4rem;margin-top:.2rem}
 .pt-ctrl button{display:grid;place-items:center;height:50px;border:0;border-radius:15px;background:var(--c-relleno);color:var(--c-tinta);touch-action:manipulation;transition:transform .15s,background .2s}
 .pt-ctrl button:active{transform:scale(.94)}
 .pt-ctrl button:disabled{opacity:.35}
@@ -106,7 +106,7 @@ html[data-modo="oscuro"] .pt-jug b{background:color-mix(in srgb,var(--c-id) 20%,
 .pt-ctrl .play .i-play{fill:currentColor}
 .pt-ctrl .play .i-pausa,.pt-ctrl .play.on .i-play,#b-sound .off,#b-sound.mudo .on{display:none}
 .pt-ctrl .play.on .i-pausa,#b-sound.mudo .off{display:block}
-.pt-ctrl.sin-clave{grid-template-columns:repeat(6,1fr)}
+.pt-ctrl.sin-clave{grid-template-columns:repeat(7,1fr)}
 .pt-ctrl .clave[hidden]{display:none}
 .pt-ctrl .clave .pt-bang{width:33px;height:33px}
 .pt-ctrl .clave[aria-pressed="true"]{background:color-mix(in srgb,var(--pt-agua) 26%,transparent)}
@@ -196,6 +196,17 @@ html[data-modo="oscuro"] .pt-ir{background:color-mix(in srgb,var(--c-pt) 20%,tra
   .pt-ctrl{gap:.3rem;padding:0 .15rem}
   .pt-fila{gap:.3rem;padding:0 .15rem}
   .pt-ficha{grid-template-columns:98px minmax(0,1fr)}
+}
+/* de pie, y en el teléfono también acostado: ‹ y › ocupan el doble; girar y sonido bajan junto a Stockfish */
+.pt-mandos{display:contents}
+@media(max-aspect-ratio:1/1),(max-width:880px){
+  .pt-mandos{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:.4rem .35rem;margin-top:.2rem;padding:0 .15rem}
+  .pt-mandos>*{display:contents}
+  .pt-mandos button{grid-column:span 2}
+  .pt-mandos :is(#b-ant,#b-sig){grid-column:span 4}
+  .pt-mandos #b-motor{grid-column:span 10}
+  .pt-mandos:has(.clave:not([hidden])) #b-motor{grid-column:span 8}
+  .pt-mandos .pt-ir{grid-column:span 7}
 }
 @media(prefers-reduced-motion:reduce){.pt-carta,.pt-ctrl button,.pt-poner i{transition:none}}
 /* en computadora, tablero, nombres y controles caben juntos en la pantalla */

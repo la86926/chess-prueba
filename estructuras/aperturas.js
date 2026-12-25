@@ -204,7 +204,7 @@
   }
   /* los botones ‹ › nunca salen del apartado: al llegar al final se apagan */
   function seguir(d){if(lista[k+d])ir(k+d);}
-  function ir(n,sinAnimar){
+  function ir(n,sinAnimar,salto){
     const a=abierta;if(!a)return;
     const p=lista[n],antes=state.game.history(),deRama=V.soltar();state.sel=null;
     const mismo=(state.F||'')===p.F;state.F=p.F;
@@ -225,7 +225,7 @@
     marcarReyMate();if(state.game.in_checkmate())caeRey(paso);
     dibujar(p.d,estrella?2300:paso?420:180,quieto&&eraEsqueleto);
     pintarTexto(p);botones();if(state.freemode)V.pintarRama();
-    if(n===lista.length-1&&(n>0||sinAnimar!==true))terminado();
+    if(n===lista.length-1&&!salto&&(n>0||sinAnimar!==true))terminado();
   }
   function terminado(){
     if(!vistos.has(ap.id)){
@@ -238,6 +238,7 @@
     const r=V.rama();
     $('b-ini').disabled=$('b-ant').disabled=!r&&k===0;
     $('b-sig').disabled=r?r.n===r.m.length:k===lista.length-1;
+    $('b-fin').disabled=!r&&k===lista.length-1;
   }
 
   /* ---------- texto ---------- */
@@ -400,6 +401,7 @@
   $('pt-atras').onclick=volver;
   $('pt-visto').onclick=()=>{ESTUDIO.poner(abierta.id,!ESTUDIO.tiene(abierta.id));pintarEstudio();};
   $('b-ini').onclick=()=>{parar();ir(0,true);};
+  $('b-fin').onclick=()=>{parar();ir(lista.length-1,true,true);};
   $('b-flip').onclick=()=>{state.orient=state.orient==='w'?'b':'w';if(V.rama()){state.sinAnimacion=true;limpiar();renderBoard();marcarReyMate();}else ir(k,true);};
   window.addEventListener('storage',e=>{if(!e.key||e.key===CLAVE||e.key===CLAVE_FAV){if(abierta){pintarEstudio();pintarCorazones();}else pintarLista();}});
 

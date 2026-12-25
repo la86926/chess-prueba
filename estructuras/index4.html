@@ -19,7 +19,7 @@
 })();
 </script>
 <link rel="preload" href="partidas-datos.js?v=4" as="script">
-<link rel="preload" href="partidas.js?v=8" as="script">
+<link rel="preload" href="partidas.js?v=9" as="script">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0F1411">
@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="c17/fuentes.css?v=3">
 <link rel="stylesheet" href="c17/tokens.css?v=11">
 <link rel="stylesheet" href="c17/piel.css?v=16">
-<link rel="stylesheet" href="partidas.css?v=7">
+<link rel="stylesheet" href="partidas.css?v=8">
 <script src="c17/piel.js?v=9" defer></script>
 <script src="c17/fondos.js?v=5"></script>
 </head>
@@ -85,11 +85,13 @@
     <div class="pt-jug" id="pt-arriba"></div>
     <div class="frame"><div class="board" id="board"></div></div>
     <div class="pt-jug" id="pt-abajo"></div>
+    <div class="pt-mandos">
     <div class="pt-ctrl" role="group" aria-label="Controles de la partida">
       <button type="button" id="b-ini" aria-label="Al principio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M18 5l-8 7 8 7"/></svg></button>
       <button type="button" id="b-ant" aria-label="Jugada anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button type="button" id="b-play" class="play" aria-label="Reproducir"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg><svg class="i-pausa" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
       <button type="button" id="b-sig" aria-label="Jugada siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" id="b-fin" aria-label="Al final"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M6 5l8 7-8 7"/></svg></button>
       <button type="button" id="b-clave" class="clave" aria-label="Ver la jugada brillante"></button>
       <button type="button" id="b-flip" aria-label="Girar el tablero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 4L4 8M7 4l3 4M17 20V4M17 20l3-4M17 20l-3-4"/></svg></button>
       <button type="button" id="b-sound" aria-label="Sonido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.3 6a8.6 8.6 0 0 1 0 12"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
@@ -98,6 +100,7 @@
       <button type="button" class="pt-sf" id="b-motor" aria-pressed="false" aria-controls="engine-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="15" height="15" rx="2.6"/><rect x="8.4" y="8.4" width="7.2" height="7.2" rx="1.2"/><path d="M6.5 1.5v3M9.3 1.5v3M12 1.5v3M14.7 1.5v3M17.5 1.5v3M6.5 19.5v3M9.3 19.5v3M12 19.5v3M14.7 19.5v3M17.5 19.5v3M1.5 6.5h3M1.5 9.3h3M1.5 12h3M1.5 14.7h3M1.5 17.5h3M19.5 6.5h3M19.5 9.3h3M19.5 12h3M19.5 14.7h3M19.5 17.5h3"/></svg>Stockfish</button>
       <button type="button" class="pt-ir" data-ir="previa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Anterior</button>
       <button type="button" class="pt-ir" data-ir="proxima">Siguiente<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
     </div>
     <div class="pt-motor" id="engine-box" hidden>
       <b id="eng-eval">—</b><div id="eng-line"></div>
@@ -137,7 +140,7 @@
 <script src="aa-datos.js?v=20261224-estructuras"></script>
 <script src="partidas-datos.js?v=4"></script>
 <script src="pt-comun.js?v=2"></script>
-<script src="partidas.js?v=8"></script>
+<script src="partidas.js?v=9"></script>
 <script src="pc-sistema.js?v=2"></script>
 <script>partidasListas();</script>
 </body>
