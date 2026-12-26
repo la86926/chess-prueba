@@ -576,13 +576,14 @@ function pedirCoronacion(from,to){
 /* ---------- jaque mate: el rey cae (en todas las secciones) ----------
    renderBoard llama a marcarReyMate en cada dibujo. La caída se ve una sola vez al llegar al mate; si el tablero
    se vuelve a dibujar (girar, Stockfish…), sigue por donde iba o el rey se queda tumbado. */
-const REY_CAE=770,REY_QUIETO=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
-/* e: la pieza · espera: ms antes de caer · llevaba: ms que ya pasaron */
+const REY_CAE=430,REY_QUIETO=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+/* como una pieza de verdad: arranca lenta, golpea a los 280 ms y rebota apenas
+   e: la pieza · espera: ms antes de caer · llevaba: ms que ya pasaron */
 function tumbarRey(e,espera,llevaba){
   e.style.transform='rotate(80deg)';
   if(e.getAnimations)e.getAnimations().forEach(a=>{if(a.id==='rey-cae')a.cancel();});
   if(!e.animate||REY_QUIETO.matches||llevaba>=espera+REY_CAE)return;
-  const a=e.animate([{transform:'rotate(0deg)'},{transform:'rotate(82deg)',offset:.64},{transform:'rotate(74deg)',offset:.82},{transform:'rotate(80deg)'}],{id:'rey-cae',delay:espera,duration:REY_CAE,easing:'ease-in',fill:'backwards'});
+  const a=e.animate([{transform:'rotate(0deg)',easing:'cubic-bezier(.32,0,.67,0)'},{transform:'rotate(82deg)',offset:.65,easing:'ease-out'},{transform:'rotate(76deg)',offset:.81,easing:'ease-in'},{transform:'rotate(80deg)'}],{id:'rey-cae',delay:espera,duration:REY_CAE,fill:'backwards'});
   if(llevaba>0)a.currentTime=llevaba;
 }
 /* con «espera» la caída empieza de nuevo: la usan las animaciones que van antes («!!» y las escenas de Aprende) */
