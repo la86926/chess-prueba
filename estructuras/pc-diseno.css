@@ -1490,3 +1490,4 @@ header.topbar.topbar-anim{overflow:hidden}
 @keyframes pcTocaIzq{0%,62%,94%,100%{background:rgba(20,24,34,.44)}72%,82%{background:rgba(20,24,34,.12)}}
 @keyframes pcMano{0%,12%{left:75%;transform:none}20%{left:75%;transform:scale(.84)}30%,42%{left:75%;transform:none}60%{left:25%;transform:none}68%{left:25%;transform:scale(.84)}78%,90%{left:25%;transform:none}100%{left:75%;transform:none}}
 @media(prefers-reduced-motion:reduce){.pc-lados .mano{display:none}.pc-lados>div{animation:none!important}}
+body:has(.aa-tour.open) .pc-lados{display:none}

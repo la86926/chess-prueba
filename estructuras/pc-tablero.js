@@ -406,6 +406,7 @@ function ensenarLados(){
   clearTimeout(ladoEspera);
   try{if(localStorage.getItem(LADO_VISTO))return;}catch(e){return;}
   ladoEspera=setTimeout(()=>{
+    if(document.querySelector('.aa-tour.open,.cine-letrero')){clearTimeout(ladoEspera);ladoEspera=setTimeout(ensenarLados,1500);return;} /* espera a que termine el recorrido o el rótulo */
     if(!LADOS.vale()||!boardEl.offsetWidth||document.hidden||document.querySelector('.pc-lados,.modal-bg.open,.pc-panel.open,.ap-mano'))return;
     try{const P=window.parent;if(P!==window&&P.PCTutorial&&P.PCTutorial.abierto())return;}catch(e){}
     const c=document.createElement('div'),f=boardEl.offsetParent||document.body;c.className='pc-lados';c.setAttribute('aria-hidden','true');
