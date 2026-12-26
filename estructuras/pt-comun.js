@@ -85,6 +85,7 @@ const PT=(function(){
     an(gr,[{opacity:0,transform:C+'scale(0) rotate(-35deg)'},{opacity:1,transform:C+'scale(1.220) rotate(7deg)',offset:.17},{opacity:1,transform:C+'scale(.94) rotate(-3deg)',offset:.26},{opacity:1,transform:C+'scale(1) rotate(0deg)',offset:.34},{opacity:1,transform:C+'scale(1.050) rotate(0deg)',offset:.72},{opacity:1,transform:'translate(calc(-50% + '+fx+'px),calc(-50% + '+fy+'px)) scale('+fin+')'}],{duration:1500,delay:VUELO+60,easing:'cubic-bezier(.35,.1,.25,1)'});
     an(sello,[{opacity:0},{opacity:0,offset:.99},{opacity:1}],{duration:VUELO+1540});
     boardEl.appendChild(s.capa);
+    if(state.game.in_checkmate())caerRey(1700); /* si es mate, el rey cae cuando se apaga el brillo */
     cuando(VUELO-20,()=>{suena();campanas();});
     cuando(VUELO+140,()=>{pieza.style.visibility='';s.capa.querySelectorAll('.pt-vuela').forEach(e=>e.remove());an(pieza,[{transform:'scale(1)'},{transform:'scale(1.180)',offset:.35},{transform:'scale(1)'}],{duration:420,easing:'ease-out',fill:'none'});});
     cuando(2420,apagar);
@@ -124,7 +125,7 @@ const PT=(function(){
     if(!n&&!sig){o.reponer();return;}
     state.sel=null;state.game=o.nuevo?o.nuevo(o.F()):new Chess();o.hechas().forEach(s=>state.game.move(s));
     let u;for(let i=0;i<n;i++)u=state.game.move(rama.m[i]);
-    renderBoard();marcarReyMate();if(sig){if(u.captured)sndCapture();else sndMove();}
+    renderBoard();if(sig){if(u.captured)sndCapture();else sndMove();}
     pintarRama();o.pintar();
   }
   function jugar(from,to,promotion){

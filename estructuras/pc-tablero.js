@@ -211,6 +211,7 @@ function renderBoard(){
     dibujarPremoveVisual(state.premove.from, state.premove.to);
   }
   pintarFlechas();
+  marcarReyMate();
   if(state.freemode) analizarPosicion();
 }
 function cellOf(sq){return boardEl.querySelector('.sq[data-sq="'+sq+'"]');}
@@ -572,7 +573,30 @@ function pedirCoronacion(from,to){
     }
   };
 }
+/* ---------- jaque mate: el rey cae (en todas las secciones) ----------
+   renderBoard llama a marcarReyMate en cada dibujo. La caída se ve una sola vez al llegar al mate; si el tablero
+   se vuelve a dibujar (girar, Stockfish…), sigue por donde iba o el rey se queda tumbado. */
+const REY_CAE=770,REY_QUIETO=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+/* e: la pieza · espera: ms antes de caer · llevaba: ms que ya pasaron */
+function tumbarRey(e,espera,llevaba){
+  e.style.transform='rotate(80deg)';
+  if(e.getAnimations)e.getAnimations().forEach(a=>{if(a.id==='rey-cae')a.cancel();});
+  if(!e.animate||REY_QUIETO.matches||llevaba>=espera+REY_CAE)return;
+  const a=e.animate([{transform:'rotate(0deg)'},{transform:'rotate(82deg)',offset:.64},{transform:'rotate(74deg)',offset:.82},{transform:'rotate(80deg)'}],{id:'rey-cae',delay:espera,duration:REY_CAE,easing:'ease-in',fill:'backwards'});
+  if(llevaba>0)a.currentTime=llevaba;
+}
+/* con «espera» la caída empieza de nuevo: la usan las animaciones que van antes («!!» y las escenas de Aprende) */
+function caerRey(espera){
+  if(!state.game.in_checkmate()){state.caida=null;return;}
+  const fen=state.game.fen(),ya=performance.now(),turno=state.game.turn();
+  if(espera!==undefined||!state.caida||state.caida.fen!==fen)state.caida={fen:fen,t:ya,espera:espera===undefined?(state.mover?560:330):espera};
+  boardEl.querySelectorAll('.sq').forEach(c=>{
+    const p=state.game.get(c.dataset.sq),e=c.querySelector('.pc');
+    if(e&&p&&p.type==='k'&&p.color===turno){e.style.transition='none';tumbarRey(e,state.caida.espera,ya-state.caida.t);}
+  });
+}
 function marcarReyMate(){
+  caerRey();
   if(!state.game.in_checkmate()) return;
   const color=state.game.turn();
   const b=state.game.board();

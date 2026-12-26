@@ -330,7 +330,9 @@ html[data-fondo] .mi-id-btn[data-modo="crear"]{background:color-mix(in srgb,var(
 .drawer-tuto{color:var(--c-acento-t)}
 
 /* ---------- actualización y cambios de la versión ---------- */
-.version-grupo{padding:5px}
+/* la versión va al final, debajo de «Cambios de la versión»; con una actualización pendiente, el aviso pasa delante */
+.version-grupo{display:flex;flex-direction:column;padding:5px}
+.version-grupo.hay .c-cambios{order:1}
 .c-act,.c-cambios{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:17px;background:transparent;color:var(--c-tinta);font-family:var(--c-ft);text-align:left}
 .c-act-txt{flex:1;min-width:0}
 .c-act b,.c-cambios b{font-weight:620;font-size:1rem;letter-spacing:-.012em;line-height:1.2}
@@ -344,8 +346,9 @@ html[data-fondo] .mi-id-btn[data-modo="crear"]{background:color-mix(in srgb,var(
 .version-grupo.hay{background:linear-gradient(120deg,color-mix(in srgb,var(--c-lila) 55%,var(--c-sup)),color-mix(in srgb,var(--c-cielo) 55%,var(--c-sup)));animation:cBrillo 2.6s ease-in-out infinite}
 html[data-modo="oscuro"] .version-grupo.hay{background:linear-gradient(120deg,color-mix(in srgb,var(--c-pc2) 22%,var(--c-sup)),color-mix(in srgb,var(--c-pc1) 18%,var(--c-sup)))}
 @keyframes cBrillo{0%,100%{box-shadow:0 0 0 .5px var(--c-linea),0 0 0 0 color-mix(in srgb,var(--c-acento) 0%,transparent)}50%{box-shadow:0 0 0 .5px var(--c-linea),0 0 0 5px color-mix(in srgb,var(--c-acento) 20%,transparent)}}
-.c-cambios{position:relative;min-height:44px;cursor:pointer;transition:background .25s var(--c-suave)}
-.c-cambios:before{content:"";position:absolute;left:12px;right:12px;top:0;height:.5px;background:var(--c-linea2)}
+.c-act,.c-cambios{position:relative}
+.c-cambios{min-height:44px;cursor:pointer;transition:background .25s var(--c-suave)}
+.version-grupo:not(.hay) .c-act:before,.version-grupo.hay .c-cambios:before{content:"";position:absolute;left:12px;right:12px;top:0;height:.5px;background:var(--c-linea2)}
 .c-cambios:hover{background:var(--c-relleno)}
 .c-cambios b{flex:1}
 .c-cambios i{font-style:normal;font-size:.72rem;font-weight:650;color:var(--c-acento-t);display:none}

@@ -292,7 +292,6 @@ window.PCEscena=(function(){
     if(mv.captured){estallido(mv.to,col,12,o.t);return 260;}
     return 0;
   }
-  function caeRey(q,t){const c=cellOf(q),p=c&&c.querySelector('.pc');if(p)anima(p,[{transform:'none'},{transform:'rotate(82deg)',offset:.62},{transform:'rotate(74deg)',offset:.8},{transform:'rotate(80deg)'}],{delay:t,duration:760,easing:'ease-in',fill:'forwards'});}
 
   /* ---------- la escena completa ----------
      o: flechas, marcas, anima, velocidad, heroe (color de quien aprende), jugada (la que se acaba de hacer),
@@ -350,7 +349,7 @@ window.PCEscena=(function(){
       if(an)t+=pausa;
     });
     M.filter(m=>!usadas.has(m)).forEach(m=>{const ms=marca(m,Object.assign({},B,{t:t}));if(an)t+=ms*(m[1]==='bloqueada'?.75:.9);});
-    if(an&&o.completar&&state.game.in_checkmate())caeRey(rey(state.game.turn()),t+320*k);
+    if(an&&o.completar&&state.game.in_checkmate())caerRey(t+320*k);
     if(an&&F.length+M.length&&!F.some(f=>f[2]==='cuadrado')&&involucradas.size<34)foco([...involucradas],t+900*k);
     return an?t+(state.game.in_checkmate()?1000:300):0;
   }

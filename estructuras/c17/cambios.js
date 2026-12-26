@@ -1,6 +1,8 @@
 /* Chess de L · cambios de cada versión, de la más nueva a la más antigua.
    En cada versión nueva se agrega una entrada aquí y se repite en version.json («novedades»). */
 window.C17_CAMBIOS=[
+  {v:'2.0.40',f:'26 dic 2026',c:["Corrección de errores"]},
+  {v:'2.0.39',f:'26 dic 2026',c:["Mejores explicaciones en Las mejores partidas, Aperturas y Estructuras: ahora dicen el porqué de cada jugada importante", "Los planes se animan en el tablero y las explicaciones se escriben solas", "En Estructuras, solo quedan los peones y las piezas del plan", "Corrección de errores"]},
   {v:'2.0.38',f:'25 dic 2026',c:['Corrección de errores']},
   {v:'2.0.37',f:'25 dic 2026',c:['Corrección de errores']},
   {v:'2.0.36',f:'24 dic 2026',c:['Corrección de errores']},

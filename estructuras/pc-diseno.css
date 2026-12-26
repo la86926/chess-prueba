@@ -1463,3 +1463,10 @@ header.topbar.topbar-anim{overflow:hidden}
 /* el hueco del botón de menú solo se anima durante la persiana (al cargar o con movimiento reducido, sin animación):
    al plegar se aparta pronto, antes de que el título suba; al desplegar espera a que la barra haya bajado */
 /* (el hueco cambia de golpe y el título se desliza con transform desde aplicarBanner: nada se recalcula en cada fotograma) */
+/* teléfonos: con ◀ ▶ a la vista, la fila Reiniciar–Stockfish–Flechas se estrecha para no empujar el tablero */
+@media(max-width:430px){
+  div:has(>#b-ana-prev[style*="display: flex"]){gap:.3rem!important}
+  div:has(>#b-ana-prev[style*="display: flex"])>.btn{min-width:0;padding-inline:.15rem!important;gap:.22rem;font-size:.8rem!important}
+  div:has(>#b-ana-prev[style*="display: flex"])>:is(#b-ana-prev,#b-ana-next){flex:0 0 2.2rem!important}
+}
+@media(max-width:374px){div:has(>#b-ana-prev[style*="display: flex"])>:is(#b-reset,#b-edit,#b-anotar) svg{display:none}}

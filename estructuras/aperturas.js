@@ -241,7 +241,6 @@
     if(!paso&&!atras&&!quieto&&!CALMA.matches&&boardEl.animate)D.seguir(boardEl.animate([{opacity:.25,transform:'scale(.985)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'}));
     const suena=()=>{if(p.h[p.h.length-1].includes('x'))sndCapture();else sndMove();};
     if(estrella)brillar(suena);else{if(paso)suena();signo(p.s,paso);}
-    marcarReyMate();if(state.game.in_checkmate())caeRey(paso);
     piezas(soloPeones?p.d||'':null,antesFuera,igual?120:420);
     const entra=soloPeones&&!(cadenas&&k>0);
     if(soloPeones){boardEl.querySelectorAll('.sq.last').forEach(e=>e.classList.remove('last'));esqueleto(entra,ap.c!=='o',antesFuera.size?150:900);}else if(cadenas)borrarCadenas(cadenas);
@@ -334,11 +333,6 @@
       if(soundOn){beep(196,.28,.05,'triangle');if(s==='??')setTimeout(()=>beep(139,.4,.06,'triangle'),130);}
     });
   }
-  function caeRey(recien){
-    if(!recien)return;const t=state.game.turn();
-    const c=[...boardEl.querySelectorAll('.sq')].find(e=>{const p=state.game.get(e.dataset.sq);return p&&p.type==='k'&&p.color===t;}),r=c&&c.querySelector('.pc');
-    if(r)anima(r,[{transform:'rotate(0)'},{transform:'rotate(0)',offset:.3},{transform:'rotate(82deg)',offset:.75},{transform:'rotate(74deg)',offset:.87},{transform:'rotate(80deg)'}],{duration:1100,easing:'ease-in',fill:'forwards'});
-  }
 
   /* ---------- reproducir el apartado: se detiene al acabarlo ---------- */
   function parar(){clearTimeout(reloj);reloj=null;pintarPlay();}
@@ -387,7 +381,7 @@
   $('pt-visto').onclick=()=>{ESTUDIO.poner(abierta.id,!ESTUDIO.tiene(abierta.id));pintarEstudio();};
   $('b-ini').onclick=()=>{parar();ir(0,true);};
   $('b-fin').onclick=()=>{parar();ir(lista.length-1,true,true);};
-  $('b-flip').onclick=()=>{state.orient=state.orient==='w'?'b':'w';if(V.rama()){state.sinAnimacion=true;limpiar();renderBoard();marcarReyMate();}else ir(k,true);};
+  $('b-flip').onclick=()=>{state.orient=state.orient==='w'?'b':'w';if(V.rama()){state.sinAnimacion=true;limpiar();renderBoard();}else ir(k,true);};
   window.addEventListener('storage',e=>{if(!e.key||e.key===CLAVE||e.key===CLAVE_FAV){if(abierta){pintarEstudio();pintarCorazones();}else pintarLista();}});
 
   function total(){$('pt-total').textContent=TODAS.length+' '+SECCION.total;}
