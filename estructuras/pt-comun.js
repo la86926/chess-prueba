@@ -178,11 +178,11 @@ const PT=(function(){
     else if(t==='ArrowLeft'){e.preventDefault();avanzar(-1);}
     else if(t===' '&&!(e.target.closest&&e.target.closest('button,a'))){e.preventDefault();o.tocar();}
   });
-  /* deslizar sobre el tablero: jugada anterior o siguiente (con Stockfish encendido, se mueven las piezas) */
-  let x0=null;
-  boardEl.addEventListener('pointerdown',e=>{if(state.freemode){x0=null;tocarCasilla(e);}else x0=e.clientX;});
-  boardEl.addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)<8){o.parar();o.seguir(e.clientX>boardEl.getBoundingClientRect().left+boardEl.offsetWidth/2?1:-1);}else if(Math.abs(d)>36){o.parar();o.seguir(d<0?1:-1);}});
-  boardEl.addEventListener('pointercancel',()=>{x0=null;});
+  /* tocar o deslizar sobre el tablero: jugada anterior o siguiente (con Stockfish encendido, se mueven las piezas) */
+  LADOS.vale=()=>!state.freemode&&o.abierto();
+  LADOS.paso=d=>{const f=state.game.fen();o.parar();o.seguir(d);return state.game.fen()!==f;};
+  ladosTablero(boardEl,LADOS);
+  boardEl.addEventListener('pointerdown',e=>{if(state.freemode)tocarCasilla(e);});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')o.parar();});
   return {prender:prender,avanzar:avanzar,pintarRama:pintarRama,soltar(){const h=!!rama;rama=null;return h;},rama:()=>rama,suelta:()=>suelta};
   }

@@ -41,6 +41,7 @@ function saveSolved(){
   try{localStorage.setItem(PC_CLAVE+'solved',JSON.stringify([...solved]));}catch(e){}
 }
 
+ladosTablero(boardEl,LADOS);
 boardEl.addEventListener('pointerdown',e=>{
   const cell=e.target.closest('.sq'); if(!cell)return;
   const sq=cell.dataset.sq;
@@ -219,8 +220,8 @@ $('movelist').addEventListener('click',e=>{
   verJugadaLive(ptr);
 });
 
-$('b-ana-prev').onclick=()=>irAJugada(state.anaPtr-1);
-$('b-ana-next').onclick=()=>irAJugada(state.anaPtr+1);
+$('b-ana-prev').onclick=()=>pasoVista(-1);
+$('b-ana-next').onclick=()=>pasoVista(1);
 
 $('b-hint').onclick=()=>{
   if(state.freemode||state.step>=state.uci.length)return;
@@ -238,7 +239,7 @@ let reproduciendoSolucion=false;
 $('b-sol').onclick=()=>{
   $('expl').open=true;
   if(reproduciendoSolucion){
-    detenerSolucion();
+    detenerSolucion();state.solPausada=true;
     setStatus('idle','Solución pausada. Puedes continuarla con Solución.');
     return;
   }
@@ -811,21 +812,11 @@ document.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
 
   if(e.key==='ArrowRight'){
-    if(state.freemode){
-      e.preventDefault();
-      if(state.anaMoves) irAJugada(state.anaPtr+1);
-    }else{
-      go(1);
-    }
+    if(flechaVista(1))e.preventDefault();else go(1);
   }
 
   else if(e.key==='ArrowLeft'){
-    if(state.freemode){
-      e.preventDefault();
-      if(state.anaMoves) irAJugada(state.anaPtr-1);
-    }else{
-      go(-1);
-    }
+    if(flechaVista(-1))e.preventDefault();else go(-1);
   }
 
   else if(k==='h'){$('b-hint').click();}

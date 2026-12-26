@@ -1,8 +1,8 @@
 /* Escenas animadas sobre el tablero (ver pc-escena.js) */
 :root{--es-tuya:#12A07F;--es-rival:#E2502F;--es-def:#3B78E0;--es-clave:#7458E8;--es-aviso:#D98412;--es-gris:#80828C;--es-oro:#F2B632}
 .es-capa{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.es-bajo{z-index:1}.es-foco{z-index:6}.es-alto{z-index:8}.es-traza{z-index:1}
-.es-foco .v{fill:#0B1030;opacity:.25}
+.es-bajo{z-index:1}.es-foco{z-index:6}.es-alto{z-index:8}
+.es-foco .v{fill:#0B1030;opacity:.4}
 .es-mira{fill:none;stroke-width:.085;stroke-linecap:round}
 .es-mira.late{animation:es-late 1.5s ease-in-out .9s infinite;transform-box:fill-box;transform-origin:center}
 .es-casilla{fill-opacity:.26;stroke-width:.075}
@@ -23,13 +23,12 @@
 .es-diagonal{fill:none;stroke-width:.13;stroke-linecap:round}
 .es-lado{stroke-width:.1}
 .es-area{fill-opacity:.17}
-.es-guia{fill:none;stroke-width:.09;stroke-linecap:round;stroke-dasharray:.01 .26;opacity:.75;animation:es-marcha 1.1s linear infinite}
-.es-bola circle:first-child{animation:es-late 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-.es-mano{position:absolute;width:0;height:0;z-index:12;pointer-events:none}
-.es-mano svg{position:absolute;left:-10px;top:-2px;width:54px;height:54px;fill:#fff;stroke:#1C1B22;stroke-width:2;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
-.es-mano.abajo svg{transform:rotate(180deg);transform-origin:25px 9px;left:-25px;top:-9px}
-.es-trazando,.es-trazando .sq,.es-trazando .sq .pc{touch-action:none!important;cursor:grab}
 @keyframes es-late{0%,100%{transform:none;opacity:1}50%{transform:scale(1.09);opacity:.72}}
 @keyframes es-onda{0%{transform:scale(.55);opacity:.95}100%{transform:scale(1.55);opacity:0}}
 @keyframes es-marcha{to{stroke-dashoffset:-.5}}
 @media(prefers-reduced-motion:reduce){.es-capa *,.es-mano svg{animation:none!important}}
+
+/* energía que corre por las flechas */
+.es-energia{fill:none;stroke:#fff;stroke-width:.05;stroke-linecap:round;stroke-dasharray:.16 .42;opacity:.9;animation:es-corre .75s linear infinite}
+@keyframes es-corre{to{stroke-dashoffset:-.58}}
+@media(prefers-reduced-motion:reduce){.es-energia{display:none}}

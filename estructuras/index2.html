@@ -20,9 +20,9 @@
 </script>
 <link rel="preload" href="pc-base.css?v=1" as="style">
 <link rel="preload" href="pc-posicional.css?v=1" as="style">
-<link rel="preload" href="pc-diseno.css?v=2" as="style">
+<link rel="preload" href="pc-diseno.css?v=3" as="style">
 <link rel="preload" href="pc-ajedrez.js?v=1" as="script">
-<link rel="preload" href="pc-tablero.js?v=9" as="script">
+<link rel="preload" href="pc-tablero.js?v=10" as="script">
 <link rel="preload" href="pc-sistema.js?v=2" as="script">
 <!-- la piel se pide desde el principio, en paralelo con la página -->
 <link rel="preload" href="c17/tokens.css?v=11" as="style">
@@ -46,7 +46,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="c17/apple-touch-icon.png">
 <link rel="stylesheet" href="pc-base.css?v=1">
 <link rel="stylesheet" href="pc-posicional.css?v=1">
-<link rel="stylesheet" href="pc-diseno.css?v=2">
+<link rel="stylesheet" href="pc-diseno.css?v=3">
 
 <style id="pc-android-bridge-style">
 .pc-io-bg{
@@ -238,12 +238,13 @@
 
   <h2><span class="k">02</span> Pista, solución y reinicio</h2>
   <p><strong>Pista</strong> (💡) resalta la casilla de la pieza que debe mover. <strong>Solución</strong> reproduce la línea completa. <strong>Explicación</strong> abre una lectura posicional construida localmente desde el FEN y la línea del ejercicio, sin perder el estado del tablero. <strong>Reiniciar</strong> devuelve el ejercicio a la posición inicial y <strong>Girar</strong> cambia la orientación.</p>
+  <p>Cuando ves la solución o ya resolviste, <strong>toca el lado derecho del tablero</strong> para avanzar una jugada y <strong>el izquierdo</strong> para retroceder. También sirven los botones y las flechas del teclado. Para mover las piezas a tu gusto, enciende <strong>Stockfish</strong>.</p>
 
     <h2><span class="k">03</span> Analiza y comparte</h2>
   <p><strong>Stockfish</strong> (el chip) enciende el motor de ajedrez: solo entonces aparecen la evaluación de la posición y la mejor línea. <strong>Flechas</strong> te deja dibujar flechas sobre el tablero. <strong>Compartir</strong> envía la imagen del ejercicio con su enlace: quien lo toque llega directo a ese ejercicio. El parlante activa o silencia el sonido y <strong>Ocultar</strong> esconde el encabezado de arriba para que el tablero tenga más espacio (<strong>Mostrar</strong> lo vuelve a poner).</p>
 
   <h2><span class="k">04</span> Navega y filtra</h2>
-  <p>Avanza con <span class="kbd">◂</span> y <span class="kbd">▸</span>, salta a cualquier número, o filtra por nivel: <strong>Fácil</strong> (1–339), <strong>Intermedio</strong> (340–739) y <strong>Avanzado</strong> (740–1000). También puedes usar el teclado: flechas <span class="kbd">←</span> <span class="kbd">→</span> para cambiar de ejercicio, <span class="kbd">H</span> para pista, <span class="kbd">S</span> solución, <span class="kbd">R</span> reiniciar, <span class="kbd">F</span> girar, <span class="kbd">E</span> explicación.</p>
+  <p>Avanza con <span class="kbd">◂</span> y <span class="kbd">▸</span>, salta a cualquier número, o filtra por nivel: <strong>Fácil</strong> (1–339), <strong>Intermedio</strong> (340–739) y <strong>Avanzado</strong> (740–1000). También puedes usar el teclado: flechas <span class="kbd">←</span> <span class="kbd">→</span> para recorrer las jugadas o, si no hay ninguna, cambiar de ejercicio, <span class="kbd">H</span> para pista, <span class="kbd">S</span> solución, <span class="kbd">R</span> reiniciar, <span class="kbd">F</span> girar, <span class="kbd">E</span> explicación.</p>
 
   <h2><span class="k">05</span> Tu progreso se guarda</h2>
   <p>Cada ejercicio resuelto queda guardado y, cuando vuelves, continúas en el ejercicio donde te quedaste en ese dispositivo. Con tu <strong>ID</strong> (en «Mi ID», en el menú) tu avance se guarda en la nube: entra con el mismo ID en otro dispositivo y recuperas tus ejercicios resueltos. También puedes <strong>exportar</strong> una copia de tu progreso a un archivo e <strong>importarla</strong> después. Los ejercicios que falles vuelven solos cuando toca repasarlos (mira la pestaña <strong>Método</strong>).</p>
@@ -450,7 +451,7 @@
 >
 
 <script src="pc-ajedrez.js?v=1"></script>
-<script src="pc-tablero.js?v=9"></script>
+<script src="pc-tablero.js?v=10"></script>
 <script src="pc-motor.js?v=1"></script>
 <script src="pc2-ejercicios.js?v=3"></script>
 <script>
@@ -492,6 +493,7 @@ function saveSolved(){
   try{localStorage.setItem('wp2_solved',JSON.stringify([...solved]));}catch(e){}
 }
 
+ladosTablero(boardEl,LADOS);
 boardEl.addEventListener('pointerdown',e=>{
   const cell=e.target.closest('.sq'); if(!cell)return;
   const sq=cell.dataset.sq;
@@ -670,8 +672,8 @@ $('movelist').addEventListener('click',e=>{
   verJugadaLive(ptr);
 });
 
-$('b-ana-prev').onclick=()=>irAJugada(state.anaPtr-1);
-$('b-ana-next').onclick=()=>irAJugada(state.anaPtr+1);
+$('b-ana-prev').onclick=()=>pasoVista(-1);
+$('b-ana-next').onclick=()=>pasoVista(1);
 
 $('b-hint').onclick=()=>{
   if(state.freemode||state.step>=state.uci.length)return;
@@ -689,7 +691,7 @@ let reproduciendoSolucion=false;
 $('b-sol').onclick=()=>{
   $('expl').open=true;
   if(reproduciendoSolucion){
-    detenerSolucion();
+    detenerSolucion();state.solPausada=true;
     setStatus('idle','Solución pausada. Puedes continuarla con Solución.');
     return;
   }
@@ -1244,21 +1246,11 @@ document.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
 
   if(e.key==='ArrowRight'){
-    if(state.freemode){
-      e.preventDefault();
-      if(state.anaMoves) irAJugada(state.anaPtr+1);
-    }else{
-      go(1);
-    }
+    if(flechaVista(1))e.preventDefault();else go(1);
   }
 
   else if(e.key==='ArrowLeft'){
-    if(state.freemode){
-      e.preventDefault();
-      if(state.anaMoves) irAJugada(state.anaPtr-1);
-    }else{
-      go(-1);
-    }
+    if(flechaVista(-1))e.preventDefault();else go(-1);
   }
 
   else if(k==='h'){$('b-hint').click();}
@@ -1403,7 +1395,7 @@ $('b-engine').onclick=()=>{
 </script>
 
 <script>window.PC_EXPLICA_TEXTOS="pc2-explica-datos.js?v=2";</script>
-<script src="pc-explica.js?v=3"></script>
+<script src="pc-explica.js?v=4"></script>
 <script src="pc-plan.js?v=1"></script>
 <script>pcPlan.pintar();</script>
 <script src="pc-sistema.js?v=2"></script>

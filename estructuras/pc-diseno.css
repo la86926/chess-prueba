@@ -1470,3 +1470,23 @@ header.topbar.topbar-anim{overflow:hidden}
   div:has(>#b-ana-prev[style*="display: flex"])>:is(#b-ana-prev,#b-ana-next){flex:0 0 2.2rem!important}
 }
 @media(max-width:374px){div:has(>#b-ana-prev[style*="display: flex"])>:is(#b-reset,#b-edit,#b-anotar) svg{display:none}}
+
+/* tocar los lados del tablero: la flecha que confirma el toque y la mano que lo enseña la primera vez */
+.pc-lado{position:absolute;top:0;bottom:0;width:26%;z-index:30;display:grid;place-items:center;pointer-events:none;animation:pcLado .4s ease-out both}
+.pc-lado.der{right:0;background:linear-gradient(90deg,transparent,rgba(20,24,34,.2))}
+.pc-lado.izq{left:0;background:linear-gradient(270deg,transparent,rgba(20,24,34,.2))}
+.pc-lado svg,.pc-lados>div svg{width:44px;height:44px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
+.pc-lado.izq svg,.pc-lados>.izq svg{transform:scaleX(-1)}
+@keyframes pcLado{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+.pc-lados{position:absolute;z-index:40;display:grid;grid-template-columns:1fr 1fr;pointer-events:none;overflow:hidden;border-radius:10px;animation:pcLados 5.2s ease both}
+.pc-lados>div{display:grid;place-content:center;justify-items:center;gap:.3rem;color:#fff;background:rgba(20,24,34,.44)}
+.pc-lados>.izq{border-right:2px dashed rgba(255,255,255,.55)}
+.pc-lados b{font-weight:680;font-size:1.05rem;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.pc-lados>.der{animation:pcTocaDer 2.6s ease-in-out 2}
+.pc-lados>.izq{animation:pcTocaIzq 2.6s ease-in-out 2}
+.pc-lados .mano{position:absolute;left:0;top:62%;width:54px;height:54px;margin-left:-20px;fill:#fff;stroke:#1b1d25;stroke-width:1.3;stroke-linejoin:round;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4));animation:pcMano 2.6s ease-in-out 2 both}
+@keyframes pcLados{0%{opacity:0}6%,92%{opacity:1}100%{opacity:0}}
+@keyframes pcTocaDer{0%,14%,46%,100%{background:rgba(20,24,34,.44)}24%,34%{background:rgba(20,24,34,.12)}}
+@keyframes pcTocaIzq{0%,62%,94%,100%{background:rgba(20,24,34,.44)}72%,82%{background:rgba(20,24,34,.12)}}
+@keyframes pcMano{0%,12%{left:75%;transform:none}20%{left:75%;transform:scale(.84)}30%,42%{left:75%;transform:none}60%{left:25%;transform:none}68%{left:25%;transform:scale(.84)}78%,90%{left:25%;transform:none}100%{left:75%;transform:none}}
+@media(prefers-reduced-motion:reduce){.pc-lados .mano{display:none}.pc-lados>div{animation:none!important}}

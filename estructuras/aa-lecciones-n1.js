@@ -674,7 +674,7 @@ L['N1-036']={
   descubre:{fen:'8/8/8/8/1P6/5k2/8/K7 b - - 0 1',di:'Juegan las negras. ¿Alcanzará el rey al peón de b4 antes de que corone?'},
   observa:[
     {flechas:[['b4','f8','cuadrado']],di:'Primero la **diagonal** del peón, de b4 a f8. De ella salen los cuatro lados del cuadrado.',sencillo:'Primero la diagonal, de b4 a f8. Después, los cuatro lados.'},
-    {flechas:[['b4','f8','cuadrado','ya'],['f3','e4','mov']],di:'Les toca a las negras. ¿Puede el rey pisar el cuadrado? Sí, por e4 o por f4.',sencillo:'El rey está a un paso del cuadrado.'},
+    {flechas:[['b4','f8','cuadrado','ya'],['f3','e4','mov']],di:'Les toca a las negras: el rey puede pisar el cuadrado por e4 o por f4.',sencillo:'El rey está a un paso del cuadrado.'},
     {jugada:'f3e4',flechas:[['b4','f8','cuadrado','ya']],marcas:[['e4','buena']],di:'…Re4: el rey **entra en el cuadrado**. Alcanzará al peón.',sencillo:'El rey entró en el cuadrado: llegará a tiempo.'},
     {jugada:'b4b5',flechas:[['b5','e8','cuadrado']],di:'El peón avanza y la diagonal se acorta: de b5 a e8. El cuadrado es más chico, pero le toca al rey.',sencillo:'Nueva diagonal, cuadrado más chico. Le toca al rey.'},
     {jugada:'e4d5',flechas:[['b5','e8','cuadrado','ya']],di:'…Rd5: otra vez dentro. Si el peón sigue, …Rc6 y cae.',sencillo:'El rey está dentro y se comerá al peón.'}

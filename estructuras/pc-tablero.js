@@ -153,7 +153,7 @@ function load(p){
   state.step=0; state.sel=null; state.busy=false; state.orient = p.o; state.freemode = (p.v===0); state.premove = null; state.lastMove = null;
   state.attemptHadError=false; state.attemptUsedHint=false; state.attemptUsedSolution=false;
   state.anaMoves=null; state.anaPtr=0;
-  state.viewBack=false; state.liveMoves=null;
+  state.viewBack=false; state.liveMoves=null; state.solPausada=false;
 
 stockfishPedido=false;
 mostrarBarraAnalisis(false);
@@ -213,6 +213,7 @@ function renderBoard(){
   pintarFlechas();
   marcarReyMate();
   if(state.freemode) analizarPosicion();
+  ensenarLados();
 }
 function cellOf(sq){return boardEl.querySelector('.sq[data-sq="'+sq+'"]');}
 function clearMarks(){boardEl.querySelectorAll('.mk,.cap').forEach(e=>e.remove());
@@ -343,6 +344,76 @@ function startDrag(e,sq,movimientos){
   document.addEventListener('pointermove',move,true);
   document.addEventListener('pointerup',up,true);
   document.addEventListener('pointercancel',cancelar,true);
+}
+/* ---------- tocar los lados del tablero (en todas las secciones) ----------
+   Cuando solo se miran jugadas, la mitad derecha avanza una y la izquierda retrocede; deslizar hace lo mismo.
+   Al resolver un ejercicio o con Stockfish encendido, el tablero queda para mover las piezas.
+   LADOS: vale() ¿se está mirando? · paso(±1) mueve y devuelve si se movió · hay() ¿hay algo que recorrer? Aprende lo cambia. */
+const LADOS={
+  vale:()=>state.freemode?!motorOn&&!!state.anaMoves&&state.anaMoves.length>0:state.viewBack||reproduciendoSolucion||!!state.solPausada,
+  paso:d=>pasoVista(d)
+};
+function anotando(){return typeof anot==='function'&&!!anot().modo;}
+/* la línea completa de la solución se vuelve recorrible desde donde iba */
+function solucionALaVista(){
+  detenerSolucion();state.solPausada=false;
+  const g=new Chess(state.fen);state.uci.forEach(u=>g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:promoOf(u)||'q'}));
+  state.anaMoves=g.history({verbose:true});state.anaPtr=state.step;state.freemode=true;state.sel=null;state.premove=null;
+  mostrarBarraAnalisis(true);
+}
+function pasoVista(d){
+  if(!state.freemode&&(reproduciendoSolucion||state.solPausada))solucionALaVista();
+  let m=null;
+  if(state.freemode){
+    const n=state.anaPtr+d;if(!state.anaMoves||n<0||n>state.anaMoves.length)return false;
+    m=state.anaMoves[n-1];irAJugada(n);
+  }else{
+    if(state.busy)return false;
+    const n=state.game.history().length+d,l=state.liveMoves||state.game.history({verbose:true});if(n<0||n>l.length)return false;
+    m=l[n-1];verJugadaLive(n);renderMoves();
+  }
+  if(d>0&&m)try{if(m.captured)sndCapture();else sndMove();}catch(e){}
+  return true;
+}
+/* flechas del teclado en PC1 y PC2: recorren las jugadas; si no hay ninguna, cambian de ejercicio */
+function flechaVista(d){
+  if(state.freemode||LADOS.vale()||state.step>0){if(!state.busy||reproduciendoSolucion)pasoVista(d);return true;}
+  return false;
+}
+/* pone los toques en un tablero · o: vale() y paso(±1), como LADOS */
+function ladosTablero(caja,o){
+  let t0=null;
+  caja.addEventListener('pointerdown',e=>{
+    t0=null;if(e.isPrimary===false||e.button>0||anotando()||!o.vale())return;
+    e.stopImmediatePropagation();t0={x:e.clientX,y:e.clientY};
+  },true);
+  caja.addEventListener('pointerup',e=>{
+    if(!t0)return;const x=e.clientX-t0.x,y=e.clientY-t0.y;t0=null;
+    let d=0;
+    if(Math.hypot(x,y)<10){const r=caja.getBoundingClientRect();d=e.clientX>r.left+r.width/2?1:-1;}
+    else if(Math.abs(x)>36&&Math.abs(x)>Math.abs(y))d=x<0?1:-1;
+    if(!d||o.paso(d)===false)return;
+    ladoVisto();const c=document.createElement('i');c.className='pc-lado '+(d>0?'der':'izq');c.innerHTML=FLECHA_LADO;caja.appendChild(c);setTimeout(()=>c.remove(),420);
+  },true);
+  caja.addEventListener('pointercancel',()=>{t0=null;},true);
+}
+const FLECHA_LADO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+/* la primera vez que se puede, una mano enseña los dos lados; se va sola o al tocar */
+const LADO_VISTO='pc_lados_visto_v1';
+let ladoEspera=0;
+function ladoVisto(){try{localStorage.setItem(LADO_VISTO,'1');}catch(e){}const p=document.querySelector('.pc-lados');if(p)p.remove();}
+function ensenarLados(){
+  clearTimeout(ladoEspera);
+  try{if(localStorage.getItem(LADO_VISTO))return;}catch(e){return;}
+  ladoEspera=setTimeout(()=>{
+    if(!LADOS.vale()||!boardEl.offsetWidth||document.hidden||document.querySelector('.pc-lados,.modal-bg.open,.pc-panel.open,.ap-mano'))return;
+    try{const P=window.parent;if(P!==window&&P.PCTutorial&&P.PCTutorial.abierto())return;}catch(e){}
+    const c=document.createElement('div'),f=boardEl.offsetParent||document.body;c.className='pc-lados';c.setAttribute('aria-hidden','true');
+    c.style.cssText='left:'+boardEl.offsetLeft+'px;top:'+boardEl.offsetTop+'px;width:'+boardEl.offsetWidth+'px;height:'+boardEl.offsetHeight+'px';
+    c.innerHTML='<div class="izq">'+FLECHA_LADO+'<b>Atrás</b></div><div class="der">'+FLECHA_LADO+'<b>Adelante</b></div>'
+      +'<svg class="mano" viewBox="0 0 24 24"><path d="M9 12V4.6a1.6 1.6 0 0 1 3.2 0v5.200l4.900 1.100a2.600 2.600 0 0 1 2.100 2.800l-.4 4a4 4 0 0 1-4 3.600h-2.600a4 4 0 0 1-3.200-1.600L5.300 14.800a1.500 1.500 0 0 1 2.200-2z"/></svg>';
+    f.appendChild(c);setTimeout(ladoVisto,5200);
+  },900);
 }
 function promoOf(uci){return uci.length>4?uci[4]:undefined;}
 function tryMove(from,to){
@@ -695,7 +766,7 @@ function playSolution(){
     renderMoves();
   }
 
-  state.busy=true;
+  state.busy=true;state.solPausada=false;
   reproduciendoSolucion=true;
   actualizarBotonSolucion(true);
   clearMarks();
@@ -756,7 +827,7 @@ function pcDecodificarBase64Utf8(valor){
 }
 function mostrarPartidaImportada(partida,tipo){
   state.game=partida;
-  state.fen=partida.fen();
+  state.fen=(partida.header()||{}).FEN||(partida.history().length?new Chess().fen():partida.fen());
   state.uci=[];
   state.san=partida.history();
   state.step=state.san.length;
@@ -1007,6 +1078,7 @@ function limpiarPremoveVisual() {
 function mostrarBarraAnalisis(visible){
   $('b-ana-prev').style.display = visible ? 'flex' : 'none';
   $('b-ana-next').style.display = visible ? 'flex' : 'none';
+  if(visible)ensenarLados();
   // la sección de Stockfish solo aparece si la pediste con el botón Stockfish
   $('engine-box').style.display = (visible && stockfishPedido) ? 'block' : 'none';
 }

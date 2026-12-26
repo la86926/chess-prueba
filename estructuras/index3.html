@@ -20,26 +20,26 @@
 </script>
 <link rel="preload" href="pc-base.css?v=1" as="style">
 <link rel="preload" href="pc-tactica.css?v=1" as="style">
-<link rel="preload" href="pc-diseno.css?v=2" as="style">
+<link rel="preload" href="pc-diseno.css?v=3" as="style">
 <link rel="preload" href="pc-ajedrez.js?v=1" as="script">
-<link rel="preload" href="pc-tablero.js?v=9" as="script">
-<link rel="preload" href="pc-tactica.js?v=6" as="script">
+<link rel="preload" href="pc-tablero.js?v=10" as="script">
+<link rel="preload" href="pc-tactica.js?v=7" as="script">
 <link rel="preload" href="pc-sistema.js?v=2" as="script">
 <link rel="preload" href="c17/tokens.css?v=11" as="style">
 <link rel="preload" href="c17/piel.css?v=16" as="style">
 <link rel="preload" href="c17/piel.js?v=9" as="script">
 <link rel="preload" href="c17/fondos.js?v=5" as="script">
 <!-- las lecciones y la app se piden desde el principio, junto con la página -->
-<link rel="preload" href="aa-app.css?v=20261224-aa72" as="style">
+<link rel="preload" href="aa-app.css?v=20261226-aa74" as="style">
 <link rel="preload" href="aa-catalogo.js?v=20261021-aa69" as="script">
 <link rel="preload" href="aa-datos.js?v=20261224-estructuras" as="script">
-<link rel="preload" href="aa-lecciones-n1.js?v=20261224-aa72" as="script">
+<link rel="preload" href="aa-lecciones-n1.js?v=20261226-aa74" as="script">
 <link rel="preload" href="aa-lecciones-n2.js?v=20261224-aa72" as="script">
 <link rel="preload" href="aa-lecciones-n3.js?v=20261224-aa72" as="script">
 <link rel="preload" href="aa-lecciones-n4.js?v=20261224-aa72" as="script">
 <link rel="preload" href="aa-lecciones-n5.js?v=20261224-aa72" as="script">
 <link rel="preload" href="aa-lecciones-n6.js?v=20261021-aa69" as="script">
-<link rel="preload" href="aa-app.js?v=20261224-aa72" as="script">
+<link rel="preload" href="aa-app.js?v=20261226-aa74" as="script">
 <link rel="preload" href="pc-compartir.js?v=3" as="script">
 <link rel="preload" href="pc-mascota.js?v=24" as="script">
 <meta charset="UTF-8">
@@ -59,10 +59,11 @@
      lo propio de Aprende Ajedrez está aquí y en aa-*.js / aa-app.css. -->
 <link rel="stylesheet" href="pc-base.css?v=1">
 <link rel="stylesheet" href="pc-tactica.css?v=1">
-<link rel="stylesheet" href="pc-diseno.css?v=2">
+<link rel="stylesheet" href="pc-diseno.css?v=3">
 
-<link rel="stylesheet" href="pc-escena.css?v=1">
-<link rel="stylesheet" href="aa-app.css?v=20261224-aa72">
+<link rel="stylesheet" href="pc-escena.css?v=2">
+<link rel="stylesheet" href="pc-cine.css?v=1">
+<link rel="stylesheet" href="aa-app.css?v=20261226-aa74">
 <link rel="stylesheet" href="c17/fuentes.css?v=3">
 <link rel="stylesheet" href="c17/tokens.css?v=11">
 <link rel="stylesheet" href="c17/piel.css?v=16">
@@ -298,7 +299,7 @@
 <section class="view" id="v-discover">
  <div class="aa-pagina aa-pagina-estrecha">
   <h1>Repaso</h1>
-  <p class="lead">Una posición, sin el nombre del tema. Encuentra la mejor jugada como en una partida real; si lo necesitas, pide pistas graduales. Al terminar te revelo qué táctica era.</p>
+  <p class="lead">Una táctica cualquiera de las lecciones, jugada a jugada. Al terminar aparece su nombre.</p>
   <div class="aa-descubre-stats" id="aa-descubre-stats"></div>
   <label class="aa-campo"><span>Posiciones de</span>
     <select id="aa-descubre-nivel" class="aa-select">
@@ -311,7 +312,7 @@
       <option value="6">Hasta el Nivel VI</option>
     </select>
   </label>
-  <button class="btn primary aa-boton-grande" id="aa-descubre-empezar" type="button">Nueva posición</button>
+  <button class="btn primary aa-boton-grande" id="aa-descubre-empezar" type="button">Ver una táctica</button>
   <p class="aa-nota" id="aa-descubre-nota"></p>
  </div>
 </section>
@@ -341,26 +342,26 @@
 <section class="view" id="v-guide">
  <div class="reading">
   <h1>Cómo aprender aquí</h1>
-  <p class="lead">Aprende Ajedrez enseña con el tablero: primero observas, luego practicas con ayuda y al final lo haces tú solo.</p>
+  <p class="lead">Aprende Ajedrez se aprende viendo: las piezas se mueven solas y cada animación muestra el porqué. No hay que responder ni mover nada.</p>
 
   <h2><span class="k">01</span> Los pasos de cada lección</h2>
-  <p>Cada número junto al tablero es <strong>un paso</strong> de la lección: primero exploras la posición, luego ves la demostración paso a paso y un resumen de la idea, y al final resuelves los ejercicios en el tablero. Cada número se pone verde cuando lo terminas. Toca cualquiera para ir a él, aunque no hayas hecho los anteriores.</p>
+  <p>Cada número junto al tablero es <strong>un paso</strong> de la lección: primero la idea, luego la demostración paso a paso y un resumen, y al final los ejemplos, jugada a jugada. Cada número se pone verde cuando lo viste. Toca cualquiera para ir a él, aunque no hayas hecho los anteriores.</p>
 
   <h2><span class="k">02</span> Señales sobre el tablero</h2>
   <p>Cada señal se dibuja cuando le toca y el color dice de quién es: <strong>verde</strong>, lo tuyo; <strong>rojo</strong>, lo del rival; <strong>azul</strong>, una defensa; <strong>violeta</strong>, las casillas y líneas de las que se habla.</p>
   <p>La pieza que <strong>recorre los puntos</strong> muestra una jugada. La <strong>flecha que termina en una mira</strong> es un ataque; la que termina en un <strong>escudo</strong>, una defensa. Las <strong>ondas</strong> alrededor del rey son un jaque, y una <strong>✕</strong> es una casilla a la que el rey no puede ir. El <strong>?</strong> señala una pieza sin defensa.</p>
 
   <h2><span class="k">03</span> La lección avanza sola</h2>
-  <p>Cada lección se reproduce sola y se detiene en los ejercicios hasta que muevas o toques en el tablero. Con <strong>Pausar</strong> la detienes, y así quedan todas las lecciones hasta que toques <strong>Reproducir</strong>; con <strong>‹</strong> y <strong>›</strong> pasas al número anterior o al siguiente. Al terminar la lección, el botón de la <strong>lección siguiente</strong> (abajo, a la derecha) se ilumina: tócalo para seguir.</p>
+  <p>Cada lección se reproduce sola de principio a fin. Con <strong>Pausar</strong> la detienes, y así quedan todas las lecciones hasta que toques <strong>Reproducir</strong>; con <strong>‹</strong> y <strong>›</strong> pasas al paso anterior o al siguiente. También puedes tocar el <strong>lado derecho del tablero</strong> para avanzar y el <strong>izquierdo</strong> para retroceder. Al terminar la lección, el botón de la <strong>lección siguiente</strong> (abajo, a la derecha) se ilumina: tócalo para seguir.</p>
 
   <h2><span class="k">04</span> Repaso</h2>
-  <p>En la pestaña <strong>Repaso</strong> recibes posiciones sin saber qué táctica esconden, como en una partida real. Las pistas son graduales: primero una idea general, luego la pieza y, por último, la jugada. Al terminar descubres el nombre del motivo y puedes ir a su lección.</p>
+  <p>En la pestaña <strong>Repaso</strong> ves una táctica cualquiera de las lecciones, como en una partida real. Al terminar aparece su nombre y puedes ir a su lección.</p>
 
   <h2><span class="k">05</span> Mis favoritos en carpetas</h2>
   <p>El <strong>corazón</strong> guarda el ítem que estás viendo: su nivel, su lección y su número. Elige una o varias carpetas y pulsa Guardar favorito. Empiezas con seis carpetas (Nivel I a Nivel VI) que puedes renombrar o eliminar, y puedes crear las tuyas. Al tocar un favorito vuelves exactamente a ese ítem.</p>
 
   <h2><span class="k">06</span> Tu avance se guarda</h2>
-  <p>Cada lección iniciada o completada, cada ejercicio resuelto y tu último punto de estudio quedan guardados; el botón del reloj, junto a Solución, abre tu <strong>historial</strong>. Con <strong>Continuar donde me quedé</strong> vuelves al lugar exacto donde te quedaste. Con tu <strong>ID</strong> (en «Mi ID», en el menú) recuperas tu avance, tu historial y tus carpetas en otro dispositivo. El progreso de Aprende Ajedrez es independiente del Método PC1 y del Método PC2.</p>
+  <p>Cada lección iniciada o completada, cada ejemplo visto y tu último punto de estudio quedan guardados; el botón del reloj abre tu <strong>historial</strong>. Con <strong>Continuar donde me quedé</strong> vuelves al lugar exacto donde te quedaste. Con tu <strong>ID</strong> (en «Mi ID», en el menú) recuperas tu avance, tu historial y tus carpetas en otro dispositivo. El progreso de Aprende Ajedrez es independiente del Método PC1 y del Método PC2.</p>
 
   <div class="callout">Consejo: antes de mover, pregúntate siempre qué amenaza tu rival y qué jaques, capturas y amenazas tienes tú. Ese hábito es la base de todas las lecciones.</div>
  </div>
@@ -609,25 +610,27 @@
 >
 
 <script src="pc-ajedrez.js?v=1"></script>
-<script src="pc-tablero.js?v=9"></script>
+<script src="pc-tablero.js?v=10"></script>
 <script src="pc-motor.js?v=1"></script>
 <script>/* Aprende no usa el libro de ejercicios: posición neutra; las lecciones están en aa-lecciones-*.js */
 window.PC_EJERCICIOS=[{"n":0,"lv":"F","fen":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","o":"w","ln":[],"u":[],"w":"","b":"","ev":"","tg":[],"v":0,"full":""}];</script>
-<script src="pc-tactica.js?v=6"></script>
+<script src="pc-tactica.js?v=7"></script>
 
 <script src="pc-sistema.js?v=2"></script>
 
 <script src="pc-compartir.js?v=3"></script>
 <script src="aa-catalogo.js?v=20261021-aa69"></script>
 <script src="aa-datos.js?v=20261224-estructuras"></script>
-<script src="aa-lecciones-n1.js?v=20261224-aa72"></script>
+<script src="aa-lecciones-n1.js?v=20261226-aa74"></script>
 <script src="aa-lecciones-n2.js?v=20261224-aa72"></script>
 <script src="aa-lecciones-n3.js?v=20261224-aa72"></script>
 <script src="aa-lecciones-n4.js?v=20261224-aa72"></script>
 <script src="aa-lecciones-n5.js?v=20261224-aa72"></script>
 <script src="aa-lecciones-n6.js?v=20261021-aa69"></script>
-<script src="pc-escena.js?v=4"></script>
-<script src="aa-app.js?v=20261224-aa72"></script>
+<script src="pc-escena.js?v=5"></script>
+<script src="pc-cine.js?v=1"></script>
+<script src="aa-vistas.js?v=1"></script>
+<script src="aa-app.js?v=20261226-aa74"></script>
 <script src="pc-mascota.js?v=24"></script>
 </body>
 </html>

@@ -20,10 +20,10 @@
 </script>
 <link rel="preload" href="pc-base.css?v=1" as="style">
 <link rel="preload" href="pc-tactica.css?v=1" as="style">
-<link rel="preload" href="pc-diseno.css?v=2" as="style">
+<link rel="preload" href="pc-diseno.css?v=3" as="style">
 <link rel="preload" href="pc-ajedrez.js?v=1" as="script">
-<link rel="preload" href="pc-tablero.js?v=9" as="script">
-<link rel="preload" href="pc-tactica.js?v=6" as="script">
+<link rel="preload" href="pc-tablero.js?v=10" as="script">
+<link rel="preload" href="pc-tactica.js?v=7" as="script">
 <link rel="preload" href="pc-sistema.js?v=2" as="script">
 <!-- la piel se pide desde el principio, en paralelo con la página -->
 <link rel="preload" href="c17/tokens.css?v=11" as="style">
@@ -47,7 +47,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="c17/apple-touch-icon.png">
 <link rel="stylesheet" href="pc-base.css?v=1">
 <link rel="stylesheet" href="pc-tactica.css?v=1">
-<link rel="stylesheet" href="pc-diseno.css?v=2">
+<link rel="stylesheet" href="pc-diseno.css?v=3">
 
 <link rel="stylesheet" href="pc-explica.css?v=1">
 <link rel="stylesheet" href="pc-plan.css?v=1">
@@ -211,12 +211,13 @@
 
   <h2><span class="k">02</span> Pista, solución y reinicio</h2>
   <p><strong>Pista</strong> (💡) resalta la casilla de la pieza que debe mover. <strong>Solución</strong> reproduce la línea completa. <strong>Explicación</strong> (el libro) abre la explicación del ejercicio. <strong>Reiniciar</strong> devuelve el ejercicio a la posición inicial para que lo intentes de nuevo. <strong>Girar</strong> cambia la orientación del tablero.</p>
+  <p>Cuando ves la solución o ya resolviste, <strong>toca el lado derecho del tablero</strong> para avanzar una jugada y <strong>el izquierdo</strong> para retroceder. También sirven los botones y las flechas del teclado. Para mover las piezas a tu gusto, enciende <strong>Stockfish</strong>.</p>
 
     <h2><span class="k">03</span> Analiza y comparte</h2>
   <p><strong>Stockfish</strong> (el chip) enciende el motor de ajedrez: solo entonces aparecen la evaluación de la posición y la mejor línea. <strong>Flechas</strong> te deja dibujar flechas sobre el tablero. <strong>Compartir</strong> envía la imagen del ejercicio con su enlace: quien lo toque llega directo a ese ejercicio. El parlante activa o silencia el sonido y <strong>Ocultar</strong> esconde el encabezado de arriba para que el tablero tenga más espacio (<strong>Mostrar</strong> lo vuelve a poner).</p>
 
   <h2><span class="k">04</span> Navega y filtra</h2>
-  <p>Avanza con <span class="kbd">◂</span> y <span class="kbd">▸</span>, salta a cualquier número, o filtra por nivel: <strong>Fácil</strong> (1–222), <strong>Intermedio</strong> (223–984) y <strong>Avanzado</strong> (985–1128). También puedes usar el teclado: flechas <span class="kbd">←</span> <span class="kbd">→</span> para cambiar de ejercicio, <span class="kbd">H</span> para pista, <span class="kbd">S</span> solución, <span class="kbd">R</span> reiniciar, <span class="kbd">F</span> girar, <span class="kbd">E</span> explicación.</p>
+  <p>Avanza con <span class="kbd">◂</span> y <span class="kbd">▸</span>, salta a cualquier número, o filtra por nivel: <strong>Fácil</strong> (1–222), <strong>Intermedio</strong> (223–984) y <strong>Avanzado</strong> (985–1128). También puedes usar el teclado: flechas <span class="kbd">←</span> <span class="kbd">→</span> para recorrer las jugadas o, si no hay ninguna, cambiar de ejercicio, <span class="kbd">H</span> para pista, <span class="kbd">S</span> solución, <span class="kbd">R</span> reiniciar, <span class="kbd">F</span> girar, <span class="kbd">E</span> explicación.</p>
 
   <h2><span class="k">05</span> Tu progreso se guarda</h2>
   <p>Cada ejercicio resuelto queda guardado y, cuando vuelves, continúas en el ejercicio donde te quedaste en ese dispositivo. Con tu <strong>ID</strong> (en «Mi ID», en el menú) tu avance se guarda en la nube: entra con el mismo ID en otro dispositivo y recuperas tus ejercicios resueltos. También puedes <strong>exportar</strong> una copia de tu progreso a un archivo e <strong>importarla</strong> después. Los ejercicios que falles vuelven solos cuando toca repasarlos (mira la pestaña <strong>Método</strong>).</p>
@@ -438,12 +439,12 @@
 >
 
 <script src="pc-ajedrez.js?v=1"></script>
-<script src="pc-tablero.js?v=9"></script>
+<script src="pc-tablero.js?v=10"></script>
 <script src="pc-motor.js?v=1"></script>
 <script src="pc1-ejercicios.js?v=4"></script>
 <script>window.PC_EXPLICA_TEXTOS="pc1-explica-datos.js?v=1";</script>
-<script src="pc-tactica.js?v=6"></script>
-<script src="pc-explica.js?v=3"></script>
+<script src="pc-tactica.js?v=7"></script>
+<script src="pc-explica.js?v=4"></script>
 <script src="pc-reto.js?v=1"></script>
 <script src="pc-plan.js?v=1"></script>
 <script>pcPlan.pintar();</script>

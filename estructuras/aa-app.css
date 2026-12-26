@@ -904,3 +904,6 @@ html[data-android] body.aa-app{min-height:calc(100% + 2px)!important;box-sizing:
 .aa-app .aa-tutor-cara,.aa-app .aa-tutor.habla .aa-tutor-cara,.aa-app .aa-tutor.festeja .aa-cara-baile{animation:none!important}
 .aa-app .aa-cara-notas{display:none!important}
 .aa-app .aa-tutor-cara img{object-fit:contain;object-position:50% 100%}
+
+/* se aprende viendo: sin pista, solución ni respuestas */
+#b-hint,#b-sol,#aa-opciones,#aa-reintentar,#aa-otra-vez{display:none!important}

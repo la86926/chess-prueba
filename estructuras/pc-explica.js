@@ -159,6 +159,14 @@ window.PC_EXPLICA=(function(){
   }
 
   $('xp-tabs').onclick=e=>{const b=e.target.closest('button');if(b&&d)ver(b.dataset.v);};
+  /* tocar los lados: en «Posición», el derecho pasa a la jugada; al principio de la línea, el izquierdo vuelve a la posición */
+  function lado(n){
+    if(vista==='posicion'){if(n<0)return false;ver('jugada');return true;}
+    if(n<0&&!paso){ver('posicion');return true;}
+    if(paso+n>linea.length)return false;
+    clearTimeout(reloj);ir(paso+n,true);return true;
+  }
+  ladosTablero($('explain-board'),{vale:()=>!!d,paso:lado});
   $('xp-ant').onclick=()=>ir(paso-1,true);$('xp-sig').onclick=()=>ir(paso+1,true);
   $('xp-linea').onclick=e=>{const b=e.target.closest('[data-i]');if(b)ir(+b.dataset.i,true);};
   $('xp-texto').onclick=e=>{const b=e.target.closest('[data-t]');if(b)pulsar(b.dataset.t);};
@@ -166,7 +174,7 @@ window.PC_EXPLICA=(function(){
   $('xp-video').onclick=cine;
   document.addEventListener('keydown',e=>{
     if(!$('explain-modal').classList.contains('open')||e.key==='Escape'||e.key==='Tab')return;
-    if(e.key==='ArrowRight'&&d)ir(paso+1,true);else if(e.key==='ArrowLeft'&&d)ir(paso-1,true);else if(e.key==='Enter'||e.key===' ')return;
+    if(e.key==='ArrowRight'&&d)lado(1);else if(e.key==='ArrowLeft'&&d)lado(-1);else if(e.key==='Enter'||e.key===' ')return;
     e.stopPropagation();
   },true);
   return {abrir:abrir,cerrar:cerrar};

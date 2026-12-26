@@ -28,7 +28,7 @@ var CAT=window.AA_CATALOGO, D=window.AADatos, LEC=window.AA_LECCIONES||{};
 var K=D.CLAVES;
 var ETAPAS=[
   {k:'descubre',n:'Teoría'},{k:'observa',n:'Teoría'},{k:'comprende',n:'Teoría'},
-  {k:'practica',n:'Práctica'},{k:'hazlo',n:'Práctica'},{k:'comprueba',n:'Repaso'}
+  {k:'practica',n:'Ejemplo'},{k:'hazlo',n:'Ejemplo'},{k:'comprueba',n:'Ejemplo'}
 ];
 /* Las etapas que ve la persona (sin preguntas de opción múltiple: todo se hace en el tablero).
    Cada una agrupa etapas internas; al tocarla se abre la primera que tenga la lección. */
@@ -76,15 +76,15 @@ function lineaSan(fen,linea){
   (linea||[]).forEach(function(u){var m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});out.push(m?m.san:u);});
   return out;
 }
-function sanEs(s){return String(s||'').replace(/K/g,'R').replace(/Q/g,'D').replace(/R(?=[a-h1-8x])/g,'T').replace(/B(?=[a-h1-8x])/g,'A').replace(/N/g,'C');}
+function sanEs(s){return String(s||'').replace(/[KQRBN]/g,function(x){return {K:'R',Q:'D',R:'T',B:'A',N:'C'}[x];});}
 function prefs(){return D.leer(K.prefs);}
 function guardarPref(k,v){var p=prefs();p[k]=v;p.t=Date.now();D.guardar(K.prefs,p);}
 
 var A={
   id:null, lec:null, etapa:'descubre', modo:'leccion',
   paso:0, sencillo:false, reproduciendo:false, temporizador:null, revelar:null,
-  tarea:null, pistas:0, errores:0, resuelta:false, intentoRegistrado:false,
-  casillasElegidas:[], descubreItem:null, volverA:null, bloqueado:false,
+  ej:null, resuelta:false, cineMs:0, esperaCine:0,
+  descubreItem:null, volverA:null, bloqueado:false,
   capa:{flechas:[],marcas:[]},
   auto:true, autoT:null   /* reproducción automática de la lección (‹ · Pausar · ›) */
 };
@@ -99,31 +99,31 @@ A.velocidad=(function(){var v=Number(prefs().velocidad);return VELOCIDADES.index
    ===================================================================== */
 /* de quién es la lección: sus piezas van en verde y las del rival en rojo, aunque se gire el tablero */
 function heroe(){
-  if(A.tarea&&A.tarea.def&&A.tarea.def.fen)return A.tarea.def.orient||ladoDe(A.tarea.def.fen);
+  if(A.ej)return A.ej.lado;
   var d=A.modo==='leccion'&&A.lec&&A.lec.descubre;
   return d?((A.lec.observa&&A.lec.observa[0].orient)||d.orient||ladoDe(d.fen)):state.orient;
 }
 /* dibuja la escena (pc-escena.js); devuelve cuánto dura */
 function pintarCapa(animar){
   var C=A.capa;
-  return PCEscena.pintar({flechas:C.flechas,marcas:C.marcas,completar:C.completar,jugada:C.jugada,nombradas:C.nombradas,texto:C.texto,
-    anima:!!animar,heroe:heroe(),espera:C.jugada?430:120,velocidad:A.velocidad*(A.sencillo?.62:1),pausa:A.sencillo?620:230});
+  return PCEscena.pintar({flechas:C.flechas,marcas:C.marcas,completar:C.completar,jugada:C.jugada,nombradas:C.nombradas,texto:C.texto,amenazas:C.amenazas,
+    anima:!!animar,heroe:heroe(),espera:C.espera||(C.jugada?430:120),velocidad:A.velocidad*(A.sencillo?.62:1),pausa:A.sencillo?620:230});
 }
 function fijarCapa(flechas,marcas,animar,mas){
   A.capa={flechas:(flechas||[]).slice(),marcas:(marcas||[]).slice()};
   for(var k in (mas||{}))A.capa[k]=mas[k];
   A.escenaMs=pintarCapa(animar)||0;
 }
-function limpiarCapa(){A.capaPista=false;fijarCapa([],[]);}
+function limpiarCapa(){fijarCapa([],[]);}
 
 /* Cada vez que el entrenador vuelve a dibujar el tablero, se repinta la capa. */
 var renderBoardBase=renderBoard;
-renderBoard=function(){var r=renderBoardBase.apply(this,arguments);try{pintarCapa(false);if(A.traza&&A.tarea&&A.tarea.tipo==='diagonal')ponerTraza(A.tarea.def);if(A.tarea&&A.tarea.tipo==='casilla')pintarCasillasElegidas();pintarMenciones();}catch(e){}return r;};
+renderBoard=function(){var r=renderBoardBase.apply(this,arguments);try{pintarCapa(false);pintarMenciones();}catch(e){}return r;};
 
 /* En la demostración, la lista de jugadas muestra lo que ya ocurrió en el tablero. */
 var renderMovesBase=renderMoves;
 renderMoves=function(){
-  if(A.bloqueado&&!A.tarea&&state.game){
+  if(A.bloqueado&&state.game){
     var h=state.game.history({verbose:true}),ml=el('movelist');
     if(!h.length){ml.innerHTML='<span style="color:var(--muted2)">Las jugadas de la demostración aparecerán aquí.</span>';return;}
     var html='',num=Number(state.game.fen().split(' ')[5])||1;
@@ -139,6 +139,7 @@ function mostrarPosicion(fen,opc){
   opc=opc||{};
   try{detenerSolucion();}catch(e){}
   try{detenerMotor();}catch(e){}
+  var antes=state.game&&boardEl.children.length?state.game.fen():null,lado=state.orient;
   var g=new Chess(fen);
   (opc.jugadas||[]).forEach(function(u){g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});});
   state.game=g;state.fen=fen;state.uci=[];state.san=[];state.step=0;
@@ -150,16 +151,28 @@ function mostrarPosicion(fen,opc){
   mostrarBarraAnalisis(!!opc.libre);
   anot().lista=[];
   A.bloqueado=!opc.libre;
-  if(opc.sinAnimar)state.sinAnimacion=true;
+  state.sinAnimacion=true;
   try{renderBoard();renderMoves();}finally{state.sinAnimacion=false;}
+  A.cineMs=opc.entrada?PCCine.entrada():PCCine.volar(antes,lado);
 }
-/* En demostraciones y preguntas el tablero no admite jugadas (ni premoves). */
-boardEl.addEventListener('pointerdown',function(e){
-  if(anot().modo)return;
-  if(A.traza)return;
-  if(A.tarea&&A.tarea.tipo==='casilla'){e.preventDefault();e.stopImmediatePropagation();tocarCasilla(e);return;}
-  if(A.bloqueado){e.preventDefault();e.stopImmediatePropagation();}
-},true);
+/* La jugada, en cine: se dibuja el tablero ya movido y la pieza viaja hasta su casilla. Devuelve cuándo puede empezar la explicación. */
+function verJugada(mv){
+  A.capa={flechas:[],marcas:[]};state.sinAnimacion=true;
+  try{renderBoard();renderMoves();}finally{state.sinAnimacion=false;}
+  if(!mv)return 0;
+  if(mv.captured)sndCapture();else sndMove();
+  var c=PCCine.mover(mv,{heroe:heroe()}),ms=c.ms;
+  if(state.game.in_checkmate()){
+    var k=PCCine.rey(state.game.turn());
+    caerRey(Math.max(0,c.golpe-30));ms=PCCine.mate(k,[mv.to],c.golpe)||ms;
+  }else if(state.game.in_stalemate())ms=PCCine.letrero('AHOGADO',{t:ms,ms:1500,sub:'Tablas'})||ms;
+  return ms;
+}
+/* Tocar los lados del tablero: paso anterior o siguiente, igual que ‹ y › */
+LADOS.vale=function(){return A.modo==='descubre'?!!A.ej:A.modo==='leccion'&&!!A.lec;};
+LADOS.paso=function(d){var b=el(d>0?'aa-adelante':'aa-atras');if(!b||b.disabled)return false;b.click();return true;};
+/* Aquí se aprende mirando: el tablero no admite jugadas, solo tocar sus lados. */
+boardEl.addEventListener('pointerdown',function(e){if(anot().modo)return;e.preventDefault();e.stopImmediatePropagation();},true);
 
 /* =====================================================================
    3. Tutor
@@ -212,7 +225,7 @@ function pintarMenciones(reiniciar){
   pintarLatido();
   try{
     var previas=boardEl.querySelectorAll('.sq.aa-mencion');
-    var visibles=(A.modo==='leccion'||A.modo==='descubre')&&!(A.tarea&&A.tarea.tipo==='casilla'&&!A.resuelta);
+    var visibles=(A.modo==='leccion'||A.modo==='descubre');
     var yaVistas=PCEscena.tocadas();
     var lista=visibles?(A.menciones||[]).filter(function(q){return !yaVistas.has(q);}):[]; /* lo que ya cuenta la escena no se repite */
     previas.forEach(function(c){if(reiniciar||lista.indexOf(c.getAttribute('data-sq'))<0)c.classList.remove('aa-mencion');});
@@ -236,12 +249,7 @@ function tutor(texto,tono){
   var nuevas=casillasDelTexto(texto),cambio=String(texto)!==A.mencionTexto;
   if(cambio)A.latido=null;
   A.menciones=nuevas;A.mencionTexto=String(texto);if(cambio)A.mencionT=Date.now();pintarMenciones(cambio);
-  /* Mientras el ejercicio no esté resuelto, debajo de cada mensaje (acierto parcial, error o pista)
-     se repite lo que hay que hacer, para no perder la consigna. */
-  var recordar=(A.consigna&&A.tarea&&!A.resuelta&&plano(texto)!==plano(A.consigna))?'<span class="aa-consigna">'+rico(A.consigna)+'</span>':'';
-  tutorTexto.innerHTML=conCasillas(rico(texto)+recordar);
-  /* el globo tiene siempre 4 renglones (los botones no se mueven): si el recordatorio no cabe, se omite */
-  if(recordar&&tutorTexto.scrollHeight>tutorTexto.clientHeight+2)tutorTexto.innerHTML=conCasillas(rico(texto));
+  tutorTexto.innerHTML=conCasillas(rico(texto));
   if(cambio&&!reducirMov)revelar(tutorTexto);
   tutorTexto.scrollTop=0;
   tutorCaja.dataset.tono=tono||'';
@@ -249,7 +257,6 @@ function tutor(texto,tono){
   var limpio=plano(texto);
   if(limpio&&dichos[0]!==limpio){dichos.unshift(limpio);if(dichos.length>12)dichos.length=12;}
   var full=el('ref-full');if(full)full.innerHTML=dichos.map(function(d){return '<p>'+esc(d)+'</p>';}).join('');
-  pintarAyudas();
 }
 /* secundario=true: el botón queda discreto (p. ej. «Saltar ejercicio») para que lo principal sea mover en el tablero */
 function botonContinuar(texto,visible,secundario){
@@ -279,8 +286,8 @@ curr=function(){return ejercicioActual;};
 renderHead=function(){
   if(A.modo==='descubre'){
     el('aa-eyebrow').textContent='REPASO';
-    el('aa-titulo').textContent=A.descubreItem&&A.descubreItem.revelado?A.descubreItem.motivo:'¿Qué táctica esconde?';
-    var c=el('chip');c.textContent=A.descubreItem&&A.descubreItem.revelado?'Revelada':'Sin pistas del tema';c.className='chip I';
+    el('aa-titulo').textContent=A.descubreItem&&A.descubreItem.revelado?A.descubreItem.motivo:'Una táctica';
+    var c=el('chip');c.textContent=A.descubreItem&&A.descubreItem.revelado?'Revelada':'Mira la idea';c.className='chip I';
   }else{
     var cat=catalogoDe(A.id);
     el('aa-eyebrow').textContent=cat?CAT.etiqueta(A.id):'';
@@ -289,7 +296,7 @@ renderHead=function(){
     chip.textContent=est==='completada'?'Completada':est==='iniciada'?'En curso':tieneContenido(A.id)?'Por empezar':'En preparación';
     chip.className='chip '+(est==='completada'?'F':est==='iniciada'?'I':'A');
   }
-  el('toplay').innerHTML=A.modo==='descubre'||A.tarea?('Juegan: <b>'+(state.orient==='w'?'Blancas':'Negras')+'</b>'):('Mueven: <b>'+(ladoDe(state.game&&state.game.fen())==='w'?'Blancas':'Negras')+'</b>');
+  el('toplay').innerHTML=A.modo==='descubre'||A.ej?('Juegan: <b>'+(state.orient==='w'?'Blancas':'Negras')+'</b>'):('Mueven: <b>'+(ladoDe(state.game&&state.game.fen())==='w'?'Blancas':'Negras')+'</b>');
   el('exno').textContent=A.id||'';
   actualizarCorazon();
   pintarNavLecciones();
@@ -348,7 +355,7 @@ function marcarEtapa(etapa){
    Cada número de la columna junto al tablero es UN solo paso de la lección:
    1 exploración, uno por cada paso de la demostración, el resumen y uno por cada ejercicio.
    ‹ y › (y la reproducción automática) avanzan de número en número. */
-var NOMBRE_PASO={descubre:'Exploración',comprende:'Resumen',practica:'Ejercicio',hazlo:'Ejercicio',comprueba:'Repaso'};
+var NOMBRE_PASO={descubre:'Exploración',comprende:'Resumen',practica:'Ejemplo',hazlo:'Ejemplo',comprueba:'Ejemplo'};
 function pasosDe(l){
   if(!l)return [];
   var out=[{etapa:'descubre',clave:'descubre'}];
@@ -390,7 +397,7 @@ function pintarEtapas(){
   var ps=pasosDe(A.lec),actual=indicePaso(),obs=0;
   nav.innerHTML=ps.map(function(p,i){
     var h=pasoHecho(p,hechas),act=i===actual;
-    var nombre=p.etapa==='observa'?('Demostración '+(++obs)):(NOMBRE_PASO[p.etapa]||'Ejercicio');
+    var nombre=p.etapa==='observa'?('Demostración '+(++obs)):(NOMBRE_PASO[p.etapa]||'Ejemplo');
     return '<button type="button" class="aa-etapa'+(act?' activa':'')+(h?' hecha':'')+'" data-paso="'+i+'" aria-current="'+(act?'step':'false')+'" aria-label="Paso '+(i+1)+' de '+ps.length+': '+nombre+(h?' (hecho)':'')+'"><i><b>'+(i+1)+'</b></i></button>';
   }).join('');
   ajustarPasos();
@@ -446,7 +453,7 @@ function abrirLeccion(id,opc){
      todas empiezan detenidas. */
   A.auto=!pausaFija()&&!opc.seguir;pintarPausa();
   quitarBotonIrLeccion();
-  A.modo='leccion';A.id=id;A.lec=LEC[id]||null;A.descubreItem=null;A.tarea=null;
+  A.modo='leccion';A.id=id;A.lec=LEC[id]||null;A.descubreItem=null;A.ej=null;
   A.volverA=opc.volverA||null;
   pintarVolver();
   irAPestanaLeccion();
@@ -466,7 +473,7 @@ function abrirLeccion(id,opc){
   var p=D.leer(K.progreso).lecciones[id];
   if(!p)D.actualizarLeccion(id,function(r){r.etapa='descubre';});
   registrarVisita(id);
-  var etapa=opc.etapa||(p&&p.etapa)||'descubre';
+  var etapa=opc.etapa||(p&&p.estado!=='completada'&&p.etapa)||'descubre'; /* una lección ya vista empieza otra vez desde el principio */
   irAEtapa(etapa,{paso:opc.paso,jugadas:opc.jugadas,restaurando:!!opc.restaurando});
 }
 /* Enlace directo (?metodo=3&leccion=N3-001&item=5): abre la lección en ese ítem (número de paso) */
@@ -554,8 +561,8 @@ function irAEtapa(etapa,opc){
   if(!ETAPAS.some(function(e){return e.k===etapa;})&&extrasDe(A.lec).indexOf(etapa)<0)etapa='descubre';
   /* si la lección ya no tiene esa etapa (p. ej. se quitó un ejercicio), va a la siguiente que tenga */
   if(etapasDe(A.lec).indexOf(etapa)<0){var orden=ETAPAS.map(function(e){return e.k;}).concat(extrasDe(A.lec)),i0=Math.max(0,orden.indexOf(etapa));etapa=orden.slice(i0).filter(function(k){return etapasDe(A.lec).indexOf(k)>=0;})[0]||'descubre';}
-  pararDemo();quitarTraza();el('aa-reintentar').hidden=true;
-  A.etapa=etapa;A.tarea=null;A.sencillo=!!opc.sencillo;A.consigna=null;
+  pararDemo();PCCine.limpiar();el('aa-reintentar').hidden=true;
+  A.etapa=etapa;A.ej=null;A.paso=0;A.resuelta=false;A.sencillo=!!opc.sencillo;
   el('aa-opciones').hidden=true;el('aa-opciones').innerHTML='';
   if(etapa==='descubre')etapaDescubre();
   else if(etapa==='observa')etapaObserva(opc.paso||0,opc);
@@ -574,13 +581,15 @@ function siguienteEtapa(){
 
 /* ---- 1. Descubre ---- */
 function etapaDescubre(){
-  var d=A.lec.descubre;
-  modoControles('libre');
-  mostrarPosicion(d.fen,{libre:true,orient:d.orient||ladoDe(d.fen),sinAnimar:true});
-  fijarCapa(d.flechas,d.marcas,true);
+  var d=A.lec.descubre,texto=vista(A.id,'D')||d.di;
+  modoControles('demo');
+  mostrarPosicion(d.fen,{orient:d.orient||ladoDe(d.fen),entrada:true});
+  var cat=catalogoDe(A.id);
+  if(cat&&A.cineMs)A.cineMs=PCCine.letrero(cat.titulo,{t:260,ms:2100,sub:CAT.etiqueta(A.id)});
+  fijarCapa(d.flechas,d.marcas,true,{completar:true,espera:A.cineMs,nombradas:casillasDelTexto(texto),texto:texto});
   ejercicioActual=comoEjercicio({fen:d.fen,orient:d.orient},A.id);
   /* el globo cabe en 4 renglones: el título de la lección ya dice de qué trata */
-  tutor(d.di);
+  tutor(texto);
   botonContinuar('Ver la demostración');
   programarVisto('descubre',tiempoLectura(plano(tutorTexto.textContent)));
 }
@@ -601,7 +610,7 @@ function etapaObserva(paso,opc){
   A.paso=Math.max(0,Math.min(paso||0,A.demo.length-1));
   var o=A.lec.observa[0].orient||A.lec.descubre.orient||ladoDe(A.lec.descubre.fen);
   var p=A.demo[A.paso];
-  mostrarPosicion(p.fen,{jugadas:p.jugadas,orient:o,sinAnimar:true});
+  mostrarPosicion(p.fen,{jugadas:p.jugadas,orient:o});A.esperaCine=A.cineMs;
   ejercicioActual=comoEjercicio({fen:state.game.fen(),orient:o},A.id);
   mostrarPasoDemo(null);
   if(A.sencillo)reproducirDemo();
@@ -611,7 +620,7 @@ function mostrarPasoDemo(animarJugada){
   clearTimeout(A.revelar);
   var texto=(A.sencillo&&S.sencillo)?S.sencillo:S.di;
   /* la escena: lo escrito en la lección más lo que se deduce de la posición; en «Explícame otra vez», más despacio */
-  fijarCapa(S.flechas,S.marcas,true,{completar:true,jugada:animarJugada||null,nombradas:casillasDelTexto(texto),texto:texto});
+  fijarCapa(S.flechas,S.marcas,true,{completar:true,jugada:animarJugada||null,espera:A.esperaCine||0,nombradas:casillasDelTexto(texto),texto:texto});A.esperaCine=0;
   tutor(texto,A.sencillo?'sencillo':'');
   el('aa-paso-n').textContent=(A.paso+1)+' / '+A.demo.length;
   el('aa-paso-ant').disabled=A.paso===0;
@@ -634,13 +643,12 @@ function irPasoDemo(n,animado){
   if(adelante&&p.paso.jugada&&!p.paso.fen){
     var u=p.paso.jugada;mv=state.game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});
     if(mv){if(mv.captured)sndCapture();else sndMove();}
-    A.capa={flechas:[],marcas:[]};state.mover='.46s cubic-bezier(.3,.7,.2,1)';
-    try{renderBoard();renderMoves();}finally{state.mover='';}
-    if(state.game.in_checkmate())marcarReyMate();
+    A.esperaCine=verJugada(mv);
   }else{
+    var antes=state.game.fen(),lado=state.orient;
     var g=new Chess(p.fen);p.jugadas.forEach(function(x){g.move({from:x.slice(0,2),to:x.slice(2,4),promotion:x[4]||'q'});});
-    A.capa={flechas:[],marcas:[]};state.game=g;state.sinAnimacion=!adelante;try{renderBoard();renderMoves();}finally{state.sinAnimacion=false;}
-    if(g.in_checkmate())marcarReyMate();
+    A.capa={flechas:[],marcas:[]};state.game=g;state.sinAnimacion=true;try{renderBoard();renderMoves();}finally{state.sinAnimacion=false;}
+    A.esperaCine=PCCine.volar(antes,lado);
   }
   ejercicioActual=comoEjercicio({fen:state.game.fen(),orient:state.orient},A.id);
   mostrarPasoDemo(mv);
@@ -670,7 +678,7 @@ function leccionALaVista(){
 function cancelarAuto(){clearTimeout(A.autoT);A.autoT=null;pintarCuenta(0);}
 function programarAuto(ms,accion){
   cancelarAuto();
-  if(!A.auto||!enLeccionConContenido())return;
+  if(!A.auto||!(enLeccionConContenido()||A.ej))return;
   var id=A.id,etapa=A.etapa,paso=A.paso;
   pintarCuenta(ms);
   A.autoT=setTimeout(function esperar(){
@@ -681,13 +689,17 @@ function programarAuto(ms,accion){
 }
 function planificarAuto(){
   cancelarAuto();
-  if(!A.auto||!enLeccionConContenido())return;
+  if(!A.auto)return;
+  if(A.ej&&A.paso<A.ej.n){ /* jugada a jugada, sin prisa por la primera: primero se lee qué mirar */
+    programarAuto(Math.max((A.escenaMs||0)+(A.paso?700:900),A.paso?1500/A.velocidad:tiempoLectura(plano(tutorTexto.textContent))),function(){irEjemplo(A.paso+1);});return;
+  }
+  if(!enLeccionConContenido())return;
   var e=A.etapa;
   var siguiente=function(){var j=pasoVecino(1);if(j>=0)irAPaso(j);};
   if(pasoVecino(1)<0)return;
-  if(e==='descubre'||e==='comprende')programarAuto(tiempoLectura(plano(tutorTexto.textContent)),siguiente);
+  if(e==='descubre'||e==='comprende')programarAuto(Math.max(tiempoLectura(plano(tutorTexto.textContent))+(e==='descubre'?1200:0),(A.escenaMs||0)+900),siguiente);
   else if(e==='observa'&&A.demo)programarAuto(duracionPaso(),siguiente);
-  else if(A.resuelta)programarAuto(Math.max(2800,tiempoLectura(plano(tutorTexto.textContent))),siguiente);
+  else if(A.resuelta)programarAuto(Math.max(2800,tiempoLectura(plano(tutorTexto.textContent)),(A.escenaMs||0)+1300),siguiente);
 }
 /* línea fina bajo «Pausar» que se llena mientras falta poco para avanzar */
 function pintarCuenta(ms){
@@ -702,34 +714,31 @@ function pintarPausa(){
   b.setAttribute('aria-label',A.auto?'Pausar':'Reproducir');b.setAttribute('aria-pressed',String(!A.auto));
 }
 function pintarControles(){
-  pintarAyudas();
   var c=el('aa-controles');if(!c)return;
-  var ver=enLeccionConContenido();
+  var ver=enLeccionConContenido()||!!A.ej;
   c.hidden=!ver;if(!ver)return;
   var e=A.etapa;
-  el('aa-atras').disabled=pasoVecino(-1)<0;
-  el('aa-adelante').disabled=pasoVecino(1)<0;
+  el('aa-atras').disabled=!hayPaso(-1);
+  el('aa-adelante').disabled=!hayPaso(1);
   pintarPausa();
 }
 function navegarEtapa(d){
+  if(A.ej&&(d>0?A.paso<A.ej.n:A.paso>0)){irEjemplo(A.paso+d);return;} /* primero, las jugadas del ejemplo */
   var j=pasoVecino(d);
   if(j>=0)irAPaso(j);
 }
+function hayPaso(d){return (!!A.ej&&(d>0?A.paso<A.ej.n:A.paso>0))||pasoVecino(d)>=0;}
 el('aa-atras').onclick=function(){navegarEtapa(-1);};
 /* «›» da por leído el paso de Teoría actual (exploración, demostración o resumen) y lo pinta de verde;
-   los ejercicios siguen marcándose solo al resolverlos. Saltar con los números no cuenta como leído. */
+   un ejemplo, cuando se vio hasta el final. Saltar con los números no cuenta como leído. */
 el('aa-adelante').onclick=function(){
   if(A.modo==='leccion'&&tieneContenido(A.id)){
     var p=pasosDe(A.lec)[indicePaso()];
-    if(p&&(p.etapa==='descubre'||p.etapa==='observa'||p.etapa==='comprende')&&pasoVecino(1)>=0){clearTimeout(A.vistoT);marcarEtapa(p.clave);}
+    if(p&&(!A.ej||A.paso===A.ej.n)&&pasoVecino(1)>=0){clearTimeout(A.vistoT);marcarEtapa(p.clave);}
   }
   navegarEtapa(1);
 };
 el('aa-pausa').onclick=function(){A.auto=!A.auto;fijarPausa(!A.auto);pintarPausa();if(A.auto)planificarAuto();else cancelarAuto();if(A.modo==='leccion')guardarUltimo();};
-/* En Teoría el tablero está libre: si el alumno mueve una pieza, la lección se pausa para que explore tranquilo */
-boardEl.addEventListener('pointerdown',function(){
-  if(A.auto&&A.modo==='leccion'&&A.etapa==='descubre'&&A.autoT){A.auto=false;cancelarAuto();pintarPausa();}
-},true);
 
 /* Compatibilidad con los controles antiguos de la demostración (ocultos) */
 function reproducirDemo(){A.auto=true;pintarPausa();planificarAuto();}
@@ -745,7 +754,6 @@ pintarVelocidad();
 
 /* «Explícame otra vez»: vuelve al inicio, más lento, todo por separado y con otra explicación */
 el('aa-otra-vez').onclick=function(){
-  if(A.modo==='descubre'){pistaDescubre(true);return;}
   if(!A.lec||!tieneContenido(A.id)){tutor('Esta lección aún no tiene demostración. Prueba con otra lección del nivel.');return;}
   var mas=Math.min(A.velocidad,0.75);A.velocidadAntes=A.velocidad;A.velocidad=mas;pintarVelocidad();
   irAEtapa('observa',{paso:0,sencillo:true});
@@ -755,256 +763,86 @@ el('aa-otra-vez').onclick=function(){
 /* ---- 3. Comprende ---- */
 function etapaComprende(){
   var c=A.lec.comprende;
-  modoControles('pregunta');
+  modoControles('demo');
   var demo=posicionesDemo(),ult=demo[demo.length-1];
   var fen=c.fen||ult.fen,jug=c.fen?[]:ult.jugadas;
-  mostrarPosicion(fen,{jugadas:jug,orient:A.lec.descubre.orient||ladoDe(A.lec.descubre.fen),sinAnimar:true});
-  fijarCapa(c.flechas||[],c.marcas||[],true,{completar:true});
+  mostrarPosicion(fen,{jugadas:jug,orient:A.lec.descubre.orient||ladoDe(A.lec.descubre.fen)});
+  fijarCapa(c.flechas||[],c.marcas||[],true,{completar:true,espera:A.cineMs});
   ejercicioActual=comoEjercicio({fen:state.game.fen(),orient:state.orient},A.id);
-  A.resuelta=false;A.tarea=null;
   /* cierre de la Teoría: tu tutor resume la idea sobre la última posición (sin preguntas) */
-  tutor(c.di);
-  botonContinuar('Ahora practica');
+  tutor(vista(A.id,'C')||c.di);
+  botonContinuar('Ver los ejemplos');
   programarVisto('comprende',tiempoLectura(plano(tutorTexto.textContent)));
 }
 
-/* ---- 4, 5, 6. Tareas ---- */
-function iniciarTarea(etapa,t,opc){
-  opc=opc||{};
-  A.tarea={tipo:t.tipo||'jugada',def:t,etapa:etapa};A.pistas=0;A.errores=0;A.resuelta=false;A.intentoRegistrado=false;A.casillasElegidas=[];
-  if(A.tarea.tipo==='pregunta'){
-    modoControles('pregunta');
-    if(t.fen){mostrarPosicion(t.fen,{orient:t.orient||ladoDe(t.fen),sinAnimar:true});}
-    fijarCapa(t.flechas||[],t.marcas||[],true);
-    ejercicioActual=comoEjercicio({fen:state.game.fen(),orient:state.orient},A.id);
-    A.consigna=null;tutor('**Elige la respuesta correcta.** '+t.texto);A.consigna=t.texto;
-    pintarOpciones(t);botonContinuar('Saltar ejercicio',true,true);
-    return;
-  }
-  if(A.tarea.tipo==='diagonal'){
-    modoControles('casilla');
-    mostrarPosicion(t.fen,{orient:t.orient||ladoDe(t.fen),sinAnimar:true});
-    limpiarCapa();ejercicioActual=comoEjercicio({fen:t.fen,orient:t.orient},A.id);
-    ponerTraza(t);
-    A.consigna=null;tutor(t.di);A.consigna=null;botonContinuar('Saltar ejercicio',true,true);
-    return;
-  }
-  if(A.tarea.tipo==='casilla'){
-    modoControles('casilla');
-    mostrarPosicion(t.fen,{orient:t.orient||ladoDe(t.fen),sinAnimar:true});
-    limpiarCapa();
-    ejercicioActual=comoEjercicio({fen:t.fen,orient:t.orient},A.id);
-    A.consigna=null;tutor((/^toca/i.test(t.di||'')?'':'**Toca en el tablero.** ')+t.di);A.consigna=t.di;botonContinuar('Saltar ejercicio',true,true);
-    return;
-  }
-  modoControles('tarea');
+/* ---- 4, 5, 6. Ejemplos: se miran, no se resuelven ----
+   A.ej = {def, etapa, lado, n (pasos), texto (antes), fin (después), linea}. A.paso dice cuántas jugadas se ven:
+   0 = la posición y qué mirar en ella; n = el final y el porqué. Los textos están en aa-vistas.js. */
+var CLAVE_VISTA={practica:'p',hazlo:'h',comprueba:'c'};
+function vista(id,k){return ((window.AA_VISTAS||{})[id]||{})[k]||'';}
+function claveVista(etapa){return CLAVE_VISTA[etapa]||'e'+String(etapa).replace(/\D/g,'');}
+/* «¡Muy bien! Ganaste…» → lo que explica, sin felicitar */
+function sinFelicitar(t){
+  var x=String(t||'').replace(/^¡(Exacto|Perfecto|Bien|Muy bien|Correcto|Excelente|Eso es|Brillante|Bien visto|Bien defendido|Bien desarrollado)!\s*/,'');
+  return x.charAt(0).toUpperCase()+x.slice(1);
+}
+function textosDe(id,etapa,t){
+  var k=claveVista(etapa);
+  return [vista(id,k)||('Juegan las '+ladoTexto(ladoDe(t.fen))+'.'),vista(id,k+'>')||sinFelicitar(t.bien)];
+}
+function empezarEjemplo(etapa,t,textos,motivo){
+  var lin=t.linea||[],casi=t.tipo==='casilla'||t.tipo==='diagonal';
+  A.resuelta=false;
+  A.ej={def:t,etapa:etapa,lado:t.orient||ladoDe(t.fen),n:casi?1:lin.length,casillas:casi,linea:casi?[]:lineaSan(t.fen,lin),texto:textos[0],fin:textos[1],motivo:motivo||''};
+  modoControles('demo');
   ejercicioActual=comoEjercicio(t,A.id);
-  limpiarCapa();
-  /* en los ejercicios de jugada el tablero vuelve a aceptar jugadas
-     (la demostración y las preguntas lo dejan bloqueado) */
-  A.bloqueado=false;
-  load(ejercicioActual);
-  /* Recuperar el punto exacto: rehace las jugadas ya hechas en este ejercicio */
-  var n=Math.max(0,Math.min(Number(opc.jugadas)||0,ejercicioActual.u.length-1));
-  if(n>0){
-    for(var i=0;i<n;i++){var u=ejercicioActual.u[i];state.game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});}
-    state.step=n;if(state.step%2===1){/* le tocaba al rival: vuelve a la jugada del alumno */state.game.undo();state.step--;}
-    renderBoard();renderMoves();
+  irEjemplo(0);
+}
+/* las jugadas vistas hasta aquí, con la última en negrita */
+function lineaVista(k){
+  var f=A.ej.def.fen.split(' '),n=Number(f[5])||1,neg=f[1]==='b';
+  return A.ej.linea.slice(0,k).map(function(s,i){
+    var m=i+(neg?1:0),num=m%2===0?(n+(m>>1))+'.':(i===0?(n+(m>>1))+'…':''),x=num+sanEs(s);
+    return i===k-1?'**'+x+'**':x;
+  }).join(' ');
+}
+function irEjemplo(k){
+  var E=A.ej,t=E.def;k=Math.max(0,Math.min(E.n,k));
+  var sigue=k>0&&k===A.paso+1,espera=0,mv=null,fin=k===E.n;
+  A.paso=k;clearTimeout(A.revelar);
+  if(sigue&&E.casillas)A.capa={flechas:[],marcas:[]};
+  else if(sigue){
+    var u=t.linea[k-1];mv=state.game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});espera=verJugada(mv);
+  }else{mostrarPosicion(t.fen,{jugadas:E.casillas?[]:t.linea.slice(0,k),orient:E.lado});espera=A.cineMs;}
+  var texto=!k?E.texto:fin&&E.fin?E.fin:lineaVista(k);
+  if(fin&&E.casillas)fijarCapa(t.tipo==='diagonal'?[[t.de,t.a,'cuadrado']]:[],t.tipo==='diagonal'?[]:t.casillas.map(function(q){return [q,'clave'];}),true,{espera:espera});
+  else fijarCapa([],[],true,{completar:true,amenazas:true,jugada:mv,espera:espera,nombradas:casillasDelTexto(texto),texto:texto});
+  tutor(texto,fin?'bien':'');
+  if(fin){
+    A.resuelta=true;
+    if(E.motivo&&!state.game.in_checkmate())PCCine.letrero(E.motivo,{t:espera+300,ms:1800,clase:'verde',y:mv&&boardEl.querySelector('[data-sq="'+mv.to+'"]').offsetTop<boardEl.offsetHeight/2?86:14});
+    if(A.modo==='leccion')programarVisto(E.etapa,Math.max(tiempoLectura(plano(texto)),A.escenaMs||0));else descubreVisto();
   }
-  /* «Juegas con negras.» ya lo dice la frase de arriba: no se repite */
-  var intro=String(t.di||'').replace(/^Juegas con (las )?(negras|blancas)[.:,]\s*/i,'');
-  if(intro)intro=intro.charAt(0).toUpperCase()+intro.slice(1);
-  /* frase directa y con el bando: hay que mover en el tablero, y con qué color */
-  var lado=ladoDe(t.fen);
-  var pre=pedirMover(lado,etapa==='hazlo'?', ahora sin ayuda. ':'. ');
-  /* la consigna que se repite bajo cada aviso es corta (1 renglón): qué bando mueve */
-  A.consigna=null;tutor(pre+intro);A.consigna=pedirMover(lado);
-  botonContinuar('Saltar ejercicio',true,true);
-  renderHead();
+  if(A.modo==='leccion'){pintarEtapas();renderHead();}
+  guardarUltimo();pintarControles();planificarAuto();
 }
-/* la persona traza la diagonal del peón con el dedo y el cuadrado se forma solo */
-function ponerTraza(t){
-  quitarTraza();
-  A.traza=PCEscena.trazar(t.de,t.a,{color:'var(--es-clave)',paso:function(){sndMove();},listo:function(){
-    A.traza=null;A.capa={flechas:[[t.de,t.a,'cuadrado']],marcas:[]};tareaResuelta();}});
-}
-function quitarTraza(){if(A.traza){A.traza.quitar();A.traza=null;}}
-function registrarIntento(){
-  if(A.intentoRegistrado)return;A.intentoRegistrado=true;
-  if(A.modo==='leccion')D.actualizarLeccion(A.id,function(r){r.intentos++;});
-}
-function registrarError(){
-  A.errores++;registrarIntento();
-  if(A.modo==='leccion')D.actualizarLeccion(A.id,function(r){r.errores++;});
-}
-function tareaResuelta(){
-  if(A.resuelta)return;
-  A.resuelta=true;registrarIntento();
-  if(A.modo==='descubre'){descubreResuelto();return;}
-  var t=A.tarea,etapa=t.etapa;
-  D.actualizarLeccion(A.id,function(r){r.aciertos++;});
-  D.registrarEvento('resuelto',A.id,etapa);
-  marcarEtapa(etapa);
-  var bien=t.def.bien||'¡Exacto!';
-  /* último ejercicio de la lección (normalmente el Repaso): se recuerda la idea clave */
-  var ultimo=etapa===ultimaTarea(A.lec);
-  /* mensaje breve (máximo 4 renglones): la idea clave ya se vio en el resumen de la Teoría */
-  var cierre=ultimo?(estadoLeccion(A.id)==='completada'?' **¡Lección completada!**':' Te faltan ejercicios para completar la lección.'):'';
-  tutor(bien+cierre,'bien');
-  festejarTutor();
-  botonContinuar(ultimo?'Siguiente lección':'Continuar');
-  planificarAuto();
+function iniciarTarea(etapa,t){
+  botonContinuar('',false);
+  var tactica=A.lec&&A.lec.motivo&&etapa===tareasDe(A.lec)[0]?A.lec.motivo:'';
+  empezarEjemplo(etapa,t,textosDe(A.id,etapa,t),tactica);
 }
 
-/* Preguntas de opción múltiple */
-function pintarOpciones(q){
-  var c=el('aa-opciones');
-  c.innerHTML=q.opciones.map(function(o,i){return '<button type="button" class="aa-opcion" data-i="'+i+'">'+rico(o)+'</button>';}).join('');
-  c.hidden=false;
-  c.onclick=function(e){
-    var b=e.target.closest('.aa-opcion');if(!b||A.resuelta)return;
-    var i=Number(b.dataset.i);
-    if(i===q.correcta){
-      b.classList.add('bien');b.setAttribute('aria-label',b.textContent+' (correcta)');
-      c.querySelectorAll('.aa-opcion').forEach(function(x){x.disabled=true;});
-      sndMove();
-      if(A.tarea&&A.tarea.etapa==='comprende'&&!A.tarea.def.opciones.__x){
-        A.resuelta=true;tutor(q.explica||'¡Bien!','bien');marcarEtapa('comprende');botonContinuar('Ahora practica');planificarAuto();
-      }else{
-        A.tarea.def.bien=q.explica||A.tarea.def.bien;tareaResuelta();
-      }
-    }else{
-      b.classList.add('mal');b.disabled=true;sndError();registrarError();
-      tutor((q.mal&&q.mal[i])||q.pista||'No es esa. Vuelve a mirar el tablero y prueba otra vez.','mal');
-    }
-  };
-}
-
-/* Tareas de tocar casillas */
-function tocarCasilla(e){
-  var celda=e.target.closest&&e.target.closest('.sq');if(!celda||A.resuelta)return;
-  var sq=celda.dataset.sq,t=A.tarea.def;
-  if(t.casillas.indexOf(sq)>=0){
-    if(A.casillasElegidas.indexOf(sq)<0){A.casillasElegidas.push(sq);sndMove();flash(sq,'good');}
-    pintarCasillasElegidas();
-    var faltan=t.casillas.length-A.casillasElegidas.length;
-    if(faltan<=0)tareaResuelta();
-    else tutor('**¡Bien! '+(faltan===1?'Falta una.':'Faltan '+faltan+'.')+'**','bien');
-  }else{
-    sndError();flash(sq,'bad');registrarError();
-    tutor((t.mal&&t.mal[sq])||t.pista||'Esa no. Mira con calma y vuelve a intentarlo.','mal');
-  }
-}
-function pintarCasillasElegidas(){
-  if(!A.tarea||A.tarea.tipo!=='casilla')return;
-  A.capa.marcas=A.casillasElegidas.map(function(s){return [s,'clave'];});pintarCapa(false);
-}
-
-/* Jugadas: acepta alternativas correctas y, si la meta es el mate, cualquier mate. */
-var tryMoveBase=tryMove;
-tryMove=function(from,to){
-  if(state.freemode||!A.tarea||A.tarea.tipo!=='jugada'||state.step>=state.uci.length)return tryMoveBase(from,to);
-  var t=A.tarea.def,exp=state.uci[state.step],ultimaPropia=state.step>=state.uci.length-1;
-  if(from===exp.slice(0,2)&&to===exp.slice(2,4)){registrarIntento();return tryMoveBase(from,to);}
-  var acepta=(t.acepta&&t.acepta[state.step])||[];
-  var alternativa=acepta.filter(function(u){return u.slice(0,2)===from&&u.slice(2,4)===to;})[0];
-  if(!alternativa&&ultimaPropia&&t.meta==='mate'){
-    var prueba=new Chess(state.game.fen());
-    var mv=prueba.move({from:from,to:to,promotion:'q'});
-    if(mv&&prueba.in_checkmate())alternativa=from+to;
-  }
-  if(alternativa&&ultimaPropia){
-    clearMarks();registrarIntento();
-    var m=state.game.move({from:from,to:to,promotion:alternativa[4]||'q'});
-    if(m&&m.captured)sndCapture();else sndMove();
-    flash(to,'good');state.step=state.uci.length;renderBoard();renderMoves();
-    onSolved();return;
-  }
-  registrarError();
-  var r=tryMoveBase(from,to);
-  var pista=(t.mal&&t.mal[from+to])||(t.mal&&t.mal['*'])||null;
-  tutor(pista||frasesError(),'mal');
-  return r;
-};
-function frasesError(){
-  var F=['No es esa. Antes de mover, pregúntate: ¿qué jaques, capturas y amenazas tengo?','Casi. Mira qué piezas del rival están sin defender.','Esa jugada no consigue la idea. Si quieres, pide una pista con la bombilla.'];
-  return F[(A.errores-1)%F.length];
-}
-/* Al terminar la línea (incluye la mascota, que envuelve esta función al cargar) */
-onSolved=function(){
-  try{if(A.capaPista)quitarPista();}catch(e){}
-  sndSolved();marcarReyMate();
-  lanzarConfeti(A.modo==='leccion'&&A.tarea&&A.tarea.etapa===ultimaTarea(A.lec)?70:40);
-  state.freemode=true;state.sel=null;state.anaMoves=state.game.history({verbose:true});state.anaPtr=state.anaMoves.length;
-  mostrarBarraAnalisis(true);
-  tareaResuelta();
-};
-
-/* El cuadro de estado de PC1 está oculto: el tutor da la retroalimentación. */
-/* La flecha de la pista (y la casilla marcada) desaparece en cuanto el alumno hace la jugada:
-   la siguiente jugada vuelve a empezar las pistas desde la primera */
-function quitarPista(){
-  if(A.capaPista){A.capaPista=false;limpiarCapa();}
-  try{boardEl.querySelectorAll('.sq.sel').forEach(function(c){c.classList.remove('sel');});}catch(e){}
-  if(A.modo==='leccion')A.pistas=0;
-}
-var setStatusBase=setStatus;
-setStatus=function(kind,msg){
-  var r=setStatusBase.apply(this,arguments);
-  try{if((kind==='ok'||kind==='idle'||kind==='done')&&A.tarea&&A.tarea.tipo==='jugada')quitarPista();}catch(e){}
-  try{
-    if(!A.tarea||A.tarea.tipo!=='jugada'||A.resuelta)return r;
-    if(kind==='ok'&&/rival responde/i.test(msg||''))tutor('¡Correcto! Tu rival responde…','bien');
-    else if(kind==='idle'&&/Sigue la línea/i.test(msg||''))tutor('Bien. '+pedirMover((state.game&&state.game.turn())||'w',' otra vez.'),'bien');
-    else if(kind==='done'&&/Línea completa/i.test(msg||'')){tutor('Esa era la solución. Ahora inténtalo tú para que cuente.','');el('aa-reintentar').hidden=false;}
-  }catch(e){}
-  return r;
-};
-
-/* Pistas graduales: 1) idea, 2) la pieza, 3) la jugada */
-el('b-hint').onclick=function(){
-  if(A.modo==='descubre'){pistaDescubre(false);return;}
-  if(!A.tarea){tutor('Las pistas están disponibles en los ejercicios de Práctica y Repaso.');return;}
-  var t=A.tarea.def;
-  if(A.tarea.tipo==='pregunta'){tutor(t.pista||'Lee cada opción y compárala con lo que ves en el tablero.');contarPista();return;}
-  if(A.tarea.tipo==='diagonal'){contarPista();tutor(A.tarea.def.pista);return;}
-  if(A.tarea.tipo==='casilla'){
-    contarPista();
-    var falta=t.casillas.filter(function(s){return A.casillasElegidas.indexOf(s)<0;})[0];
-    if(A.pistas>=2&&falta){var c=cellOf(falta);if(c)c.classList.add('sel');tutor('Mira esta casilla.');}
-    else tutor(t.pista||'Revisa una por una las piezas del tablero.');
-    return;
-  }
-  if(state.freemode||state.step>=state.uci.length)return;
-  contarPista();
-  var u=state.uci[state.step],from=u.slice(0,2),pc=state.game.get(from);
-  if(A.pistas===1){tutor((t.pistas&&t.pistas[0])||'Busca primero jaques, capturas y amenazas.');}
-  else if(A.pistas===2){clearMarks();var c2=cellOf(from);if(c2)c2.classList.add('sel');tutor((t.pistas&&t.pistas[1])||('Mueve '+(pc?conArticulo(pc.type):'la pieza')+' de '+from+'.'));}
-  else{A.capa={flechas:[[from,u.slice(2,4),'mov']],marcas:[]};pintarCapa(true);A.capaPista=true;tutor('La jugada es '+sanEs(sanDe(state.game.fen(),u))+'. Hazla tú en el tablero.');}
-};
-function contarPista(){
-  A.pistas++;
-  if(A.modo==='leccion'&&A.id)D.actualizarLeccion(A.id,function(r){r.pistas++;});
-  try{registrarIncidenciaEntrenamiento('hint');}catch(e){}
-}
-
-/* Reiniciar: vuelve al inicio de la etapa actual */
+/* Reiniciar: vuelve al inicio del paso actual */
 el('b-reset').onclick=function(){
-  var o=state.orient;el('aa-reintentar').hidden=true;
-  if(A.modo==='descubre'){cargarDescubre(A.descubreItem,true);return;}
+  if(A.ej){irEjemplo(0);return;}
   if(A.modo!=='leccion'||!A.lec)return;
   if(A.etapa==='observa'){pararDemo();irPasoDemo(0,true);return;}
-  if(A.etapa==='descubre'){etapaDescubre();state.orient=o;renderBoard();return;}
-  if(A.tarea&&A.tarea.tipo==='jugada'){A.resuelta=false;A.pistas=0;A.intentoRegistrado=false;load(ejercicioActual);state.orient=o;renderBoard();renderMoves();limpiarCapa();tutor('De nuevo desde el principio. '+(A.tarea.def.di||''));return;}
   irAEtapa(A.etapa);
 };
 
-/* «Intentar de nuevo» (en la Sección 1 no hay botón Reiniciar): repite el ejercicio desde el principio */
-el('aa-reintentar').onclick=function(){el('b-reset').onclick();};
-
 /* Botón Continuar del tutor */
 el('aa-continuar').onclick=function(){
-  if(A.modo==='descubre'){if(A.descubreItem&&A.descubreItem.revelado)siguienteDescubre();else revelarDescubre(false);return;}
+  if(A.modo==='descubre'){siguienteDescubre();return;}
   if(!A.lec||!tieneContenido(A.id)){irLeccionRelativa(1,true);return;}
   if(A.etapa==='observa'&&A.demo&&A.paso<A.demo.length-1){pararDemo();irPasoDemo(A.paso+1);return;}
   if(A.etapa==='observa'&&A.velocidadAntes){A.velocidad=A.velocidadAntes;A.velocidadAntes=null;pintarVelocidad();}
@@ -1035,8 +873,9 @@ document.addEventListener('keydown',function(e){
   if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   if(document.querySelector('.aa-fv-fondo.open'))return;
   if(!el('v-train').classList.contains('active'))return;
-  if(A.modo==='leccion'&&A.etapa==='observa'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){
-    e.preventDefault();e.stopImmediatePropagation();pararDemo();irPasoDemo(A.paso+(e.key==='ArrowRight'?1:-1));
+  if(LADOS.vale()&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){
+    e.preventDefault();e.stopImmediatePropagation();LADOS.paso(e.key==='ArrowRight'?1:-1);
+  }else if(/^[hs]$/i.test(e.key)){e.stopImmediatePropagation(); /* pista y solución son de PC1 */
   }else if(e.key===' '&&enLeccionConContenido()&&!(e.target&&e.target.closest&&e.target.closest('button'))){e.preventDefault();e.stopImmediatePropagation();el('aa-pausa').click();}
 },true);
 
@@ -1091,7 +930,7 @@ function elegirDescubre(){
   var pool=poolDescubre();if(!pool.length)return null;
   var vistos=D.leer(K.descubre).vistos,ultima=A.descubreItem&&A.descubreItem.clave;
   var cand=pool.filter(function(x){return x.clave!==ultima;});if(!cand.length)cand=pool;
-  var total=0;cand.forEach(function(x){var v=vistos[x.clave];x.w=x.peso*(v?(v.aciertos?0.35:0.8):2);total+=x.w;});
+  var total=0;cand.forEach(function(x){var v=vistos[x.clave];x.w=x.peso*(v?0.35:2);total+=x.w;});
   var r=Math.random()*total;for(var i=0;i<cand.length;i++){r-=cand[i].w;if(r<=0)return cand[i];}
   return cand[cand.length-1];
 }
@@ -1100,64 +939,37 @@ function siguienteDescubre(){
   if(!it){pestana('discover');el('aa-descubre-nota').textContent='Todavía no hay posiciones para este filtro. Completa alguna lección táctica (por ejemplo del Nivel I) o elige un nivel en la lista.';return;}
   cargarDescubre(it);
 }
-function cargarDescubre(it,reinicio){
+function cargarDescubre(it){
   if(!it)return;
-  quitarMascota();
-  pararDemo();quitarBotonIrLeccion();
-  A.modo='descubre';A.descubreItem={clave:it.clave,leccion:it.leccion,motivo:it.motivo,tarea:it.tarea,revelado:false,pistas:0};
-  A.lec=null;A.etapa='';A.volverA=null;pintarVolver();
-  A.tarea={tipo:'jugada',def:it.tarea,etapa:'descubre'};A.pistas=0;A.errores=0;A.resuelta=false;A.intentoRegistrado=false;
+  quitarMascota();pararDemo();quitarBotonIrLeccion();
+  A.modo='descubre';A.descubreItem={clave:it.clave,leccion:it.leccion,motivo:it.motivo,tarea:it.tarea,revelado:false};
+  A.lec=null;A.etapa='';A.volverA=null;A.auto=!pausaFija();pintarPausa();pintarVolver();
   irAPestanaLeccion();
-  modoControles('tarea');
-  ejercicioActual=comoEjercicio(it.tarea,'descubre');
-  limpiarCapa();A.bloqueado=false;el('aa-reintentar').hidden=true;load(ejercicioActual);
-  el('aa-etapas').hidden=true;
-  A.consigna=null;tutor(pedirMover(ladoDe(it.tarea.fen),': encuentra la mejor jugada.')+' Si te atascas, toca la bombilla para recibir una pista.');
-  A.consigna='Juegan las '+ladoTexto(state.orient)+': encuentra la mejor jugada.';
-  botonContinuar('Ver la solución',true,true);
+  el('aa-reintentar').hidden=true;el('aa-etapas').hidden=true;
+  var k=it.clave.split(':'),propios=k[0]==='mix'?['',sinFelicitar(it.tarea.bien)]:textosDe(it.leccion,k[1],it.tarea);
+  if(!propios[0])propios[0]='Juegan las '+ladoTexto(ladoDe(it.tarea.fen))+'. La idea se ve en la primera jugada.';
+  empezarEjemplo('descubre',it.tarea,propios,it.motivo);
+  botonContinuar('',false);
   renderHead();renderRef();pintarRuta();guardarUltimo();
 }
-function pistaDescubre(otraVez){
-  var it=A.descubreItem;if(!it)return;
-  if(it.revelado){tutor('Ya sabes cuál era: '+it.motivo+'. Puedes ir a su lección desde el Temario.');return;}
-  it.pistas++;contarPista();
-  var u=state.uci[state.step]||state.uci[0],from=u.slice(0,2),pc=state.game.get(from);
-  if(it.pistas===1)tutor(otraVez?'Otra forma de verlo: haz una lista de todas tus jugadas que dan jaque, que capturan o que amenazan algo. Una de ellas funciona.':'Pista 1: busca jaques, capturas y amenazas. ¿Qué pieza rival está mal defendida o qué casilla es débil?');
-  else if(it.pistas===2){clearMarks();var c=cellOf(from);if(c)c.classList.add('sel');tutor('Pista 2: la jugada empieza con '+(pc?conArticulo(pc.type):'la pieza')+' de '+from+'.');}
-  else{A.capa={flechas:[[from,u.slice(2,4),'mov']],marcas:[]};pintarCapa(true);A.capaPista=true;tutor('Pista 3: juega '+sanEs(sanDe(state.game.fen(),u))+'.');}
-}
-function descubreResuelto(){
-  festejarTutor();
-  var it=A.descubreItem;
-  var d=D.leer(K.descubre),v=d.vistos[it.clave]||{intentos:0,aciertos:0,t:0};
-  v.intentos++;var limpio=it.pistas===0&&A.errores===0;if(limpio)v.aciertos++;v.t=Date.now();d.vistos[it.clave]=v;d.t=v.t;D.guardar(K.descubre,d);
-  D.registrarEvento('descubre',it.leccion,limpio?'limpio':'con-ayuda');
-  revelarDescubre(true,limpio);
-}
-function revelarDescubre(resuelto,limpio){
-  var it=A.descubreItem;if(!it)return;
-  if(!resuelto){
-    var d=D.leer(K.descubre),v=d.vistos[it.clave]||{intentos:0,aciertos:0,t:0};v.intentos++;v.t=Date.now();d.vistos[it.clave]=v;d.t=v.t;D.guardar(K.descubre,d);
-    D.registrarEvento('descubre',it.leccion,'rendido');
-    try{detenerSolucion();}catch(e){}playSolution();
-  }
-  it.revelado=true;
-  var cat=catalogoDe(it.leccion);
-  tutor((resuelto?(limpio?'¡Perfecto, sin ayuda! ':'¡Resuelto! '):'Así se resolvía. ')+'La táctica era: **'+it.motivo+'**'+(cat?(' ('+CAT.nombreCompleto(it.leccion)+').'):'.'),resuelto?'bien':'');
-  it.resuelto=!!resuelto;
-  botonContinuar('Otra posición',false);   /* se sigue con «Otra posición» de abajo, que brilla */
+/* se vio hasta el final: se dice qué táctica era */
+function descubreVisto(){
+  var it=A.descubreItem;if(!it||it.revelado)return;
+  it.revelado=true;it.resuelto=true;
+  var d=D.leer(K.descubre),v=d.vistos[it.clave]||{intentos:0,aciertos:0,t:0};v.intentos++;v.t=Date.now();d.vistos[it.clave]=v;d.t=v.t;D.guardar(K.descubre,d);
+  D.registrarEvento('descubre',it.leccion,'visto');
   renderHead();renderRef();
   var acc=el('aa-tutor-acciones');
-  if(cat&&!acc.querySelector('.aa-ir-leccion')){
+  if(catalogoDe(it.leccion)&&!acc.querySelector('.aa-ir-leccion')){
     var b=document.createElement('button');b.type='button';b.className='aa-accion aa-ir-leccion';b.textContent='Ir a la lección';
     b.onclick=function(){b.remove();var ref=refActual();abrirLeccion(it.leccion,ref?opcionesItem(ref):{});};acc.insertBefore(b,el('aa-continuar'));
   }
   pintarStatsDescubre();
 }
 function pintarStatsDescubre(){
-  var d=D.leer(K.descubre),k=Object.keys(d.vistos),res=0,lim=0;
-  k.forEach(function(x){if(d.vistos[x].intentos)res++;if(d.vistos[x].aciertos)lim++;});
-  el('aa-descubre-stats').innerHTML='<div class="cell"><div class="big">'+res+'</div><div class="lbl">posiciones vistas</div></div><div class="cell"><div class="big">'+lim+'</div><div class="lbl">sin ayuda</div></div><div class="cell"><div class="big">'+poolDescubre().length+'</div><div class="lbl">disponibles</div></div>';
+  var d=D.leer(K.descubre),k=Object.keys(d.vistos),res=0;
+  k.forEach(function(x){if(d.vistos[x].intentos)res++;});
+  el('aa-descubre-stats').innerHTML='<div class="cell"><div class="big">'+res+'</div><div class="lbl">posiciones vistas</div></div><div class="cell"><div class="big">'+poolDescubre().length+'</div><div class="lbl">disponibles</div></div>';
   el('aa-descubre-stats').className='prog aa-descubre-stats';
 }
 el('aa-descubre-empezar').onclick=function(){el('aa-descubre-nota').textContent='';siguienteDescubre();};
@@ -1175,15 +987,13 @@ function guardarUltimo(){
   A.ultimaAccionT=Date.now();A.vistaAuto=false;
   clearTimeout(guardarUltimoT);
   guardarUltimoT=setTimeout(function(){
-    var jug=(A.tarea&&A.tarea.tipo==='jugada'&&!state.freemode)?state.step:0;
     var u={modo:A.modo,leccion:A.modo==='leccion'?A.id:(A.descubreItem&&A.descubreItem.leccion)||'',etapa:A.etapa||'',paso:A.paso||0,
-      jugadas:jug,auto:!!A.auto,t:Date.now()};
+      jugadas:0,auto:!!A.auto,t:Date.now()};
     /* «Mi lección»: la lección en curso se guarda aparte, para no perderla al practicar en Repaso */
-    u.mia=A.modo==='leccion'&&A.id?{leccion:A.id,etapa:A.etapa||'',paso:A.paso||0,jugadas:jug,auto:!!A.auto}:miLeccionGuardada();
+    u.mia=A.modo==='leccion'&&A.id?{leccion:A.id,etapa:A.etapa||'',paso:A.paso||0,jugadas:0,auto:!!A.auto}:miLeccionGuardada();
     if(A.modo==='leccion'||A.modo==='descubre')D.guardar(K.ultimo,u);
   },250);
 }
-document.addEventListener('pointerup',function(){if(A.tarea&&A.tarea.tipo==='jugada')guardarUltimo();},true);
 /* La lección en curso (la de «Mi lección»), aunque lo último que se hizo fuera una posición de Repaso */
 function miLeccionGuardada(){
   var u=D.leer(K.ultimo)||{};
@@ -1210,8 +1020,7 @@ function seguirUltimoRemoto(){
     if(A.ultimaAccionT&&(u.t||0)<=A.ultimaAccionT)return;
     /* si la persona está mirando el Temario, Explorar, Favoritos o Ayuda, no se la saca de ahí */
     if(!el('v-train').classList.contains('active')&&!A.vistaAuto)return;
-    var jug=(A.tarea&&A.tarea.tipo==='jugada'&&!state.freemode)?state.step:0;
-    if(A.modo==='leccion'&&A.id===u.leccion&&(A.etapa||'')===(u.etapa||'')&&(A.paso||0)===(u.paso||0)&&jug===(u.jugadas||0))return;
+    if(A.modo==='leccion'&&A.id===u.leccion&&(A.etapa||'')===(u.etapa||'')&&(A.paso||0)===(u.paso||0))return;
     A.sinGuardarUltimo=true;
     try{abrirLeccion(u.leccion,{etapa:u.etapa||undefined,paso:u.paso,jugadas:u.jugadas,restaurando:true,seguir:true});}finally{A.sinGuardarUltimo=false;}
   }catch(e){}
@@ -1235,7 +1044,7 @@ renderProgress=function(){
 };
 /* El historial reutiliza la ventana y la gráfica de actividad de PC1. */
 var NOMBRE_EVENTO={completada:'Lección completada',resuelto:'Ejercicio resuelto',visita:'Lección abierta',repaso:'Explícame otra vez',descubre:'Repaso'};
-var ETAPA_TXT={practica:'Práctica',hazlo:'Práctica',comprueba:'Repaso',comprende:'Teoría'};
+var ETAPA_TXT={practica:'Ejemplo',hazlo:'Ejemplo',comprueba:'Ejemplo',comprende:'Teoría'};
 renderHistorial=function(){
   var ev=D.leer(K.historial).eventos;
   histLog=ev.filter(function(e){return e.tipo==='resuelto'||e.tipo==='completada'||e.tipo==='descubre';}).map(function(e){return {n:e.leccion,t:e.t};});
@@ -1825,16 +1634,7 @@ function volverAlTemario(){
   window.scrollTo(0,0);
 }
 
-/* Fila bajo el tutor: Historial · Pista · Solución a la izquierda; lección anterior y siguiente a la derecha.
-   Historial solo con su icono, del mismo tamaño que la bombilla. */
-var ICONO_SOL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-var ICONO_PAUSA_SOL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>';
-/* el botón Solución conserva su forma (icono + texto que se oculta en pantallas estrechas) */
-actualizarBotonSolucion=function(rep){
-  var b=el('b-sol');if(!b)return;
-  b.innerHTML=(rep?ICONO_PAUSA_SOL:ICONO_SOL)+'<span class="aa-sol-txt">'+(rep?'Pausar':'Solución')+'</span>';
-  b.title=rep?'Pausar la solución':'Solución';b.setAttribute('aria-label',b.title);
-};
+/* Fila bajo el tutor: Historial y Compartir a la izquierda; lección anterior y siguiente a la derecha. */
 (function(){
   var izq=el('aa-fila-nav-izq');if(!izq)return;
   var h=el('b-hist-open');
@@ -1843,32 +1643,8 @@ actualizarBotonSolucion=function(rep){
     h.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
     izq.appendChild(h);
   }
-  var p=el('b-hint');if(p){p.className='btn aa-btn-icono';izq.appendChild(p);}
-  var so=el('b-sol');if(so){so.className='btn aa-btn-sol';so.type='button';izq.appendChild(so);actualizarBotonSolucion(false);}
   var sh=el('b-share');if(sh){sh.className='btn aa-btn-icono aa-btn-compartir';sh.type='button';sh.title='Compartir';sh.setAttribute('aria-label','Compartir');izq.appendChild(sh);}
 })();
-/* En los ejercicios de tocar casillas, «Solución» marca las casillas correctas */
-(function(){
-  var so=el('b-sol');if(!so)return;var base=so.onclick;
-  so.onclick=function(){
-    if(A.modo==='leccion'&&A.traza){A.traza.solo();return;}
-    if(A.modo==='leccion'&&A.tarea&&A.tarea.tipo==='casilla'&&!A.resuelta){
-      contarPista();
-      A.capa.marcas=A.tarea.def.casillas.map(function(x){return [x,'clave'];});pintarCapa(false);
-      tutor('Son '+A.tarea.def.casillas.join(', ')+'. Ahora tócalas tú en el tablero.');
-      return;
-    }
-    if(base)return base.apply(this,arguments);
-  };
-})();
-/* Pista y Solución se encienden solo cuando hay un ejercicio sin resolver; si no, quedan apagadas */
-function pintarAyudas(){
-  var h=el('b-hint'),so=el('b-sol');if(!h||!so)return;
-  var activo=!!A.tarea&&!A.resuelta&&(A.modo==='leccion'||A.modo==='descubre');
-  if(A.modo==='descubre'&&A.descubreItem&&A.descubreItem.revelado)activo=false;
-  var sonando=false;try{sonando=!!reproduciendoSolucion;}catch(e){}
-  h.disabled=!activo;so.disabled=!activo&&!sonando;
-}
 document.querySelectorAll('#tabs .tab').forEach(function(t){
   t.onclick=function(){if(t.dataset.v==='mia'){irAMiLeccion();return;}
     A.vistaAuto=false;var desde=document.body.classList.contains('aa-en-leccion');if(t.dataset.v==='favs'&&A.volverA&&desde)vf.carpeta=A.volverA.carpeta;pestana(t.dataset.v);
@@ -1929,10 +1705,10 @@ window.addEventListener('storage',function(e){
 var TOUR=[
   {t:'Tu lección',x:'Así se ve una lección. Te muestro en un momento qué tocar.',sel:null},
   {t:'Los pasos',x:'Cada número a la derecha del tablero es un paso de la lección. Se pone verde cuando lo terminas. Toca cualquiera para ir a él.',sel:'#aa-etapas'},
-  {t:'Mueve en el tablero',x:'Cuando tu tutor diga «Mueve en el tablero», arrastra la pieza o tócala y luego toca la casilla.',sel:'#board',arrastre:true},
+  {t:'Solo mira',x:'Aquí se aprende viendo: las piezas se mueven solas. Toca el lado derecho del tablero para avanzar y el izquierdo para volver.',sel:'#board'},
   {t:'Tu tutor',x:'La mascota te explica cada paso y la lección avanza sola. Con el botón de su carita, arriba a la derecha, eliges otra mascota.',sel:'#aa-tutor'},
   {t:'Pausa y avanza',x:'«Pausar» detiene la lección, y las demás también, hasta que toques «Reproducir». Con ‹ y › pasas al número anterior o al siguiente. Al terminar la lección, el botón de la lección siguiente se ilumina.',sel:'#aa-controles'},
-  {t:'Tus botones',x:'El reloj abre tu historial. La bombilla da pistas poco a poco y «Solución» muestra la respuesta: se encienden cuando hay un ejercicio.',sel:'#aa-fila-nav-izq'},
+  {t:'Tus botones',x:'El reloj abre tu historial y el otro botón comparte la posición que estás viendo.',sel:'#aa-fila-nav-izq'},
   {t:'Otras lecciones',x:'Aquí pasas a la lección anterior o a la siguiente.',sel:'.aa-fila-nav-der'},
   {t:'Guarda tus favoritos',x:'El corazón guarda el ítem que estás viendo (nivel, lección y número) en una o varias carpetas. Desde Mis favoritos vuelves justo a ese ítem.',sel:'#aa-corazon'},
   {t:'Siempre a mano',x:'Las pestañas quedan siempre arriba. «Mi lección» te devuelve a tu lección tal como la dejaste; «Temario», a la lista.',sel:'#tabs'},
@@ -1972,9 +1748,9 @@ function pintarTour(){
     foco.style.cssText='left:'+(r.left-m)+'px;top:'+(r.top-m)+'px;width:'+(r.width+2*m)+'px;height:'+(r.height+2*m)+'px';
     n.classList.add('con-foco');
     var cy=r.top+r.height/2;card.className='aa-tour-card '+(cy>innerHeight*.55?'arriba':'abajo');
-    mano.className='aa-tour-mano ver '+(p.arrastre?'arrastre':'toque');
-    mano.style.setProperty('--x',(r.left+r.width*(p.arrastre?.38:.5))+'px');
-    mano.style.setProperty('--y',(r.top+r.height*(p.arrastre?.72:.55))+'px');
+    mano.className='aa-tour-mano ver toque';
+    mano.style.setProperty('--x',(r.left+r.width*(p.sel==='#board'?.78:.5))+'px');
+    mano.style.setProperty('--y',(r.top+r.height*.55)+'px');
     mano.style.setProperty('--y2',(r.top+r.height*.45)+'px');
   }else{
     n.classList.remove('con-foco');card.className='aa-tour-card centro';

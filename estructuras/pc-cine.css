@@ -1,0 +1,27 @@
+/* Cine de Aprende Ajedrez (ver pc-cine.js) */
+.board.cine-vuela .sq{overflow:visible}
+.board.cine-vuela .sq>.pc{z-index:12}
+.cine-onda,.cine-mota,.cine-trozo,.cine-sombra,.cine-rayos{position:absolute;width:12.5%;height:12.5%;pointer-events:none;display:grid;place-items:center}
+.cine-onda{z-index:9;opacity:0;border-radius:50%;border:3px solid var(--c);box-shadow:0 0 14px var(--c),inset 0 0 12px var(--c)}
+.cine-mota{z-index:22;opacity:0;width:7px;height:7px;margin:calc(6.25% - 3.5px);border-radius:50%;box-shadow:0 0 6px rgba(255,255,255,.7)}
+.cine-trozo{z-index:18}.cine-trozo svg{width:92%;height:92%;display:block}.cine-trozo.eco{z-index:11}
+.cine-sombra::before{content:'';width:62%;height:20%;margin-top:62%;border-radius:50%;background:radial-gradient(closest-side,rgba(10,14,30,.85),transparent)}
+.cine-sombra{z-index:7}
+.cine-estela,.cine-rayo,.cine-luz{position:absolute;inset:0;pointer-events:none}
+.cine-estela{z-index:6}.cine-rayo{z-index:21}
+.cine-estela svg,.cine-rayo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cine-estela path{fill:none;stroke-linecap:round;stroke-dasharray:1 1}
+.cine-estela .a{stroke-width:.42}.cine-estela .b{stroke-width:.09;opacity:.9}
+.cine-rayo path{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.cine-rayo .a{stroke:var(--es-rival);stroke-width:.16;opacity:.75}.cine-rayo .b{stroke:#fff;stroke-width:.05}
+.cine-luz{z-index:13;width:46%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent)}
+.cine-rayos{z-index:2;overflow:visible}
+.cine-rayos::before{content:'';position:absolute;inset:-130%;border-radius:50%;background:repeating-conic-gradient(rgba(242,182,50,.8) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(closest-side,transparent 14%,#000 22%,transparent 96%);mask:radial-gradient(closest-side,transparent 14%,#000 22%,transparent 96%)}
+.cine-letrero{position:absolute;left:0;right:0;z-index:40;translate:0 -50%;display:grid;justify-items:center;gap:.15em;padding:3.2% 4%;pointer-events:none;font-style:normal;text-align:center;color:#fff;
+  background:linear-gradient(90deg,rgba(14,17,34,0),rgba(14,17,34,.86) 14%,rgba(14,17,34,.86) 86%,rgba(14,17,34,0))}
+.cine-marco{position:absolute;z-index:41;overflow:hidden;border-radius:10px;pointer-events:none;container-type:inline-size}
+.cine-letrero b{font-weight:820;line-height:1.04;letter-spacing:-.02em;text-wrap:balance}
+.cine-letrero .w{display:inline-block;white-space:nowrap}.cine-letrero .w>span{display:inline-block}
+.cine-letrero small{font-size:3.9cqw;font-weight:620;opacity:.82}
+.cine-letrero.oro b{color:#FFD35A;letter-spacing:.02em;text-shadow:0 0 22px rgba(242,182,50,.55)}
+.cine-letrero.verde b{color:#7FF0D2}

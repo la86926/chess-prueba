@@ -1,6 +1,9 @@
 {
-  "v": "2.0.40",
+  "v": "2.1.2",
   "novedades": [
-    "Corrección de errores"
+    "Toca el lado derecho del tablero para avanzar una jugada y el lado izquierdo para retroceder",
+    "Funciona en todos los apartados mientras miras jugadas; los botones de abajo del tablero siguen igual",
+    "Para mover tú las piezas, resuelve un ejercicio o enciende Stockfish",
+    "En computadora también puedes usar las flechas ← y → del teclado"
   ]
 }
