@@ -218,9 +218,9 @@ f3 | Y echa al caballo negro de su casilla. | -f3e4
 Nef6`,z:'Con e5 ocupada y e4 vigilada, el muro solo puede esperar.'},
 c:[['Plantar un caballo en e4.','f6e4'],['Mover el caballo y llevar la torre a h6.','>f6e4 >f8f6h6'],['Sacar el alfil malo por d7, e8 y h5.','>c8d7e8h5']],
 b:{n:'El alfil malo sale al aire',i:'El alfil de c8 está detrás del muro. Hay un camino para sacarlo.',m:`Nbd2
-Bd7 | Primer paso.
+Bd7
 Ne5
-Be8 | Segundo paso. | e8h5
+Be8 | | e8h5
 Ndf3
 Bh5 | Ya está fuera, frente al caballo de f3. | h5f3
 Nd3
@@ -340,69 +340,69 @@ l:[['Benoni Checa','d4 Nf6 c4 c5 d5 e5 Nc3 d6 e4 Be7','Con el peón en e5, el ce
 {id:'carlsbad',t:'a',y:'w',g:'De 1.d4',n:'Estructura Carlsbad',e:'d4 y e3 contra c6 y d5',q:2,i:'Dos planes para las blancas: el flanco de dama o el centro.',v:'DYOAGeIKEOo',
 r:'Gambito de Dama, cambio',m:`d4
 d5
-c4 | | c4d5
-e6
+c4 | Ofrece un peón del lado para sacar al de d5 del centro. Si lo toman, las blancas podrán jugar e4. | c4d5
+e6 | Sostiene d5 con otro peón. El precio: encierra al alfil de c8. | -e6d5 !c8
 Nc3
 Nf6
-cxd5
-exd5 | Este cambio crea la estructura. | *d4
-Bg5
-Be7
+cxd5 | Decide la estructura ya: abre la columna c, por donde las blancas van a presionar.
+exd5 | Toma con el peón para mantener uno en d5. Además, el alfil de c8 recupera su diagonal. | -c8h3
+Bg5 | Ata al caballo que defiende d5. Sale ahora porque, después de e3, ya no podría. | ~g5d8 *f6
+Be7 | Se pone en medio: ahora el caballo de f6 puede moverse sin perder la dama. | -e7f6
 e3
 O-O
-Bd3 | | d3h7
-Nbd7
-Qc2
-Re8
-Nge2 | Deja libre el peón de f. | >f2f3
-Nf8 | El caballo cuida h7. | -f8h7
+Bd3 | Mira h7 y también f5, la casilla que quiere el otro alfil negro. | d3h7
+Nbd7 | No va a c6 porque taparía al peón de c, que hará falta para sostener d5. | ->c7c6
+Qc2 | Se suma al alfil: dos piezas miran h7 y f5. | ~c2h7
+Re8 | Ocupa la columna abierta y deja f8 libre para el caballo. | -~e8e3
+Nge2 | Va a e2 y no a f3 para que el peón de f pueda subir y apoyar e4. | >f2f3
+Nf8 | Defiende h7 y le abre el paso al alfil de c8. | -f8h7 -c8h3
 O-O
-c6 | Todo listo: cada uno elige su plan. | -c6d5`,
-o:[['Blancas: d4 y e3. Negras: c6 y d5.','^'],['Las blancas tienen libre la columna c y miran c6.','^ !c6'],['Las negras tienen libre la columna e y miran e4.','^ !e4']],
-f:[['En el flanco de dama: b4 y b5 contra c6.','>b2b4b5'],['En el centro: f3 y luego e4.','>f2f3 >e3e4'],['El alfil de d3 siempre mira h7.','d3h7']],
-w:{n:'f3 y e4, el plan de Botvinnik',i:'Botvinnik contra Keres, Moscú 1952.',m:`Rab1
+c6 | Sostiene d5, pero queda un punto fijo que las blancas pueden atacar con b4 y b5. | -c6d5`,
+o:[['Blancas: d4 y e3. Negras: c6 y d5.','^'],['La columna c es de las blancas: por ahí presionan c6.','^ !c6'],['La columna e es de las negras: les da apoyo para un caballo en e4.','^ !e4']],
+f:[['En el flanco de dama: b4 y b5. Al cambiar en c6 queda un peón que ningún otro puede defender.','>b2b4b5'],['En el centro: f3 y luego e4. Ataca más, pero d4 queda con menos apoyo.','>f2f3 >e3e4'],['El alfil de d3 es su mejor pieza: mira h7 y cuida f5.','d3h7']],
+w:{n:'f3 y e4, el plan de Botvinnik',i:'Botvinnik contra Keres, Moscú 1952.',m:`Rab1 | Prepara b4. Así las negras aún no saben por qué lado vendrá el ataque. | >b2b4
 Bd6
-Kh1
+Kh1 | Sale de g1 antes de abrir el centro: esa diagonal puede quedar abierta hacia el rey.
 Ng6
-f3 | Prepara e4. | f3e4
-Be7
-Rbe1 | La torre va detrás del peón. | ~e1e3
+f3 | Le quita e4 al caballo negro y prepara el avance. | f3e4
+Be7 | Vuelve para soltar al caballo de f6 antes de que llegue e4. | -e7f6
+Rbe1 | Cambia de lado: desde e1 empuja al peón por detrás. | ~e1e3
 Nd7
 Bxe7
 Rxe7
-Ng3 | | g3e4
-Nf6
-Qf2
+Ng3 | Suma otra pieza sobre e4 y mira f5. | g3e4 g3f5
+Nf6 | Regresa a vigilar e4. | -f6e4
+Qf2 | Cuida d4: cuando el peón de e avance, dejará de sostenerlo. | ~f2d4
 Be6
-Nf5
+Nf5 | Ataca la torre y obliga a las negras a dar su alfil de casillas blancas. | f5e7
 Bxf5
-Bxf5
+Bxf5 | Las negras ya no tienen un alfil de ese color para oponerse. | *f5
 Qb6
-e4! | Llegó el momento. | e4d5
+e4! | Ya tiene detrás la torre, el alfil y la dama que cuida d4. Por eso funciona ahora. | e4d5 e1e4
 dxe4
-fxe4
+fxe4 | Toma con el peón de f para abrir esa columna hacia el rey negro.
 Rd8
-e5 | | e5f6`,z:'El centro avanza y las piezas negras retroceden.'},
-c:[['Un caballo en e4 frena todo.','-f6e4'],['Cambiar el alfil malo con g6 y Af5.','->g7g6 ->c8f5'],['Llevar un caballo hasta d6: cuida b5, c4 y e4.','->f8e6g7f5d6']],
-b:{n:'El alfil malo por el bueno',a:'d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 c6 Bd3 Nbd7 Qc2 O-O Nf3 Re8 O-O Nf8 Rab1',i:'Las blancas van a empujar b4 y b5. Las negras no se quedan mirando.',m:`g6 | Prepara Af5. | -g6f5
+e5 | Echa al caballo, el principal defensor del rey. | e5f6`,z:'Primero apoyos, después el avance: por eso e4 no llegó hasta la jugada 20.'},
+c:[['Un caballo en e4 estorba los dos planes: frena el centro y ataca c3.','-f6e4'],['El alfil de c8 es su peor pieza: choca con sus propios peones. Por eso lo cambian con g6 y Af5.','->g7g6 ->c8f5'],['Llevar un caballo hasta d6: desde ahí cuida b5, c4 y e4.','->f8e6g7f5d6']],
+b:{n:'El alfil malo por el bueno',a:'d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 c6 Bd3 Nbd7 Qc2 O-O Nf3 Re8 O-O Nf8 Rab1',i:'Las blancas van a empujar b4 y b5. Las negras no se quedan mirando.',m:`g6 | Af5 ya mismo perdería el alfil: lo atacan dos piezas y nadie lo cuida. El peón le da apoyo. | -g6f5
 b4
-a6
+a6 | Obliga a preparar b5 con a4, y así gana tiempo.
 a4
-Ne6 | | -e6g5
+Ne6 | Ataca al alfil y va camino de g7. | -e6g5
 Bh4
-Ng7 | | -g7f5
+Ng7 | Segundo apoyo para f5: el peón y el caballo. | -g7f5 -g6f5
 b5
 axb5
 axb5
-Bf5! | Cambia el alfil encerrado por el mejor de las blancas. | -f5d3
+Bf5! | Ahora sí. Cambia su peor alfil por el mejor de las blancas. | -f5d3
 bxc6
-bxc6`,z:'Queda débil c6, pero un caballo en d6 puede cuidarlo.'},
-x:{n:'c5 a destiempo',a:'d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 O-O Bd3 Nbd7 Qc2 Re8 Nge2 Nf8 O-O',i:'Las negras quieren abrir el centro sin prepararlo.',m:`c5? | Deja a d5 sin el apoyo de c6.
+bxc6`,z:'Queda débil c6, pero las negras cambiaron su peor pieza por la mejor del rival.'},
+x:{n:'c5 a destiempo',a:'d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 O-O Bd3 Nbd7 Qc2 Re8 Nge2 Nf8 O-O',i:'Las negras quieren abrir el centro sin prepararlo.',m:`c5? | Parece activo, pero ningún peón podrá sostener d5: solo quedan el caballo y la dama. | !d5
 dxc5
-Bxc5
-Bxf6 | Fuera el otro defensor.
+Bxc5 | Para recuperar el peón, el alfil deja de cuidar f6. | !f6
+Bxf6 | Quita al caballo que defendía d5. | *f6
 Qxf6
-Nxd5 | Peón de más y ataque a la dama. | d5f6`,z:'Mejor: c6, que sostiene d5.'},
+Nxd5 | La dama tuvo que irse a f6: nadie cuida d5, y el caballo además la ataca. | d5f6`,z:'Mejor: c6, que sostiene d5 con un peón.'},
 l:[['Caro-Kann, cambio','e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6','La misma estructura con los colores cambiados.',{y:'b'}],['Desde la Nimzo-India','d4 Nf6 c4 e6 Nc3 Bb4 Qc2 d5 cxd5 exd5 Bg5 h6','El cambio en d5 vuelve a crearla.']]},
 
 {id:'grunfeld',t:'a',y:'w',g:'De 1.d4',n:'Centro Grünfeld',e:'d4 y e4 contra a7 y b7',q:3,i:'Un centro enorme contra dos peones que quieren correr.',v:'7awESrdB_jU',
@@ -535,7 +535,7 @@ Qxe4
 Nf6 | | f6e4
 Qe2
 Qd5
-Ne5 | El caballo toma su casilla. | -e5f7
+Ne5 | | -e5f7
 Qe4
 Qxe4
 Nxe4
@@ -701,7 +701,7 @@ Rac8 | | ~c8c4
 Kh1
 Qb8
 f4 | Las blancas se estiran.
-d5! | Ahora sí. | d5e4 d5c4`,z:'Las piezas negras estaban detrás de sus peones, esperando justo esto.'},
+d5! | | d5e4 d5c4`,z:'Las piezas negras estaban detrás de sus peones, esperando justo esto.'},
 x:{n:'Saltar con el rey en el centro',a:'c4 c5 Nf3 Nf6 Nc3 e6 g3 b6 Bg2 Bb7 O-O Be7 d4 cxd4 Qxd4 d6 Rd1 a6 b3 Nbd7 e4',i:'¿Por qué esperar si ya se puede jugar b5?',m:`b5? | Todavía no hay torres detrás.
 cxb5
 axb5

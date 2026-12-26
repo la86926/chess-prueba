@@ -1,9 +1,6 @@
 {
-  "v": "2.0.35",
+  "v": "2.0.38",
   "novedades": [
-    "Nueva sección Estructuras de peones: 16 estructuras y cómo jugarlas con cada color",
-    "Botones ‹ y › más grandes en Partidas, Aperturas y Estructuras",
-    "Botón nuevo para ir directo a la última posición",
-    "Anterior y Siguiente de Partidas toman el color de tu tema"
+    "Corrección de errores"
   ]
 }

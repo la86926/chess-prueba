@@ -11,8 +11,6 @@
   var VERSION=window.C17_VERSION,APP=window.ChessAndroid||null,EN_APP=location.hostname==='appassets.androidplatform.net';
   var fila=document.getElementById('c-act').parentNode,texto=document.getElementById('c-act-txt'),boton=document.getElementById('c-act-btn');
   var lista=document.getElementById('c-act-nov'),menu=document.getElementById('menu-button'),ver=document.getElementById('c-cambios');
-  /* un retoque sin nada que contar sube la versión, pero deja aquí la última que sí se anunció */
-  var ANUNCIADA=window.C17_ANUNCIADA||VERSION;
   var nueva=null,ocupado=false,alDia=false,K_VISTA='c17_cambios_vistos',sinRed=navigator.onLine===false;
   function mayor(a,b){a=String(a).split('.');b=String(b).split('.');for(var i=0;i<3;i++){var d=(+a[i]||0)-(+b[i]||0);if(d)return d>0;}return false;}
   function poner(k,v){try{localStorage.setItem(k,v);}catch(e){}}
@@ -79,7 +77,7 @@
     (window.C17_CAMBIOS||[]).forEach(function(x){
       var a=document.createElement('article'),h=document.createElement('h3'),f=document.createElement('time'),u=document.createElement('ul');
       h.textContent=x.v;f.textContent=x.f;
-      if(x.v===ANUNCIADA){var e=document.createElement('span');e.textContent='La que tienes';h.appendChild(e);}
+      if(x.v===VERSION){var e=document.createElement('span');e.textContent='La que tienes';h.appendChild(e);}
       x.c.forEach(function(t){var li=document.createElement('li');li.textContent=t;u.appendChild(li);});
       a.appendChild(h);a.appendChild(f);a.appendChild(u);cont.appendChild(a);
     });
@@ -91,7 +89,7 @@
     if(!hoja)crear();
     foco=ver;hoja.getBoundingClientRect();hoja.classList.add('open');hoja.setAttribute('aria-hidden','false');
     hoja.querySelector('.c-hoja-lista').scrollTop=0;hoja.querySelector('button').focus({preventScroll:true});
-    poner(K_VISTA,ANUNCIADA);ver.classList.remove('nuevo');
+    poner(K_VISTA,VERSION);ver.classList.remove('nuevo');
   }
   ver.onclick=function(){
     if(window.C17_CAMBIOS){abrir();return;}
@@ -99,8 +97,8 @@
   };
   /* «Nuevo» solo para quien ya usaba la app y recibe una versión distinta */
   var vista=leer(K_VISTA);
-  if(vista===null&&!leer('pc_tutorial_visto_v1'))poner(K_VISTA,ANUNCIADA);
-  else if(vista!==ANUNCIADA)ver.classList.add('nuevo');
+  if(vista===null&&!leer('pc_tutorial_visto_v1'))poner(K_VISTA,VERSION);
+  else if(vista!==VERSION)ver.classList.add('nuevo');
 
   window.addEventListener('keydown',function(e){if(e.key==='Escape'&&cerrar()){e.stopImmediatePropagation();e.preventDefault();}},true);
   var atras=window.PC_ANDROID_BACK;

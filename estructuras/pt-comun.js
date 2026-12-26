@@ -209,5 +209,11 @@ const PT=(function(){
       return cerrar();
     };
   }
-  return {numero:numero,esc:esc,svg:svg,IC:IC,BRILLANTE:BRILLANTE,CALMA:CALMA,guardado:guardado,llano:llano,lugar:lugar,capa:capa,ultima:ultima,marcarClave:marcarClave,brillar:brillar,apagar:apagar,visor:visor,video:video,atras:atras};
+  /* el botón central: reproducir, pausar o, cuando ya se vio todo, repetir */
+  function pintarPlay(sonando,acabo){
+    const b=document.getElementById('b-play');
+    b.classList.toggle('on',sonando);b.classList.toggle('fin',!sonando&&acabo);
+    b.setAttribute('aria-label',sonando?'Pausar':acabo?'Repetir':'Reproducir');
+  }
+  return {pintarPlay:pintarPlay,numero:numero,esc:esc,svg:svg,IC:IC,BRILLANTE:BRILLANTE,CALMA:CALMA,guardado:guardado,llano:llano,lugar:lugar,capa:capa,ultima:ultima,marcarClave:marcarClave,brillar:brillar,apagar:apagar,visor:visor,video:video,atras:atras};
 })();

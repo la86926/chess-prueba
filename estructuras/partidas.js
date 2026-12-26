@@ -135,7 +135,7 @@
     $('b-clave').hidden=!p.c;
     const l=vecinas();boton('[data-ir=previa]',l[0],'Partida anterior');boton('[data-ir=proxima]',l[1],'Partida siguiente');
     $('pt-lista').hidden=true;$('pt-partida').hidden=false;document.body.classList.add('en-partida');
-    ir(0,true);scrollTo(0,0);
+    prepararTexto();ir(0,true);scrollTo(0,0);
     try{localStorage.setItem('aa_partidas_ultima',id);}catch(e){}
   }
   /* la siguiente es la próxima sin ver de la lista desde la que se entró */
@@ -169,26 +169,44 @@
     renderBoard();
     const suena=()=>{if(p.s[k-1].includes('x'))sndCapture();else sndMove();};
     if(paso&&!estrella)suena();
-    botones();if(state.freemode)V.pintarRama();
+    botones();pintarTexto(k);if(state.freemode)V.pintarRama();
     $('b-clave').setAttribute('aria-pressed',String(k===p.c));
     if(estrella)brillar(suena);else marcarClave(k===p.c);
     if(k===p.s.length){parar();if(!salto)marcar(p.id,true);} /* al saltar al final no se da por vista */
   }
+  /* ---------- el porqué de la jugada: solo cuando hay algo que explicar; si no, el recuadro queda en blanco ---------- */
+  const TEXTOS=window.PARTIDAS_TEXTOS||{},ANCHA=matchMedia('(min-width:881px) and (min-aspect-ratio:1/1)');
+  const textoDe=k=>(TEXTOS[abierta.id]||{})[k];
+  function pintarTexto(k){
+    const t=textoDe(k);let i=0;
+    $('pt-porque').innerHTML=t?'<b>'+(k?PT.numero('',k)+figurina(abierta.s[k-1]):'Qué mirar')+'</b><p>'+esc(t).split(' ').map(w=>'<span style="--i:'+(i++)+'">'+w+'</span>').join(' ')+'</p>':'';
+  }
+  /* el alto se reserva para el texto más largo: los botones no se mueven bajo el dedo */
+  function prepararTexto(){
+    const c=$('pt-porque'),hay=!!TEXTOS[abierta.id];c.hidden=!hay;c.style.minHeight='';if(!hay)return;
+    if(ANCHA.matches)document.querySelector('.pt-partida .sidecol').prepend(c);else $('pt-abajo').after(c);
+    let alto=0;Object.keys(TEXTOS[abierta.id]).forEach(k=>{pintarTexto(+k);alto=Math.max(alto,c.offsetHeight);});
+    c.style.minHeight=alto+'px';pintarTexto(ptr);
+  }
+  ANCHA.addEventListener('change',()=>{if(abierta)prepararTexto();});
+  /* tiempo para leer: se detiene más en la jugada brillante y en las que llevan texto */
+  const pausa=()=>{const t=textoDe(ptr);return Math.max(ptr===abierta.c?5200:ptr?1900:700,t?1950+t.length*47:0);};
   /* ---------- jugada brillante ---------- */
-  function parar(){clearTimeout(reloj);reloj=null;$('b-play').classList.remove('on');$('b-play').setAttribute('aria-label','Reproducir');}
+  function parar(){clearTimeout(reloj);reloj=null;pintarPlay();}
+  const pintarPlay=()=>PT.pintarPlay(!!reloj,!!abierta&&ptr===abierta.s.length);
   function tocar(){
     if(reloj){parar();return;}
     if(V.rama())ir(ptr,true);
-    if(ptr>=abierta.s.length)ir(0,true);
-    $('b-play').classList.add('on');$('b-play').setAttribute('aria-label','Pausar');
+    if(ptr>=abierta.s.length){ir(0,true);return;} /* Repetir: vuelve al principio y espera a ▶ */
     /* se detiene más en la jugada brillante */
-    (function sigue(){reloj=setTimeout(()=>{ir(ptr+1);if(reloj)sigue();},ptr===abierta.c?5200:ptr?1900:700);})();
+    (function sigue(){reloj=setTimeout(()=>{ir(ptr+1);if(reloj)sigue();},pausa());})();
+    pintarPlay();
   }
   function botones(){
     const x=V.rama();
     $('b-ant').disabled=$('b-ini').disabled=ptr===0&&!x;
     $('b-sig').disabled=x?x.n===x.m.length:ptr===abierta.s.length;
-    $('b-fin').disabled=!x&&ptr===abierta.s.length;
+    $('b-fin').disabled=!x&&ptr===abierta.s.length;pintarPlay();
   }
   function pintarVisto(){
     if(!abierta)return;const v=vista(abierta.id),b=$('pt-visto');
