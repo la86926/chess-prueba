@@ -1,5 +1,5 @@
 /* Chess de L · Partidas */
-html[data-piel][data-seccion="pt"]{--c-sec:var(--c-pt);--c-sec-t:var(--c-melon);--c-sec-txt:var(--c-pt-t)}
+html[data-piel][data-seccion="pt"]{--ap-mia:#12A07F;--ap-rival:#E2502F;--ap-floja:#E5304F;--c-sec:var(--c-pt);--c-sec-t:var(--c-melon);--c-sec-txt:var(--c-pt-t)}
 [hidden]{display:none!important}
 .pt-lista{max-width:1180px;margin:0 auto;padding:1.1rem clamp(.8rem,3vw,1.6rem) 3rem}
 .pt-cab{display:flex;align-items:flex-end;flex-wrap:wrap;gap:.6rem 1rem;margin:0 0 1rem}
@@ -97,14 +97,43 @@ html[data-modo="oscuro"] .pt-ini.campeon{background:color-mix(in srgb,var(--c-id
 .pt-jug b{flex:0 0 auto;white-space:nowrap;display:inline-flex;align-items:center;gap:.25rem;margin-left:auto;padding:.25rem .65rem .25rem .5rem;border-radius:999px;background:var(--c-mant);color:#6B5000;font-size:.84rem;font-weight:640}
 html[data-modo="oscuro"] .pt-jug b{background:color-mix(in srgb,var(--c-id) 20%,transparent);color:var(--c-id)}
 .pt-jug b svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+/* dibujos sobre el tablero */
+.ap-capa{position:absolute;pointer-events:none}
+.ap-dibujo{inset:0;width:100%;height:100%;z-index:11;overflow:visible}
+.ap-dibujo .mia{--f:var(--ap-mia)}.ap-dibujo .rival{--f:var(--ap-rival)}
+.ap-dibujo g{opacity:.86}
+.ap-dibujo .t{fill:none;stroke:var(--f);stroke-width:.17;stroke-linejoin:round}
+.ap-dibujo .t.punteada{stroke-width:.12;stroke-linecap:round;stroke-dasharray:.02 .24;animation:ap-marcha 1.1s linear infinite}
+.ap-dibujo .p{fill:var(--f)}
+.ap-casilla{width:12.5%;height:12.5%;z-index:9;border-radius:22%;--f:var(--ap-mia);box-shadow:inset 0 0 0 clamp(3px,.75vw,5px) var(--f);background:color-mix(in srgb,var(--f) 30%,transparent)}
+.ap-casilla.floja{--f:var(--ap-floja)}
+.ap-casilla::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 3px var(--f);opacity:0;animation:ap-late 1.7s ease-out .5s infinite}
+.ap-huella,.ap-fantasma{width:12.5%;height:12.5%}
+.ap-huella{z-index:8;opacity:.5}
+.ap-fantasma{z-index:14;filter:drop-shadow(0 5px 7px rgba(0,0,0,.4))}
+.ap-huella svg,.ap-fantasma svg{display:block;width:100%;height:100%}
+.ap-tinte{width:12.5%;height:12.5%;z-index:1;opacity:.45;background:#13805F}
+.ap-tinte.mala{background:#E07A2F}.ap-tinte.grave{background:#E5304F}.ap-tinte.duda{background:#E2B02E}
+.ap-signo{display:grid;place-items:center;width:7.2%;height:7.2%;z-index:12;border-radius:50%;background:var(--s);color:#fff;font:750 clamp(11px,3.4vw,19px)/1 var(--c-ft);letter-spacing:-.06em;box-shadow:0 0 0 1.5px #fff,0 2px 6px rgba(0,0,0,.35)}
+@keyframes ap-late{0%{opacity:.8;transform:none}70%,100%{opacity:0;transform:scale(1.38)}}
+@keyframes ap-marcha{to{stroke-dashoffset:-.52}}
+html{--ap-libre:#7C6CF0}
+.ap-luz{width:12.5%;height:12.5%;z-index:7;opacity:var(--v);--f:var(--ap-libre)}
+.ap-luz::before{content:"";position:absolute;inset:9%;border-radius:26%;background:var(--f);animation:ap-corre 2.4s ease-in-out calc(.9s + var(--i)*.11s) infinite}
+.ap-foco{width:12.5%;height:12.5%;z-index:7;--f:var(--ap-libre);border-radius:50%;box-shadow:0 0 0 clamp(2px,.6vw,4px) var(--f);opacity:.8;transform:scale(.92)}
+@keyframes ap-corre{0%,60%,100%{opacity:1;transform:none}25%{opacity:.35;transform:scale(.78)}}
+@media(prefers-reduced-motion:reduce){.ap-casilla::after,.ap-dibujo .t.punteada,.ap-luz::before{animation:none}}
+
+/* el texto se escribe solo, letra a letra y muy rápido */
+.pt-letras{display:inline}
+.pt-letras b{display:inline-block;font:inherit;color:inherit;letter-spacing:inherit}
+.pt-letras i{font-style:normal;opacity:0}.pt-letras i.ya{opacity:1}.pt-letras i.ult{box-shadow:.12em 0 0 currentColor}
+
 /* el porqué de la jugada */
 .pt-porque{padding:.7rem 1rem .8rem;border-radius:20px;background:color-mix(in srgb,var(--c-pt) 8%,var(--c-sup));box-shadow:0 0 0 .5px var(--c-linea)}
 .pt-porque[hidden]{display:none}
-.pt-porque b{font-size:1.1rem;font-weight:660;color:var(--c-pt-t);font-variant-numeric:tabular-nums}
+.pt-porque b:not(.pt-letras b){font-size:1.1rem;font-weight:660;color:var(--c-pt-t);font-variant-numeric:tabular-nums}
 .pt-porque p{margin:.15rem 0 0;font-size:1.06rem;font-weight:520;line-height:1.36;letter-spacing:-.01em;color:var(--c-tinta);text-wrap:pretty}
-.pt-porque p span{display:inline-block;animation:pt-palabra .38s cubic-bezier(.22,1,.36,1) calc(var(--i)*32ms) both}
-@keyframes pt-palabra{from{opacity:0;transform:translateY(.4em)}}
-@media(prefers-reduced-motion:reduce){.pt-porque p span{animation:none}}
 
 /* arriba, las jugadas (‹ y › ocupan el doble); abajo, Stockfish, girar, silencio y jugada brillante */
 .pt-ctrl,.pt-fila,.pt-vec{display:flex;gap:.4rem .35rem;margin-top:.4rem}

@@ -161,7 +161,7 @@
     k=Math.max(0,Math.min(p.s.length,k));
     const deRama=V.soltar();state.sel=null;
     const paso=k===ptr+1&&!sinAnimar&&!deRama,estrella=paso&&k===p.c;
-    apagar();
+    apagar();D.limpiar();
     if(paso)state.game.move(p.s[k-1]);
     else if(k===ptr-1&&!sinAnimar&&!deRama)state.game.undo();
     else{state.game=new Chess();for(let i=0;i<k;i++)state.game.move(p.s[i]);}
@@ -169,17 +169,18 @@
     renderBoard();
     const suena=()=>{if(p.s[k-1].includes('x'))sndCapture();else sndMove();};
     if(paso&&!estrella)suena();
-    botones();pintarTexto(k);if(state.freemode)V.pintarRama();
+    botones();pintarTexto(k);D.dibujar(senalesDe(k),estrella?2500:paso?420:180);if(state.freemode)V.pintarRama();
     $('b-clave').setAttribute('aria-pressed',String(k===p.c));
     if(estrella)brillar(suena);else marcarClave(k===p.c);
     if(k===p.s.length){parar();if(!salto)marcar(p.id,true);} /* al saltar al final no se da por vista */
   }
   /* ---------- el porqué de la jugada: solo cuando hay algo que explicar; si no, el recuadro queda en blanco ---------- */
   const TEXTOS=window.PARTIDAS_TEXTOS||{},ANCHA=matchMedia('(min-width:881px) and (min-aspect-ratio:1/1)');
-  const textoDe=k=>(TEXTOS[abierta.id]||{})[k];
+  const parteDe=(k,n)=>((TEXTOS[abierta.id]||{})[k]||'').split('|')[n]||'',textoDe=k=>parteDe(k,0).trim(),senalesDe=k=>parteDe(k,1).trim();
+  const D=PT_DIBUJO(()=>abierta?abierta.r:'w');
   function pintarTexto(k){
-    const t=textoDe(k);let i=0;
-    $('pt-porque').innerHTML=t?'<b>'+(k?PT.numero('',k)+figurina(abierta.s[k-1]):'Qué mirar')+'</b><p>'+esc(t).split(' ').map(w=>'<span style="--i:'+(i++)+'">'+w+'</span>').join(' ')+'</p>':'';
+    const t=textoDe(k);
+    $('pt-porque').innerHTML=t?'<b>'+(k?PT.numero('',k)+figurina(abierta.s[k-1]):'Qué mirar')+'</b><p>'+PT.escribir(t)+'</p>':'';
   }
   /* el alto se reserva para el texto más largo: los botones no se mueven bajo el dedo */
   function prepararTexto(){
@@ -190,7 +191,7 @@
   }
   ANCHA.addEventListener('change',()=>{if(abierta)prepararTexto();});
   /* tiempo para leer: se detiene más en la jugada brillante y en las que llevan texto */
-  const pausa=()=>{const t=textoDe(ptr);return Math.max(ptr===abierta.c?5200:ptr?1900:700,t?1950+t.length*47:0);};
+  const pausa=()=>{const t=textoDe(ptr),c=D.caminos(senalesDe(ptr).split(' '));return Math.max(ptr===abierta.c?5200:ptr?1900:700,t?1950+t.length*47:0,c.length?1400+c.reduce((s,x)=>s+D.durCamino(x),0):0);};
   /* ---------- jugada brillante ---------- */
   function parar(){clearTimeout(reloj);reloj=null;pintarPlay();}
   const pintarPlay=()=>PT.pintarPlay(!!reloj,!!abierta&&ptr===abierta.s.length);
@@ -214,7 +215,7 @@
   }
 
   /* Stockfish, sonido, teclas y gestos. El botón se llama b-motor y no b-edit porque la portada da medidas propias al b-edit de PC1 y PC2 */
-  const V=PT.visor({sonido:'aa_partidas_sonido',abierto:()=>!!abierta,hechas:()=>abierta.s.slice(0,ptr),proxima:()=>abierta.s[ptr],seguir:d=>ir(ptr+d),reponer:()=>ir(ptr,true),pintar:botones,tocar:tocar,parar:parar});
+  const V=PT.visor({sonido:'aa_partidas_sonido',abierto:()=>!!abierta,hechas:()=>abierta.s.slice(0,ptr),proxima:()=>abierta.s[ptr],seguir:d=>ir(ptr+d),reponer:()=>ir(ptr,true),pintar:()=>{D.limpiar();botones();},tocar:tocar,parar:parar});
 
   /* ---------- video ---------- */
   function pintarVideo(p){
@@ -243,7 +244,7 @@
   $('b-ini').onclick=()=>{parar();ir(0,true);};
   $('b-fin').onclick=()=>{parar();ir(abierta.s.length,true,true);};
   $('b-clave').onclick=()=>{if(!abierta.c)return;parar();ir(abierta.c-1,true);reloj=setTimeout(()=>{reloj=null;if(abierta)ir(ptr+1);},420);};
-  $('b-flip').onclick=()=>{apagar();state.orient=state.orient==='w'?'b':'w';state.sinAnimacion=true;renderBoard();marcarClave(ptr===abierta.c&&!V.rama());
+  $('b-flip').onclick=()=>{apagar();state.orient=state.orient==='w'?'b':'w';state.sinAnimacion=true;renderBoard();marcarClave(ptr===abierta.c&&!V.rama());if(!V.rama()){D.limpiar();D.dibujar(senalesDe(ptr),120);}
     const a=$('pt-arriba'),b=$('pt-abajo'),h=a.innerHTML;a.innerHTML=b.innerHTML;b.innerHTML=h;};
   window.addEventListener('storage',e=>{if(!e.key||e.key===CLAVE||e.key===CLAVE_FAV){if(abierta){pintarVisto();pintarCorazones();}else pintarLista();}});
 

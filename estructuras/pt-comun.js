@@ -215,5 +215,22 @@ const PT=(function(){
     b.classList.toggle('on',sonando);b.classList.toggle('fin',!sonando&&acabo);
     b.setAttribute('aria-label',sonando?'Pausar':acabo?'Repetir':'Reproducir');
   }
-  return {pintarPlay:pintarPlay,numero:numero,esc:esc,svg:svg,IC:IC,BRILLANTE:BRILLANTE,CALMA:CALMA,guardado:guardado,llano:llano,lugar:lugar,capa:capa,ultima:ultima,marcarClave:marcarClave,brillar:brillar,apagar:apagar,visor:visor,video:video,atras:atras};
+  /* texto que se escribe letra a letra; el lector de pantalla lo recibe entero */
+  let tecleo=0;
+  function escribir(t){
+    const e=c=>c==='&'?'&amp;':c==='<'?'&lt;':c,ya=CALMA.matches?' class="ya"':'';
+    cancelAnimationFrame(tecleo);if(!CALMA.matches)tecleo=requestAnimationFrame(teclear);
+    return '<span class="pt-oculto">'+[...t].map(e).join('')+'</span><span class="pt-letras" aria-hidden="true">'+t.split(' ').map(w=>'<b>'+[...w].map(c=>'<i'+ya+'>'+e(c)+'</i>').join('')+'</b>').join(' ')+'</span>';
+  }
+  /* 11 ms por letra, con un cursor que va delante */
+  function teclear(t0){
+    const L=document.querySelectorAll('.pt-letras i');let n=0,u=null;
+    const paso=t=>{
+      const h=Math.min(L.length,1+Math.floor((t-t0)/11));for(;n<h;n++)L[n].className='ya';
+      if(u)u.classList.remove('ult');u=n<L.length?L[n-1]:null;if(u)u.classList.add('ult');
+      if(n<L.length)tecleo=requestAnimationFrame(paso);
+    };
+    paso(t0);
+  }
+  return {escribir:escribir,pintarPlay:pintarPlay,numero:numero,esc:esc,svg:svg,IC:IC,BRILLANTE:BRILLANTE,CALMA:CALMA,guardado:guardado,llano:llano,lugar:lugar,capa:capa,ultima:ultima,marcarClave:marcarClave,brillar:brillar,apagar:apagar,visor:visor,video:video,atras:atras};
 })();

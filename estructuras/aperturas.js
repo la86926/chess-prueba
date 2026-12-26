@@ -82,7 +82,16 @@
       for(let i=c;i<j.length;i++){const x=(notas[i+1]||'').split('|');l.push({h:j.slice(0,i+1),t:x[0].trim()||(i===j.length-1?a.l[p.i][2]:''),d:(x[1]||'').trim()});}
       return l;
     }
-    return a[p.c].map(x=>({h:x[3]?[]:x[2]===undefined?a.s:a.s.slice(0,x[2]),t:x[0],d:x[1]||'',F:x[3]}));
+    const l=a[p.c].map(x=>({h:x[3]?[]:x[2]===undefined?a.s:a.s.slice(0,x[2]),t:x[0],d:x[1]||'',F:x[3]}));
+    if(ESTRUCTURAS&&p.c!=='o')l.unshift({h:a.s,t:'Seguimos con los mismos peones: '+a.e+'. ¿Qué buscan las '+(p.c==='f'?'blancas':'negras')+'?',d:'',ctx:true});
+    return l;
+  }
+  /* Estructuras: qué relación tiene la posición de un apartado con la que se está estudiando (el final de «Cómo nace») */
+  function contexto(a,p){
+    if(!ESTRUCTURAS||p.c==='m'||p.c==='l')return '';
+    if('ofc'.includes(p.c))return 'Misma posición';
+    const h=previas(a,a[p.c]),fin=l=>{const g=nuevo(a.F);l.forEach(m=>g.move(m));return g.fen().split(' ')[0];},x=fin(h),y=fin(a.s),peones=f=>f.replace(/\d/g,n=>'.'.repeat(n)).replace(/[^pP./]/g,'.');
+    return x===y?'Misma posición':peones(x)===peones(y)?'Mismos peones, otras piezas':h.every((m,i)=>m===a.s[i])?'La misma, unas jugadas antes':'La misma estructura en otra partida';
   }
   const PIEZA={N:'El caballo',B:'El alfil',R:'La torre',Q:'La dama',K:'El rey'};
   /* lo que oye el lector de pantalla cuando la jugada no trae explicación */
@@ -154,7 +163,7 @@
   /* ---------- una apertura: índice de apartados y visor ----------
      En el teléfono son dos pantallas (clase «viendo» = visor); en pantallas anchas se ven a la vez. */
   const ANGOSTA=matchMedia('(max-width:880px) and (max-aspect-ratio:1/1)');
-  let partes=[],ap=null,lista=[],k=0,reloj=null,vistos=new Set(),movs=[],esperas=[],viendo=false,eligio=false,yIndice=0,mirada='w';
+  let partes=[],ap=null,lista=[],k=0,reloj=null,vistos=new Set(),viendo=false,eligio=false,yIndice=0,mirada='w';
   const FLECHA=svg('<path d="M9 5l7 7-7 7"/>');
   /* apartados ya terminados: se recuerdan solo en este dispositivo */
   const VISTOS=SECCION.clave+'vistos',MANO=SECCION.clave+'mano';
@@ -193,7 +202,7 @@
   ANGOSTA.addEventListener&&ANGOSTA.addEventListener('change',()=>{if(abierta)rotuloAtras();});
   function volver(){if(abierta&&enVisor()){ver(false);return true;}return cerrar();}
   function cargar(p){
-    ap=p;lista=pasos(abierta,p);mirada=lado(abierta,p);if(ESTRUCTURAS)state.orient=mirada;
+    ap=p;p.ctx=contexto(abierta,p);lista=pasos(abierta,p);mirada=lado(abierta,p);if(ESTRUCTURAS)state.orient=mirada;
     $('ap-rotulo').className='ap-rotulo c-'+p.c;$('ap-rotulo').innerHTML='<small>'+esc(p.r)+'</small><b>'+esc(p.n)+'</b>';
     $('ap-pasos').innerHTML=lista.length>1?lista.map(()=>'<i></i>').join(''):'';
     pintarIndice();ir(0,true);
@@ -219,7 +228,9 @@
     const paso=mismo&&!deRama&&p.h.length===antes.length+1&&antes.every((m,i)=>m===p.h[i]);
     const atras=mismo&&!deRama&&p.h.length===antes.length-1&&p.h.every((m,i)=>m===antes[i]);
     const quieto=mismo&&p.h.length===antes.length&&antes.every((m,i)=>m===p.h[i]);
-    const eraEsqueleto=!deRama&&boardEl.querySelector('.ap-esqueleto'),sera=/^\^/.test(p.d||'');
+    /* Estructuras, al analizar los peones: las piezas se van al empezar y ya no vuelven; solo se ve la que hace el plan */
+    const soloPeones=ESTRUCTURAS&&'ofc'.includes(ap.c)&&!state.freemode,igual=quieto&&!deRama,cadenas=igual&&boardEl.querySelector('.ap-esqueleto');
+    const antesFuera=new Map(igual?[...boardEl.querySelectorAll('.ap-fuera')].map(e=>[e.parentNode.dataset.sq,+getComputedStyle(e).opacity]):[]);
     PT.apagar();limpiar();k=n;
     if(paso)state.game.move(p.h[p.h.length-1]);
     else if(atras)state.game.undo();
@@ -227,14 +238,14 @@
     const estrella=paso&&p.s==='!!';
     state.sinAnimacion=!(paso||atras)||estrella||V.suelta();
     renderBoard();
-    if(!paso&&!atras&&!quieto&&!CALMA.matches&&boardEl.animate)movs.push(boardEl.animate([{opacity:.25,transform:'scale(.985)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'}));
+    if(!paso&&!atras&&!quieto&&!CALMA.matches&&boardEl.animate)D.seguir(boardEl.animate([{opacity:.25,transform:'scale(.985)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.22,1,.36,1)'}));
     const suena=()=>{if(p.h[p.h.length-1].includes('x'))sndCapture();else sndMove();};
     if(estrella)brillar(suena);else{if(paso)suena();signo(p.s,paso);}
     marcarReyMate();if(state.game.in_checkmate())caeRey(paso);
-    /* entre dos ideas del esqueleto nada parpadea; al salir de él, las piezas vuelven poco a poco */
-    const sigue=quieto&&eraEsqueleto&&sera;
-    if(sigue)esqueleto(false);else if(eraEsqueleto&&!sera)reaparecer(eraEsqueleto);
-    dibujar(p.d,estrella?2300:paso?420:180,sigue);
+    piezas(soloPeones?p.d||'':null,antesFuera,igual?120:420);
+    const entra=soloPeones&&!(cadenas&&k>0);
+    if(soloPeones){boardEl.querySelectorAll('.sq.last').forEach(e=>e.classList.remove('last'));esqueleto(entra,ap.c!=='o',antesFuera.size?150:900);}else if(cadenas)borrarCadenas(cadenas);
+    dibujar(p.d,estrella?2300:paso?420:soloPeones?(entra?(antesFuera.size?1100:1900):380):180);
     pintarTexto(p);botones();if(state.freemode)V.pintarRama();
     if(n===lista.length-1&&!salto&&(n>0||sinAnimar!==true))terminado();
   }
@@ -258,9 +269,9 @@
     [...$('ap-pasos').children].forEach((e,i)=>e.className=i<k?'ya':i===k?'ya aqui':'');
     const n=p.h.length,san=p.h[n-1],idea='ofc'.includes(ap.c),esJugada=k>0&&!p.nota&&!idea,final=k===lista.length-1,s=SIGNO[p.s];
     $('ap-texto').className='ap-texto c-'+ap.c;
-    const cab=esJugada?'<b class="ap-san">'+PT.numero(p.F,n)+figurina(san)+'</b>'+(s?'<em class="s-'+s[0]+'">'+s[1]+'</em>':''):'<b>'+(idea?'Idea '+(k+1):p.nota?'Recuerda':'Inicio')+'</b>';
-    const sola=!p.t;let i=0; /* sin explicación el recuadro queda en blanco (solo avisa el final); lo que ya muestra el tablero se dice al lector de pantalla */
-    $('ap-dicho').innerHTML='<div class="ap-cab-t">'+(sola?'':cab)+(final?'<strong>'+svg(IC.bien)+ap.fin+'</strong>':sola?'':'<small>'+(k+1)+' de '+lista.length+'</small>')+'</div>'+(sola?'<p class="pt-oculto">'+esc(decir(san))+'</p>':'<p>'+esc(p.t).split(' ').map(w=>'<span style="--i:'+(i++)+'">'+w+'</span>').join(' ')+'</p>');
+    const cab=esJugada?'<b class="ap-san">'+PT.numero(p.F,n)+figurina(san)+'</b>'+(s?'<em class="s-'+s[0]+'">'+s[1]+'</em>':''):'<b>'+(p.ctx?'La misma posición':idea?'Idea '+(k+(lista[0].ctx?0:1)):p.nota?'Recuerda':'Inicio')+'</b>'+(ap.ctx&&!p.ctx&&(idea||k===0)?'<em class="ap-misma">'+svg('<path d="M5 5h14v14H5zM12 5v14M5 12h14"/>')+ap.ctx+'</em>':'');
+    const sola=!p.t; /* sin explicación el recuadro queda en blanco (solo avisa el final); lo que ya muestra el tablero se dice al lector de pantalla */
+    $('ap-dicho').innerHTML='<div class="ap-cab-t">'+(sola?'':cab)+(final?'<strong>'+svg(IC.bien)+ap.fin+'</strong>':sola||p.ctx?'':'<small>'+(k+(lista[0].ctx?0:1))+' de '+(lista.length-(lista[0].ctx?1:0))+'</small>')+'</div>'+(sola?'<p class="pt-oculto">'+esc(decir(san))+'</p>':'<p>'+PT.escribir(p.t)+'</p>');
     $('pt-partida').classList.toggle('acabo',final);
   }
   /* reserva el alto del texto más largo del apartado: así los controles no se mueven bajo el dedo */
@@ -270,45 +281,32 @@
     k=ya;pintarTexto(lista[k]);if(alto)c.style.minHeight=alto+'px';
   }
 
-  /* ---------- animaciones de la explicación ---------- */
-  const NS='http://www.w3.org/2000/svg',centro=q=>{const l=lugar(q);return [l[0]/12.5+.5,l[1]/12.5+.5];};
-  function limpiar(){
-    esperas.forEach(clearTimeout);esperas=[];movs.forEach(m=>{try{m.cancel();}catch(e){}});movs=[];
-    boardEl.querySelectorAll('.ap-capa').forEach(e=>e.remove());
-    boardEl.querySelectorAll('.ap-fuera').forEach(e=>e.classList.remove('ap-fuera'));
-  }
-  const luego=(ms,f)=>{if(CALMA.matches)f();else esperas.push(setTimeout(f,ms));};
-  function anima(e,cuadros,op){if(!CALMA.matches&&e.animate)movs.push(e.animate(cuadros,op));}
-  function dibujar(d,demora,seguido){
-    if(!d)return;
-    const l=d.split(/\s+/),dib=document.createElementNS(NS,'svg');
-    dib.setAttribute('viewBox','0 0 8 8');dib.setAttribute('class','ap-capa ap-dibujo');dib.setAttribute('aria-hidden','true');boardEl.appendChild(dib);
-    l.forEach((x,i)=>luego(demora+(i&&l[0]==='^'&&!seguido?1500:0)+i*430,()=>{
-      const menos=x[0]==='-';if(menos)x=x.slice(1);const cl=menos===(mirada===abierta.y)?'rival':'mia'; /* verde, el bando desde el que se mira */
-      if(x==='^'){if(!seguido)esqueleto(true);}
-      else if(x[0]==='*'||x[0]==='!')casilla(x.slice(1),x[0]==='!'?'floja':'buena');
-      else if(x[0]==='>')camino(dib,x.slice(1).match(/../g),cl);
-      else flecha(dib,x.replace('~',''),cl,x[0]==='~');
-    }));
-  }
-  function casilla(q,cl){
-    const l=lugar(q),e=capa('ap-capa ap-casilla '+cl,l[0],l[1]);boardEl.appendChild(e);
-    anima(e,[{opacity:0,transform:'scale(1.9)'},{opacity:1,transform:'scale(.88)',offset:.6},{opacity:1,transform:'scale(1)'}],{duration:460,easing:'cubic-bezier(.3,1.4,.5,1)'});
-  }
-  /* solo los peones: las piezas se apagan y aparecen las cadenas (cada peón unido al que protege) */
-  function esqueleto(animar){
-    const s=document.createElementNS(NS,'svg'),P=[],g=state.game,an=animar&&!CALMA.matches;let j=0;
-    s.setAttribute('viewBox','0 0 8 8');s.setAttribute('class','ap-capa ap-esqueleto');s.setAttribute('aria-hidden','true');boardEl.appendChild(s);
+  /* ---------- animaciones de la explicación (lo común con Partidas está en pt-dibujo.js) ---------- */
+  const D=PT_DIBUJO(()=>mirada),NS=D.NS,centro=D.centro,limpiar=D.limpiar,luego=D.luego,anima=D.anima,caminos=D.caminos,durCamino=D.durCamino,dibujar=D.dibujar;
+  /* d: señales del paso (se queda la pieza que nombran) o null si se ven todas; antes: las que ya estaban fuera y cuánto se veían aún */
+  function piezas(d,antes,demora){
+    const actor=new Set(d===null?[]:(d.match(/[a-h][1-8]/g)||[])),an=!CALMA.matches;let j=0;
     boardEl.querySelectorAll('.sq').forEach(e=>{
-      const z=g.get(e.dataset.sq),pz=e.querySelector('.pc');if(!z)return;
-      if(z.type==='p')P.push([e.dataset.sq,z.color,pz]);
-      else if(pz){pz.classList.add('ap-fuera');if(an)anima(pz,[{opacity:1,transform:'none'},{opacity:.09,transform:'scale(.86)'}],{duration:900,delay:35*j++,easing:'cubic-bezier(.4,0,.3,1)',fill:'backwards'});}
+      const q=e.dataset.sq,z=state.game.get(q),pz=e.querySelector('.pc');if(!z||z.type==='p'||!pz)return;
+      const fuera=d!==null&&!actor.has(q),ya=antes.has(q);
+      if(fuera)pz.classList.add('ap-fuera');
+      if(!an)return;
+      if(fuera&&ya){if(antes.get(q)>.04)anima(pz,[{opacity:antes.get(q),transform:'none'},{opacity:0,transform:'scale(.72)'}],{duration:420,easing:'ease-out'});return;}
+      if(fuera===ya)return;
+      const v={opacity:1,transform:'none'},f={opacity:0,transform:'scale(.72)'};
+      anima(pz,fuera?[v,f]:[f,v],{duration:fuera?900:620,delay:demora+(fuera?38:24)*j++,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'});
     });
+  }
+  /* las cadenas: cada peón unido al que protege. En «Qué buscan» quedan de fondo, más suaves */
+  function esqueleto(animar,suave,demora){
+    const s=document.createElementNS(NS,'svg'),P=[],g=state.game,an=animar&&!CALMA.matches;
+    s.setAttribute('viewBox','0 0 8 8');s.setAttribute('class','ap-capa ap-esqueleto'+(suave?' suave':''));s.setAttribute('aria-hidden','true');boardEl.appendChild(s);
+    boardEl.querySelectorAll('.sq').forEach(e=>{const z=g.get(e.dataset.sq);if(z&&z.type==='p')P.push([e.dataset.sq,z.color,e.querySelector('.pc')]);});
     P.sort((a,b)=>centro(a[0])[0]-centro(b[0])[0]);
     P.forEach((p,i)=>{
       const c=centro(p[0]),cl=p[1]===mirada?'mia':'rival',r=document.createElementNS(NS,'rect');
       r.setAttribute('x',c[0]-.46);r.setAttribute('y',c[1]-.46);r.setAttribute('width',.92);r.setAttribute('height',.92);r.setAttribute('rx',.2);r.setAttribute('class',cl);s.appendChild(r);
-      const t=760+i*55;if(an){r.style.transformBox='fill-box';r.style.transformOrigin='center';anima(r,[{opacity:0,transform:'scale(1.6)'},{opacity:1,transform:'none'}],{duration:340,delay:t,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});if(p[2])anima(p[2],[{transform:'none'},{transform:'scale(1.16)',offset:.45},{transform:'none'}],{duration:380,delay:t});}
+      const t=demora+i*55;if(an){r.style.transformBox='fill-box';r.style.transformOrigin='center';anima(r,[{opacity:0,transform:'scale(1.6)'},{opacity:1,transform:'none'}],{duration:340,delay:t,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});if(p[2])anima(p[2],[{transform:'none'},{transform:'scale(1.16)',offset:.45},{transform:'none'}],{duration:380,delay:t});}
       const f=FILES.indexOf(p[0][0]),n=+p[0][1]+(p[1]==='w'?1:-1);
       [f-1,f+1].forEach(x=>{
         const q=(FILES[x]||'-')+n;if(!P.some(o=>o[0]===q&&o[1]===p[1]))return;
@@ -317,50 +315,10 @@
       });
     });
   }
-  /* al dejar el esqueleto: las piezas reaparecen poco a poco mientras las cadenas se borran */
-  function reaparecer(viejo){
+  function borrarCadenas(viejo){
     if(CALMA.matches||!boardEl.animate)return;
-    let j=0;
-    boardEl.querySelectorAll('.sq').forEach(e=>{
-      const z=state.game.get(e.dataset.sq),pz=e.querySelector('.pc');
-      if(z&&pz&&z.type!=='p')anima(pz,[{opacity:.09,transform:'scale(.86)'},{opacity:1,transform:'none'}],{duration:800,delay:30*j++,easing:'cubic-bezier(.3,0,.2,1)',fill:'backwards'});
-    });
-    if(viejo.isConnected)return;
-    boardEl.appendChild(viejo);viejo.classList.remove('ap-esqueleto');viejo.classList.add('ap-esqueleto-va');
-    const a=viejo.animate([{opacity:1},{opacity:0}],{duration:520,easing:'ease-out',fill:'forwards'});a.onfinish=()=>viejo.remove();movs.push(a);
-  }
-  function trazo(dib,puntos,cl,opc){
-    const g=document.createElementNS(NS,'g');g.setAttribute('class',cl);
-    const p=puntos.map(centro),n=p.length,a=p[n-2],b=p[n-1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L;
-    const fin=[b[0]-ux*.34,b[1]-uy*.34],ini=[p[0][0]+(p[1][0]-p[0][0])*.32/Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1]),p[0][1]+(p[1][1]-p[0][1])*.32/Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1])];
-    const d='M'+[ini].concat(p.slice(1,-1),[fin]).map(z=>z[0].toFixed(3)+' '+z[1].toFixed(3)).join('L');
-    const w=.3,t=.4,pt=(s,q)=>(fin[0]+ux*s-uy*q).toFixed(3)+' '+(fin[1]+uy*s+ux*q).toFixed(3);
-    g.innerHTML='<path class="t'+(opc?' punteada':'')+'" d="'+d+'"'+(opc?'':' pathLength="1" stroke-dasharray="1 1"')+'/><path class="p" d="M'+pt(-.06,-w)+'L'+pt(t-.06,0)+'L'+pt(-.06,w)+'z"/>';
-    dib.appendChild(g);
-    const dur=Math.min(700,260+n*90+L*45);
-    if(opc)anima(g,[{opacity:0},{opacity:1}],{duration:420});
-    else anima(g.firstChild,[{strokeDashoffset:1},{strokeDashoffset:0}],{duration:dur,easing:'cubic-bezier(.4,0,.2,1)'});
-    anima(g.lastChild,[{opacity:0},{opacity:0,offset:.8},{opacity:1}],{duration:dur});
-    return dur;
-  }
-  function flecha(dib,x,cl,atraves){trazo(dib,[x.slice(0,2),x.slice(2,4)],cl,atraves);}
-  /* la pieza recorre el camino, dos veces, y queda su silueta en la casilla de llegada */
-  function camino(dib,q,cl){
-    const de=x=>{const o=cellOf(x);return o&&o.querySelector('.pc');},pz=de(q[0])||de(q[q.length-1]); /* si ya hizo el recorrido, está al final */trazo(dib,q,cl,true);
-    if(!pz)return;
-    const A=lugar(q[0]),Z=lugar(q[q.length-1]),W=boardEl.clientWidth/100;
-    const huella=capa('ap-capa ap-huella',Z[0],Z[1],pz.innerHTML);boardEl.appendChild(huella);
-    if(CALMA.matches||!pz.animate)return;
-    const f=capa('ap-capa ap-fantasma',A[0],A[1],pz.innerHTML);boardEl.appendChild(f);
-    const n=q.length-1,cu=[{transform:'translate(0,0) scale(1)',opacity:0,offset:0},{transform:'translate(0,0) scale(1.12)',opacity:.95,offset:.1}];
-    for(let i=1;i<=n;i++){
-      const a=lugar(q[i-1]),b=lugar(q[i]),t0=.1+(i-1)*.74/n,t1=.1+i*.74/n,m=(a,b)=>(a+b)/2,tr=(x,y,s)=>'translate('+(x-A[0])*W+'px,'+(y-A[1])*W+'px) scale('+s+')';
-      cu.push({transform:tr(m(a[0],b[0]),m(a[1],b[1])-2.5,1.24),opacity:.95,offset:t0+(t1-t0)*.45},{transform:tr(b[0],b[1],1.08),opacity:.95,offset:t0+(t1-t0)*.8},{transform:tr(b[0],b[1],1.08),opacity:.95,offset:t1});
-    }
-    cu.push({transform:cu[cu.length-1].transform,opacity:0,offset:1});
-    const dur=900+n*620;
-    anima(f,cu,{duration:dur,iterations:2,easing:'ease-in-out',fill:'both'});
-    anima(huella,[{opacity:0},{opacity:0,offset:.75},{opacity:.5}],{duration:dur});
+    boardEl.appendChild(viejo);viejo.classList.add('ap-esqueleto-va');viejo.classList.remove('ap-esqueleto');
+    const a=viejo.animate([{opacity:1},{opacity:0}],{duration:520,easing:'ease-out',fill:'forwards'});a.onfinish=()=>viejo.remove();D.seguir(a);
   }
   /* sello del signo sobre la casilla; en el error grave el tablero tiembla */
   function signo(s,recien){
@@ -386,7 +344,8 @@
   function parar(){clearTimeout(reloj);reloj=null;pintarPlay();}
   const pintarPlay=()=>PT.pintarPlay(!!reloj,!!abierta&&lista.length>1&&k===lista.length-1);
   function duracion(p){
-    const n=p.d?p.d.split(/\s+/).length:0;
+    const l=p.d?p.d.split(/\s+/):[],n=l.length,c=caminos(l);
+    if(c.length>1)return Math.max(1950+p.t.length*47,1200+c.reduce((s,x)=>s+durCamino(x),0)*1.5);
     return (p.t?1950+p.t.length*47:1500)+n*430+(p.d.includes('>')?1500:0)+(p.d[0]==='^'?900:0)+(p.s==='!!'?1600:0);
   }
   function tocar(){
@@ -415,6 +374,8 @@
   /* ---------- toques ---------- */
   const V=PT.visor({sonido:'aa_partidas_sonido',abierto:()=>!!abierta,F:()=>state.F||'',nuevo:nuevo,hechas:()=>lista[k].h,proxima:()=>{const s=lista[k+1];return s&&s.h.length===lista[k].h.length+1?s.h[s.h.length-1]:null;},
     seguir:d=>{manoLista();seguir(d);},reponer:()=>ir(k,true),pintar:()=>{limpiar();botones();},tocar:tocar,parar:parar});
+  /* con Stockfish se mueven las piezas: en los apartados de solo peones vuelven mientras esté encendido */
+  if(ESTRUCTURAS)$('b-motor').addEventListener('click',()=>{if(abierta&&'ofc'.includes(ap.c))ir(k,true,true);});
   document.querySelectorAll('#tabs .tab').forEach(t=>{t.onclick=()=>irPestana(t.dataset.v);});
   $('pt-busca').addEventListener('input',pintarLista);
   document.addEventListener('click',e=>{const b=e.target.closest('.pt-fav');if(!b)return;FAV.poner(b.dataset.id,!FAV.tiene(b.dataset.id));pintarCorazones();if(pestana==='f'&&!abierta)$('pt-cuenta').textContent=guardadas(base().length);});

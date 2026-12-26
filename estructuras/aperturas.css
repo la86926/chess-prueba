@@ -26,7 +26,10 @@ html[data-piel][data-seccion="ap"]{--c-sec:var(--c-ap);--c-sec-t:var(--c-rosa);-
 .ap-fila i svg.rey{width:27px;height:27px;stroke-width:initial}
 [data-seccion="es"] .ap-fila:is(.c-f,.c-w) i{background:#7D93A6}[data-seccion="es"] .ap-fila:is(.c-c,.c-b) i{background:#DCE6EE}
 /* el esqueleto: solo los peones, unidos a los que protegen */
-.ap-fuera{opacity:.09;transform:scale(.86)}
+.ap-fuera{opacity:0;transform:scale(.72);pointer-events:none}
+.suave{opacity:.42}.suave rect{fill-opacity:.16!important}
+.ap-cab-t em.ap-misma{display:inline-flex;align-items:center;gap:.3rem;padding:.14rem .55rem .14rem .42rem;border-radius:999px;background:var(--c-relleno);color:var(--c-tinta2);font-size:.8rem;font-weight:600;font-style:normal;animation:none}
+.ap-misma svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 :is(.ap-esqueleto,.ap-esqueleto-va){inset:0;width:100%;height:100%;z-index:1;overflow:visible}
 :is(.ap-esqueleto,.ap-esqueleto-va) rect{fill-opacity:.3}
 :is(.ap-esqueleto,.ap-esqueleto-va) rect.mia{fill:var(--ap-mia)}:is(.ap-esqueleto,.ap-esqueleto-va) rect.rival{fill:var(--ap-rival)}
@@ -73,29 +76,7 @@ html[data-piel][data-seccion="ap"]{--c-sec:var(--c-ap);--c-sec-t:var(--c-rosa);-
 .ap-cab-t em{padding:.12rem .55rem;border-radius:999px;font-style:normal;font-size:.78rem;font-weight:660;color:#fff;background:var(--s,#12A07F);animation:ap-salta .4s cubic-bezier(.3,1.6,.5,1) .25s both}
 .s-brillante,.ap-signo.brillante{--s:#0F857B}.s-buena,.ap-signo.buena{--s:#13805F}.s-mala,.ap-signo.mala{--s:#C2541B}.s-grave,.ap-signo.grave{--s:#C42341}.s-duda,.ap-signo.duda{--s:#8A6400}
 .ap-dicho p{margin:.3rem 0 0;font-size:1.14rem;font-weight:520;line-height:1.42;letter-spacing:-.01em;color:var(--c-tinta);text-wrap:pretty}
-.ap-dicho p span{display:inline-block;animation:ap-palabra .38s cubic-bezier(.22,1,.36,1) calc(var(--i)*32ms) both}
 
-/* dibujos sobre el tablero */
-.ap-capa{position:absolute;pointer-events:none}
-.ap-dibujo{inset:0;width:100%;height:100%;z-index:11;overflow:visible}
-.ap-dibujo .mia{--f:var(--ap-mia)}.ap-dibujo .rival{--f:var(--ap-rival)}
-.ap-dibujo g{opacity:.86}
-.ap-dibujo .t{fill:none;stroke:var(--f);stroke-width:.17;stroke-linejoin:round}
-.ap-dibujo .t.punteada{stroke-width:.12;stroke-linecap:round;stroke-dasharray:.02 .24;animation:ap-marcha 1.1s linear infinite}
-.ap-dibujo .p{fill:var(--f)}
-.ap-casilla{width:12.5%;height:12.5%;z-index:9;border-radius:22%;--f:var(--ap-mia);box-shadow:inset 0 0 0 clamp(3px,.75vw,5px) var(--f);background:color-mix(in srgb,var(--f) 30%,transparent)}
-.ap-casilla.floja{--f:var(--ap-floja)}
-.ap-casilla::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 3px var(--f);opacity:0;animation:ap-late 1.7s ease-out .5s infinite}
-.ap-huella,.ap-fantasma{width:12.5%;height:12.5%}
-.ap-huella{z-index:8;opacity:.5}
-.ap-fantasma{z-index:14;filter:drop-shadow(0 5px 7px rgba(0,0,0,.4))}
-.ap-huella svg,.ap-fantasma svg{display:block;width:100%;height:100%}
-.ap-tinte{width:12.5%;height:12.5%;z-index:1;opacity:.45;background:#13805F}
-.ap-tinte.mala{background:#E07A2F}.ap-tinte.grave{background:#E5304F}.ap-tinte.duda{background:#E2B02E}
-.ap-signo{display:grid;place-items:center;width:7.2%;height:7.2%;z-index:12;border-radius:50%;background:var(--s);color:#fff;font:750 clamp(11px,3.4vw,19px)/1 var(--c-ft);letter-spacing:-.06em;box-shadow:0 0 0 1.5px #fff,0 2px 6px rgba(0,0,0,.35)}
-@keyframes ap-late{0%{opacity:.8;transform:none}70%,100%{opacity:0;transform:scale(1.38)}}
-@keyframes ap-marcha{to{stroke-dashoffset:-.52}}
-@keyframes ap-palabra{from{opacity:0;transform:translateY(.4em)}}
 @keyframes ap-salta{from{opacity:0;transform:scale(.4)}}
 @keyframes ap-llena{from{transform:scaleX(0);transform-origin:left}}
 
@@ -148,4 +129,4 @@ html[data-piel][data-seccion="ap"]{--c-sec:var(--c-ap);--c-sec-t:var(--c-rosa);-
 }
 @media(min-width:881px){.pt-partida.ap-leccion .boardcol{max-width:max(400px,min(640px,calc(100dvh - 340px)))}}
 @media(max-width:374px){.ap-mini{width:74px;height:74px}.ap-carta{grid-template-columns:74px minmax(0,1fr) auto}[data-seccion="ap"] .tabs .tab{font-size:.74rem}}
-@media(prefers-reduced-motion:reduce){.ap-dicho p span,.ap-cab-t em,.ap-cab-t strong,.ap-casilla::after,.ap-dibujo .t.punteada,.ap-pasos i.aqui,.ap-mano svg,.ap-mano i{animation:none}}
+@media(prefers-reduced-motion:reduce){.ap-cab-t em,.ap-cab-t strong,.ap-pasos i.aqui,.ap-mano svg,.ap-mano i{animation:none}}
