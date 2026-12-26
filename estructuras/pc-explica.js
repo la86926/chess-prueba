@@ -60,7 +60,7 @@ window.PC_EXPLICA=(function(){
     });
     /* jaque mate: el rey cae; al volver atrás, se levanta */
     const mate=g.in_checkmate()?g.turn()+'K':'';
-    for(const q in piezas){const x=piezas[q];if(x.k===mate){if(!x.caido){x.caido=true;tumbarRey(x.e,330,anima?0:9999);}}else if(x.caido){x.caido=false;x.e.getAnimations().forEach(a=>a.cancel());x.e.style.transform='';}}
+    for(const q in piezas){const x=piezas[q];if(x.k===mate){if(!x.caido){x.caido=true;tumbarRey(x.e,100,anima?0:9999);}}else if(x.caido){x.caido=false;x.e.getAnimations().forEach(a=>a.cancel());x.e.style.transform='';}}
     for(const o in fuera){const e=fuera[o].e;e.classList.add('fuera');setTimeout(()=>e.remove(),anima&&!CALMA.matches?230:0);}
   }
   function flecha(a,b,clase){

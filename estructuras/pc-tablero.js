@@ -578,7 +578,7 @@ function pedirCoronacion(from,to){
    se vuelve a dibujar (girar, Stockfish…), sigue por donde iba o el rey se queda tumbado. */
 const REY_CAE=430,REY_QUIETO=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
 /* como una pieza de verdad: arranca lenta, golpea a los 280 ms y rebota apenas
-   e: la pieza · espera: ms antes de caer · llevaba: ms que ya pasaron */
+   e: la pieza · espera: ms antes de caer (negativa: se salta el arranque, que casi no se nota) · llevaba: ms que ya pasaron */
 function tumbarRey(e,espera,llevaba){
   e.style.transform='rotate(80deg)';
   if(e.getAnimations)e.getAnimations().forEach(a=>{if(a.id==='rey-cae')a.cancel();});
@@ -586,11 +586,12 @@ function tumbarRey(e,espera,llevaba){
   const a=e.animate([{transform:'rotate(0deg)',easing:'cubic-bezier(.32,0,.67,0)'},{transform:'rotate(82deg)',offset:.65,easing:'ease-out'},{transform:'rotate(76deg)',offset:.81,easing:'ease-in'},{transform:'rotate(80deg)'}],{id:'rey-cae',delay:espera,duration:REY_CAE,fill:'backwards'});
   if(llevaba>0)a.currentTime=llevaba;
 }
-/* con «espera» la caída empieza de nuevo: la usan las animaciones que van antes («!!» y las escenas de Aprende) */
+/* el rey empieza a caer justo cuando llega la pieza que da mate; si la soltó el dedo o no hubo deslizamiento, enseguida.
+   con «espera» la caída empieza de nuevo: la usa el «!!», que tiene su propio vuelo */
 function caerRey(espera){
   if(!state.game.in_checkmate()){state.caida=null;return;}
   const fen=state.game.fen(),ya=performance.now(),turno=state.game.turn();
-  if(espera!==undefined||!state.caida||state.caida.fen!==fen)state.caida={fen:fen,t:ya,espera:espera===undefined?(state.mover?560:330):espera};
+  if(espera!==undefined||!state.caida||state.caida.fen!==fen)state.caida={fen:fen,t:ya,espera:espera===undefined?(boardEl.querySelector('.pc-animada')?(state.mover?260:75):-45):espera};
   boardEl.querySelectorAll('.sq').forEach(c=>{
     const p=state.game.get(c.dataset.sq),e=c.querySelector('.pc');
     if(e&&p&&p.type==='k'&&p.color===turno){e.style.transition='none';tumbarRey(e,state.caida.espera,ya-state.caida.t);}

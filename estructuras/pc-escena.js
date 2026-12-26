@@ -349,9 +349,8 @@ window.PCEscena=(function(){
       if(an)t+=pausa;
     });
     M.filter(m=>!usadas.has(m)).forEach(m=>{const ms=marca(m,Object.assign({},B,{t:t}));if(an)t+=ms*(m[1]==='bloqueada'?.75:.9);});
-    if(an&&o.completar&&state.game.in_checkmate())caerRey(t+320*k);
     if(an&&F.length+M.length&&!F.some(f=>f[2]==='cuadrado')&&involucradas.size<34)foco([...involucradas],t+900*k);
-    return an?t+(state.game.in_checkmate()?1000:300):0;
+    return an?t+300:0;
   }
   return {tocadas:()=>tocadas,pintar:pintar,limpiar:limpiar,cuadrado:cuadrado,trazar:trazar,capaSvg:capaSvg,cancelar(){vivas.forEach(a=>{try{a.finish();}catch(e){}});},CALMA:CALMA};
 })();
