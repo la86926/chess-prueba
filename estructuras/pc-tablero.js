@@ -328,11 +328,11 @@ function startDrag(e,sq,movimientos){
 
     if(legal){
       state.sel=null;
-      state.sinAnimacion=true;
+      state.sinAnimacion=state.soltada=true;
       try{
         tryMove(sq,to);
       }finally{
-        state.sinAnimacion=false;
+        state.sinAnimacion=state.soltada=false;
       }
       return;
     }
@@ -498,10 +498,10 @@ function flash(sq,cls){const c=cellOf(sq);if(!c)return;c.classList.add(cls);
   if(cls!=='last')setTimeout(()=>c.classList.remove(cls),420);}
 function onSolved(){
   $('expl').open=true;
-  sndSolved();
   marcarReyMate();
-
-  lanzarConfeti(lastStreak>0 && (lastStreak+1)%10===0 ? 120 : 45);
+  /* si es mate, la fiesta espera a que caiga el rey */
+  const papel=lastStreak>0 && (lastStreak+1)%10===0 ? 120 : 45,fiesta=()=>{sndSolved();lanzarConfeti(papel);};
+  if(state.game.in_checkmate()&&window.PCCine&&PCCine.vivo())setTimeout(fiesta,PCCine.RM.cae+150);else fiesta();
 
   const p=curr();
   actualizarDominioDelError(p.n);
@@ -676,13 +676,27 @@ function tumbarRey(e,espera,llevaba){
 /* el rey empieza a caer justo cuando llega la pieza que da mate; si la soltó el dedo o no hubo deslizamiento, enseguida.
    con «espera» la caída empieza de nuevo: la usa el «!!», que tiene su propio vuelo */
 function caerRey(espera){
-  if(!state.game.in_checkmate()){state.caida=null;return;}
+  const cine=window.PCCine;
+  if(!state.game.in_checkmate()){if(state.remate&&cine)cine.limpiar();state.remate=0;state.caida=null;return;}
   const fen=state.game.fen(),ya=performance.now(),turno=state.game.turn();
+  /* el remate (pc-cine.js): al llegar al mate, y sigue por donde iba si el tablero se vuelve a dibujar a la mitad. Aprende lo pide por su cuenta */
+  let jugada=null,lleva=0;
+  if(cine&&espera===undefined&&!state.remateAparte&&cine.puede()){
+    const nueva=!state.caida||state.caida.fen!==fen;
+    if(!nueva&&state.remate&&cine.vivo())return;
+    if(nueva||(state.remate&&ya-state.remate<cine.RM.fin-200)){const h=state.game.history({verbose:true});jugada=h[h.length-1]||null;if(jugada&&/[kq]/.test(jugada.flags))jugada=null;}
+    if(jugada){if(nueva){state.remate=ya;state.remateSuelto=!!state.soltada;state.caida={fen:fen,t:ya,espera:cine.RM.cae-REY_CAE};}lleva=ya-state.remate;}else if(nueva)state.remate=0;
+  }
   if(espera!==undefined||!state.caida||state.caida.fen!==fen)state.caida={fen:fen,t:ya,espera:espera===undefined?(boardEl.querySelector('.pc-animada')?(state.mover?260:75):-45):espera};
   boardEl.querySelectorAll('.sq').forEach(c=>{
     const p=state.game.get(c.dataset.sq),e=c.querySelector('.pc');
     if(e&&p&&p.type==='k'&&p.color===turno){e.style.transition='none';tumbarRey(e,state.caida.espera,ya-state.caida.t);}
   });
+  if(jugada){
+    boardEl.querySelectorAll('.pc-animada,.pc-capturada').forEach(e=>e.remove());
+    const c=cellOf(jugada.to),e=c&&c.querySelector('.pc');if(e)e.style.visibility='';
+    cine.remate(jugada,{suelta:state.remateSuelto,lleva:lleva});
+  }
 }
 function marcarReyMate(){
   caerRey();

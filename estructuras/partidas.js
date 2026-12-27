@@ -169,7 +169,7 @@
     renderBoard();
     const suena=()=>{if(p.s[k-1].includes('x'))sndCapture();else sndMove();};
     if(paso&&!estrella)suena();
-    botones();pintarTexto(k);D.dibujar(senalesDe(k),estrella?2500:paso?420:180);if(state.freemode)V.pintarRama();
+    botones();pintarTexto(k);D.dibujar(senalesDe(k),state.game.in_checkmate()&&PCCine.vivo()?PCCine.RM.fin-300:estrella?2500:paso?420:180);if(state.freemode)V.pintarRama();
     $('b-clave').setAttribute('aria-pressed',String(k===p.c));
     if(estrella)brillar(suena);else marcarClave(k===p.c);
     if(k===p.s.length){parar();if(!salto)marcar(p.id,true);} /* al saltar al final no se da por vista */

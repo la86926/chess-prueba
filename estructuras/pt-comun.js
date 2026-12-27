@@ -48,6 +48,8 @@ const PT=(function(){
   }
   function brillar(suena){
     const sello=marcarClave(true),u=ultima(),cel=cellOf(u.to),pieza=cel&&cel.querySelector('.pc');
+    /* si la jugada brillante da mate, manda el remate y el «!!» llega al final */
+    if(state.game.in_checkmate()&&window.PCCine&&PCCine.vivo()){sello.animate([{opacity:0,transform:'scale(0)'},{opacity:1,transform:'scale(1.4)',offset:.6},{opacity:1,transform:'none'}],{delay:PCCine.RM.cae+500,duration:420,easing:'ease-out',fill:'backwards'});return;}
     if(CALMA.matches||!boardEl.animate||!pieza){suena();return;}
     const A=lugar(u.from),B=lugar(u.to),cx=B[0]+6.25,cy=B[1]+6.25,W=boardEl.clientWidth,px=v=>v*W/100;
     const s=escena={t:[],a:[],pieza:pieza,capa:capa('pt-escena')},an=(e,k,o)=>{const x=e.animate(k,Object.assign({fill:'both'},o));s.a.push(x);return x;};

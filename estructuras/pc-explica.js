@@ -59,8 +59,10 @@ window.PC_EXPLICA=(function(){
       poner(e,q);piezas[q]={k:quiere[q],e:e};
     });
     /* jaque mate: el rey cae; al volver atrás, se levanta */
-    const mate=g.in_checkmate()?g.turn()+'K':'';
-    for(const q in piezas){const x=piezas[q];if(x.k===mate){if(!x.caido){x.caido=true;tumbarRey(x.e,100,anima?0:9999);}}else if(x.caido){x.caido=false;x.e.getAnimations().forEach(a=>a.cancel());x.e.style.transform='';}}
+    const mate=g.in_checkmate()?g.turn()+'K':'',cine=window.PCCine,remata=mate&&anima&&paso&&cine&&cine.puede();if(cine&&cine.vivo())cine.limpiar();
+    if(remata){capa.classList.add('quieta');for(const o in fuera){fuera[o].e.remove();delete fuera[o];}}
+    for(const q in piezas){const x=piezas[q];if(x.k===mate){if(!x.caido){x.caido=true;tumbarRey(x.e,remata?cine.RM.cae-430:100,anima?0:9999);}}else if(x.caido){x.caido=false;x.e.getAnimations().forEach(a=>a.cancel());x.e.style.transform='';}}
+    if(remata)cine.remate(linea[paso-1].m,{mesa:{el:$('explain-board'),orient:p.o==='b'?'b':'w',game:g,cel:q=>$('explain-board').querySelector('[data-sq="'+q+'"]'),pieza:q=>piezas[q]&&piezas[q].e,todas:()=>Object.values(piezas).map(z=>z.e)}});
     for(const o in fuera){const e=fuera[o].e;e.classList.add('fuera');setTimeout(()=>e.remove(),anima&&!CALMA.matches?230:0);}
   }
   function flecha(a,b,clase){

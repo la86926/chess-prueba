@@ -1,5 +1,7 @@
 /* Cine de Aprende Ajedrez (ver pc-cine.js) */
+:where(:root){--es-tuya:#12A07F;--es-rival:#E2502F;--es-clave:#7458E8;--es-oro:#F2B632}
 .board.cine-vuela .sq{overflow:visible}
+.explain-board.cine-vuela .xp-pc{z-index:12}.cine-remate .xp-flechas{opacity:0}
 .board.cine-vuela .sq>.pc{z-index:12}
 .cine-onda,.cine-mota,.cine-trozo,.cine-sombra,.cine-rayos{position:absolute;width:12.5%;height:12.5%;pointer-events:none;display:grid;place-items:center}
 .cine-onda{z-index:9;opacity:0;border-radius:50%;border:3px solid var(--c);box-shadow:0 0 14px var(--c),inset 0 0 12px var(--c)}
@@ -38,3 +40,6 @@
 .cine-herido{filter:drop-shadow(0 0 7px rgba(255,86,44,.95))}
 .cine-remate .mate-badge{opacity:0!important}
 .cine-letrero.remate b{font-style:italic;font-weight:900;letter-spacing:-.02em}
+.cine-corriente{position:absolute;inset:0;width:100%;height:100%}
+.cine-autor{filter:drop-shadow(0 0 1.5px #DDF3FF) drop-shadow(0 0 8px rgba(92,200,255,.95))}
+.cine-estela.haz .a{stroke-width:.3;opacity:.6}

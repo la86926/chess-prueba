@@ -1,6 +1,7 @@
 /* Chess de L · cambios de cada versión, de la más nueva a la más antigua.
    En cada versión nueva se agrega una entrada aquí y se repite en version.json («novedades»). */
 window.C17_CAMBIOS=[
+  {v:'2.1.6',f:'27 dic 2026',c:["Corrección de errores"]},
   {v:'2.1.5',f:'27 dic 2026',c:["Corrección de errores"]},
   {v:'2.1.4',f:'26 dic 2026',c:['Aperturas, Estructuras, Las mejores partidas y Aprende Ajedrez empiezan ahora con una intro animada','En las partidas salen los dos jugadores frente a frente, como en un juego de pelea','Aprende Ajedrez ya no hace preguntas, solo miras y vas aprendiendo']},
   {v:'2.1.3',f:'26 dic 2026',c:["Corrección de errores"]},

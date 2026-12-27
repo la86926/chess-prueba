@@ -162,6 +162,7 @@ function brilla(mv,paso){
   if(paso&&paso.brilla!==undefined)return !!paso.brilla;
   return mv.color===heroe();
 }
+state.remateAparte=true; /* el remate del mate lo pide verJugada, no cada dibujo del tablero */
 /* La jugada, en cine: se dibuja el tablero ya movido y la pieza viaja hasta su casilla. Devuelve cuándo puede empezar la explicación. */
 function verJugada(mv,paso){
   A.capa={flechas:[],marcas:[]};state.sinAnimacion=true;
@@ -170,7 +171,7 @@ function verJugada(mv,paso){
   var final=state.game.in_checkmate()&&!/[kq]/.test(mv.flags);
   if(mv.captured&&!final)sndCapture();else sndMove();
   A.brillo=brilla(mv,paso);
-  if(final){caerRey(1290);var rm=PCCine.remate(mv,{heroe:heroe()});if(rm)return rm;}
+  if(final){caerRey(PCCine.RM.cae-430);var rm=PCCine.remate(mv);if(rm)return rm;}
   var c=PCCine.mover(mv,{heroe:heroe(),brilla:A.brillo}),ms=c.ms;
   if(state.game.in_checkmate()){
     var k=PCCine.rey(state.game.turn());

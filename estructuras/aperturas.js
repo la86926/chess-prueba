@@ -251,7 +251,7 @@
     piezas(soloPeones?p.d||'':null,antesFuera,igual?120:420);
     const entra=soloPeones&&!(cadenas&&k>0);
     if(soloPeones){boardEl.querySelectorAll('.sq.last').forEach(e=>e.classList.remove('last'));esqueleto(entra,ap.c!=='o',antesFuera.size?150:900);}else if(cadenas)borrarCadenas(cadenas);
-    dibujar(p.d,estrella?2300:paso?420:soloPeones?(entra?(antesFuera.size?1100:1900):380):180);
+    dibujar(p.d,state.game.in_checkmate()&&PCCine.vivo()?PCCine.RM.fin-300:estrella?2300:paso?420:soloPeones?(entra?(antesFuera.size?1100:1900):380):180);
     pintarTexto(p);botones();if(state.freemode)V.pintarRama();
     if(n===lista.length-1&&!salto&&(n>0||sinAnimar!==true))terminado();
   }
