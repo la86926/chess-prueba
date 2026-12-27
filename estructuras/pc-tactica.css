@@ -117,7 +117,6 @@ footer a{color:var(--muted)}
 .hist-x:hover{color:var(--crest)}
 .mate-badge{position:absolute;top:2%;right:2%;width:32%;height:32%;display:flex;align-items:center;justify-content:center;z-index:5;pointer-events:none}
 .mate-badge svg{width:62%;height:62%;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.confeti{position:fixed;top:-12px;width:9px;height:14px;z-index:300;pointer-events:none;animation:caer linear forwards}
 @keyframes caer{to{transform:translateY(105vh) rotate(720deg);opacity:.9}
 }
 .engine-banner-toggle{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:.38rem .72rem;font-size:.72rem;font-weight:650;display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap;touch-action:manipulation}

@@ -131,7 +131,6 @@ footer a{color:var(--muted)}
 .hist-x:hover{color:var(--crest)}
 .mate-badge{position:absolute;top:2%;right:2%;width:32%;height:32%;display:flex;align-items:center;justify-content:center;z-index:5;pointer-events:none}
 .mate-badge svg{width:62%;height:62%;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.confeti{position:fixed;top:-12px;width:9px;height:14px;z-index:300;pointer-events:none;animation:caer linear forwards}
 @keyframes caer{to{transform:translateY(105vh) rotate(720deg);opacity:.9}
 }
 .gift-btn{border:1px solid var(--line);width:2.55rem;height:2.55rem;font-size:1.18rem;animation:none}

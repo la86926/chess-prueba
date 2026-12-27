@@ -24,7 +24,8 @@ window.PT_DIBUJO=function(mirada){
   const caminos=l=>l.filter(x=>/^-?>/.test(x)),durCamino=x=>900+(x.replace(/[^a-h]/g,'').length-1)*620;
   function dibujar(d,demora){
     if(!d)return;
-    const l=d.split(/\s+/),dib=document.createElementNS(NS,'svg');
+    /* el rey ya cayó en el remate: no se le señala más */
+    const rey=window.PCCine&&PCCine.murio()?PCCine.rey(state.game.turn()):null,l=d.split(/\s+/).filter(x=>!rey||!x.includes(rey)),dib=document.createElementNS(NS,'svg');
     dib.setAttribute('viewBox','0 0 8 8');dib.setAttribute('class','ap-capa ap-dibujo');dib.setAttribute('aria-hidden','true');boardEl.appendChild(dib);
     /* varios recorridos van en orden, como un plan, y el plan entero se repite una vez */
     const varios=caminos(l),vuelta=varios.length>1?varios.reduce((s,x)=>s+durCamino(x),0):0;let t=demora;

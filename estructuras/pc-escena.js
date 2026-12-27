@@ -96,6 +96,7 @@ window.PCEscena=(function(){
     if(o.anima){e.style.transformBox='fill-box';e.style.transformOrigin='center';anima(e,[{opacity:0,transform:'scale(1.7)'},{opacity:1,transform:'scale(.92)',offset:.7},{opacity:1,transform:'none'}],{delay:o.t,duration:360*o.k,easing:'ease-out'});aparece(f,o.t+120,240);}
   }
   function tiembla(q,t,fuerte){
+    if(state.game.in_checkmate()&&q===rey(state.game.turn()))return; /* muerto, no se mueve */
     const c=cellOf(q),p=c&&c.querySelector('.pc');if(!p)return;const f=fuerte||1;
     anima(p,[0,-5,5,-3,3,0].map(v=>({transform:'translateX('+v*f+'%) rotate('+v*f*.6+'deg)'})),{delay:t,duration:380,fill:'none'});
   }
@@ -207,7 +208,7 @@ window.PCEscena=(function(){
     if(r&&!ocup&&o.anima){
       const de=atacantesSinRey(q,otro(r.c),r.k)[0],col=otro(r.c)===o.heroe?VERDE:ROJO;
       if(de){const u=ruta(de,q,.3,.3),l=trazo(bajo,u.d,{style:'stroke:'+col,'stroke-width':.07},o.t+180*o.k,260*o.k);anima(l,[{opacity:1},{opacity:1,offset:.7},{opacity:.0}],{delay:o.t+180*o.k,duration:1500*o.k,fill:'forwards'});}
-      fantasma(r.k,[r.k,q],{anima:true,t:o.t,ms:720*o.k,rebota:true});
+      if(!state.game.in_checkmate())fantasma(r.k,[r.k,q],{anima:true,t:o.t,ms:720*o.k,rebota:true});
     }
     if(ocup)return 0;
     tinte(q,ROJO,.2,o.anima?{anima:true,t:o.t+300*o.k}:null);insignia(q,ROJO,'no',{anima:o.anima,t:o.t+330*o.k,k:o.k},true);
@@ -282,7 +283,9 @@ window.PCEscena=(function(){
   }
   function pintar(o){
     limpiar();tocadas=new Set();
-    const d=o.completar?deducir(o):{F:o.flechas||[],M:o.marcas||[]},F=d.F,M=d.M;
+    const d=o.completar&&!o.muerto?deducir(o):{F:o.flechas||[],M:o.marcas||[]};let F=d.F,M=d.M;
+    /* tras el remate del mate (pc-cine.js) al rey no se le hace nada más: solo quedan las señales de otras casillas */
+    if(o.muerto){const k=rey(state.game.turn());F=F.filter(f=>f[0]!==k&&f[1]!==k);M=M.filter(m=>m[0]!==k&&m[1]!=='bloqueada');}
     const an=!!o.anima&&!CALMA.matches;if(!F.length&&!M.length)return 0;
     bajo=capaSvg('es-bajo');alto=capaSvg('es-alto');
     const k=1/(o.velocidad||1),B={anima:an,k:k,heroe:o.heroe||state.orient,rey:state.game.turn()};let t=an?(o.espera||60):0;
@@ -307,7 +310,7 @@ window.PCEscena=(function(){
       if(an)t+=pausa;
     });
     M.filter(m=>!usadas.has(m)).forEach(m=>{const ms=marca(m,Object.assign({},B,{t:t}));if(an)t+=ms*(m[1]==='bloqueada'?.75:.9);});
-    if(an&&F.length+M.length&&!F.some(f=>f[2]==='cuadrado')&&involucradas.size<34&&o.sinFoco!==true)foco([...involucradas],t+900*k-(o.espera||0),Math.max(0,(o.espera||0)-150));
+    if(an&&F.length+M.length&&!F.some(f=>f[2]==='cuadrado')&&involucradas.size<34&&o.sinFoco!==true&&!o.muerto)foco([...involucradas],t+900*k-(o.espera||0),Math.max(0,(o.espera||0)-150));
     return an?t+300:0;
   }
   return {atacantes:atacantes,tocadas:()=>tocadas,pintar:pintar,limpiar:limpiar,cuadrado:cuadrado,capaSvg:capaSvg,cancelar(){vivas.forEach(a=>{try{a.finish();}catch(e){}});},CALMA:CALMA};

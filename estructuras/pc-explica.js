@@ -5,6 +5,7 @@
    Los textos están en pc1-explica-datos.js y pc2-explica-datos.js; se comprueban con tools/pc1/validar.py y tools/pc2/validar.py.
    Cada página dice cuál usa en window.PC_EXPLICA_TEXTOS.
    En los textos, una casilla (d5) se ilumina en el tablero y una jugada de pieza (Cd5) dibuja su flecha. */
+state.remateCorto=true; /* en los ejercicios de PC1 y PC2 el remate del mate es rápido; en la explicación se ve entero */
 window.PC_EXPLICA=(function(){
   'use strict';
   const $=id=>document.getElementById(id),CALMA=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
@@ -59,9 +60,9 @@ window.PC_EXPLICA=(function(){
       poner(e,q);piezas[q]={k:quiere[q],e:e};
     });
     /* jaque mate: el rey cae; al volver atrás, se levanta */
-    const mate=g.in_checkmate()?g.turn()+'K':'',cine=window.PCCine,remata=mate&&anima&&paso&&cine&&cine.puede();if(cine&&cine.vivo())cine.limpiar();
+    const mate=g.in_checkmate()?g.turn()+'K':'',cine=window.PCCine,remata=mate&&anima&&paso&&cine&&cine.puede();if(cine)cine.limpiar();
     if(remata){capa.classList.add('quieta');for(const o in fuera){fuera[o].e.remove();delete fuera[o];}}
-    for(const q in piezas){const x=piezas[q];if(x.k===mate){if(!x.caido){x.caido=true;tumbarRey(x.e,remata?cine.RM.suelo-430:100,anima?0:9999);}}else if(x.caido){x.caido=false;x.e.getAnimations().forEach(a=>a.cancel());x.e.style.transform='';}}
+    for(const q in piezas){const x=piezas[q];if(x.k===mate){if(!x.caido){x.caido=true;tumbarRey(x.e,remata?cine.LARGO.suelo-430:100,anima?0:9999);}}else if(x.caido){x.caido=false;x.e.getAnimations().forEach(a=>a.cancel());x.e.style.transform='';}}
     if(remata)cine.remate(linea[paso-1].m,{mesa:{el:$('explain-board'),orient:p.o==='b'?'b':'w',game:g,cel:q=>$('explain-board').querySelector('[data-sq="'+q+'"]'),pieza:q=>piezas[q]&&piezas[q].e,todas:()=>Object.values(piezas).map(z=>z.e)}});
     for(const o in fuera){const e=fuera[o].e;e.classList.add('fuera');setTimeout(()=>e.remove(),anima&&!CALMA.matches?230:0);}
   }

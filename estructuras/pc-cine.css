@@ -35,7 +35,8 @@
 .cine-tajo svg,.cine-grieta svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .cine-tajo path{fill:none;stroke-linecap:round;stroke-dasharray:1 1}
 .cine-tajo .a{stroke:#FF3A18;stroke-width:.42;opacity:.85}.cine-tajo .b{stroke:#fff;stroke-width:.13}
-.cine-grieta path{fill:none;stroke:rgba(16,14,24,.85);stroke-width:.032;stroke-linejoin:round;stroke-linecap:round}.cine-grieta .l{stroke:rgba(255,255,255,.75);stroke-width:.03;transform:translate(.025px,.03px)}
+.cine-grieta>svg>path{fill:none;stroke:rgba(16,14,24,.85);stroke-width:.032;stroke-linejoin:round;stroke-linecap:round}.cine-grieta .l{stroke:rgba(255,255,255,.75);stroke-width:.03;transform:translate(.025px,.03px)}
+.cine-grieta.roto g path{stroke:none}.cine-grieta.roto>svg>path{stroke-width:.017}.cine-grieta.roto .l{stroke-width:.022;stroke:rgba(255,255,255,.95)}
 .cine-destello{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at var(--x) var(--y),#fff 0,rgba(255,236,214,.92) 14%,rgba(255,110,60,.45) 34%,transparent 62%)}
 .cine-herido{filter:drop-shadow(0 0 6px #FF562C)}
 .cine-remate .mate-badge{opacity:0!important}
@@ -48,8 +49,18 @@
 .cine-fuego{z-index:22;background:radial-gradient(closest-side,#fff 0,#FFE08A 18%,rgba(255,132,40,.95) 42%,rgba(214,40,14,.7) 66%,transparent)}
 .cine-anillo{z-index:22;border:2px solid #FFD9A8;box-shadow:0 0 12px #FF6A2C,inset 0 0 10px #FF6A2C}
 .cine-humo{z-index:21;background:radial-gradient(closest-side,rgba(52,42,46,.85),rgba(30,24,30,.45) 55%,transparent)}
-.cine-herida{position:absolute;inset:0;z-index:27;pointer-events:none;opacity:0}.cine-herida svg{position:absolute;inset:0;width:100%;height:100%}
-.cine-herida path{fill:none;stroke:#FFF0D0;stroke-width:.045;stroke-linecap:round;stroke-linejoin:round}.cine-herida .a{stroke:#FF4A1C;stroke-width:.14;opacity:.75}
 .cine-remate .sq .pc svg,.cine-remate .xp-pc svg{filter:none}
 .cine-ligera .cine-humo,.cine-ligera .cine-trozo.eco{display:none}.cine-ligera .cine-pedazo,.cine-ligera .cine-herido{filter:none}.cine-ligera .cine-onda,.cine-ligera .cine-anillo,.cine-ligera .cine-mota{box-shadow:none}
 .cine-pedazo,.cine-remate .cine-autor,.cine-remate .cine-herido{will-change:transform}
+
+/* ejercicio resuelto en PC1 y PC2: cierre de juego de pelea */
+.cine-velo{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at var(--x) var(--y),rgba(255,196,46,.1) 0,rgba(30,18,70,.62) 26%,rgba(8,8,24,.86) 70%)}
+.cine-lineas{position:absolute;inset:0;opacity:0;mix-blend-mode:screen}.cine-lineas svg{position:absolute;inset:0;width:100%;height:100%}.cine-lineas path{fill:#FFF1C4;opacity:.8}
+.cine-estallido{position:absolute;width:12.5%;height:12.5%;z-index:24;pointer-events:none;opacity:0}.cine-estallido svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cine-campeona{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 9px #FFC42E)}
+.cine-golpe{position:absolute;left:0;right:0;translate:0 -50%;display:flex;align-items:center;justify-content:center;gap:2.6cqw;padding:3cqw 4cqw;font-style:normal;opacity:0}
+.cine-golpe>i{position:absolute;inset:0 -4%;transform:skewY(-3.2deg);background:linear-gradient(100deg,#D9200F,#FF6A1C 45%,#FFB52E);border-block:.9cqw solid #14121C;box-shadow:0 1.6cqw 0 rgba(20,18,28,.35)}
+.cine-golpe b{position:relative;white-space:nowrap;transform:rotate(-3.2deg) skewX(-9deg);font-weight:900;line-height:1;letter-spacing:-.02em;color:#fff;-webkit-text-stroke:.16em #14121C;paint-order:stroke fill}
+.cine-golpe b>span{display:inline-block}
+.cine-golpe em{position:relative;display:grid;justify-items:center;font-style:italic;font-weight:900;font-size:10.5cqw;line-height:.82;color:#FFE45C;-webkit-text-stroke:1.5cqw #14121C;paint-order:stroke fill}
+.cine-golpe em small{font-size:3.5cqw;font-weight:800;line-height:1.1;letter-spacing:0;color:#fff;-webkit-text-stroke:.9cqw #14121C;paint-order:stroke fill}

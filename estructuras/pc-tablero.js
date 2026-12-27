@@ -156,6 +156,7 @@ function buildList(){
 }
 function curr(){return state.list[state.i];}
 function load(p){
+  if(window.PCCine)PCCine.limpiar(); /* el cierre del ejercicio anterior no estorba al siguiente */
   state.game=new Chess(p.fen);
   state.fen=p.fen; state.uci=p.u.slice(); state.san=notacion(p);
 
@@ -499,9 +500,12 @@ function flash(sq,cls){const c=cellOf(sq);if(!c)return;c.classList.add(cls);
 function onSolved(){
   $('expl').open=true;
   marcarReyMate();
-  /* si es mate, la fiesta espera a que caiga el rey */
-  const papel=lastStreak>0 && (lastStreak+1)%10===0 ? 120 : 45,fiesta=()=>{sndSolved();lanzarConfeti(papel);};
-  if(state.game.in_checkmate()&&window.PCCine&&PCCine.vivo())setTimeout(fiesta,PCCine.RM.suelo+100);else fiesta();
+  /* se acabó el ejercicio: si es mate, lo dice el remate (pc-cine.js); si no, el golpe final sobre la pieza que resolvió */
+  sndSolved();
+  if(window.PCCine&&!(state.game.in_checkmate()&&PCCine.vivo())){
+    const h=state.game.history({verbose:true}),va=boardEl.querySelector('.pc-animada')?230:0;
+    PCCine.victoria(h[h.length-1],{t:va,racha:lastStreak+1,texto:state.game.in_checkmate()?'¡JAQUE MATE!':'',limpio:!state.attemptHadError&&!state.attemptUsedHint&&!state.attemptUsedSolution});
+  }
 
   const p=curr();
   actualizarDominioDelError(p.n);
@@ -696,7 +700,7 @@ function caerRey(espera){
     boardEl.querySelectorAll('.pc-animada,.pc-capturada').forEach(e=>e.remove());
     const c=cellOf(jugada.to),e=c&&c.querySelector('.pc');if(e)e.style.visibility='';
     cine.remate(jugada,{suelta:state.remateSuelto,lleva:lleva});
-  }
+  }else if(cine)cine.quedar();
 }
 function marcarReyMate(){
   caerRey();
@@ -1083,21 +1087,6 @@ function sndMove(){ play('move'); }
 function sndCapture(){ play('capture'); }
 function sndError(){ play('error'); }
 function sndSolved(){ play('move'); setTimeout(()=>play('capture'),140); }
-function lanzarConfeti(cantidad){
-  const colores=['#cf4d2e','#d9a441','#77a268','#efe1c6','#a9713f'];
-  for(let i=0;i<cantidad;i++){
-    const c=document.createElement('div');
-    c.className='confeti';
-    c.style.left=Math.random()*100+'vw';
-    c.style.background=colores[Math.floor(Math.random()*colores.length)];
-    c.style.animationDuration=(1.6+Math.random()*1.4)+'s';
-    c.style.animationDelay=(Math.random()*.4)+'s';
-    c.style.transform='rotate('+Math.random()*360+'deg)';
-    if(Math.random()<.4)c.style.borderRadius='50%';
-    document.body.appendChild(c);
-    setTimeout(()=>c.remove(),3600);
-  }
-}
 function limpiarPremoveVisual() {
   boardEl.querySelectorAll('.sq').forEach(el => {
     el.style.outline = '';

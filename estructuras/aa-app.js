@@ -106,7 +106,7 @@ function heroe(){
 /* dibuja la escena (pc-escena.js); devuelve cuánto dura */
 function pintarCapa(animar){
   var C=A.capa;
-  return PCEscena.pintar({flechas:C.flechas,marcas:C.marcas,completar:C.completar,jugada:C.jugada,nombradas:C.nombradas,texto:C.texto,amenazas:C.amenazas,sinFoco:C.sinFoco,
+  return PCEscena.pintar({flechas:C.flechas,marcas:C.marcas,completar:C.completar,jugada:C.jugada,nombradas:C.nombradas,texto:C.texto,amenazas:C.amenazas,sinFoco:C.sinFoco,muerto:PCCine.murio(),
     anima:!!animar,heroe:heroe(),espera:C.espera||(C.jugada?430:120),velocidad:A.velocidad*(A.sencillo?.62:1),pausa:A.sencillo?620:230});
 }
 function fijarCapa(flechas,marcas,animar,mas){
@@ -171,7 +171,7 @@ function verJugada(mv,paso){
   var final=state.game.in_checkmate()&&!/[kq]/.test(mv.flags);
   if(mv.captured&&!final)sndCapture();else sndMove();
   A.brillo=brilla(mv,paso);
-  if(final){caerRey(PCCine.RM.suelo-430);var rm=PCCine.remate(mv);if(rm)return rm;}
+  if(final){caerRey(PCCine.RM.suelo-430);var rm=PCCine.remate(mv);if(rm){state.remate=performance.now();return rm;}}
   var c=PCCine.mover(mv,{heroe:heroe(),brilla:A.brillo}),ms=c.ms;
   if(state.game.in_checkmate()){
     var k=PCCine.rey(state.game.turn());
@@ -238,7 +238,7 @@ function pintarMenciones(reiniciar){
     var previas=boardEl.querySelectorAll('.sq.aa-mencion');
     var visibles=(A.modo==='leccion'||A.modo==='descubre');
     var yaVistas=PCEscena.tocadas();
-    var lista=visibles?(A.menciones||[]).filter(function(q){return !yaVistas.has(q)&&!(A.capa.sinFoco&&A.capa.jugada&&A.capa.jugada.to===q);}):[]; /* lo que ya cuenta la escena no se repite */
+    var lista=visibles?(A.menciones||[]).filter(function(q){return !yaVistas.has(q)&&!(PCCine.murio()&&q===PCCine.rey(state.game.turn()))&&!(A.capa.sinFoco&&A.capa.jugada&&A.capa.jugada.to===q);}):[]; /* lo que ya cuenta la escena no se repite */
     previas.forEach(function(c){if(reiniciar||lista.indexOf(c.getAttribute('data-sq'))<0)c.classList.remove('aa-mencion');});
     if(!lista.length)return;
     if(reiniciar)void boardEl.offsetWidth; /* reinicia la animación aunque la casilla ya estuviera resaltada */
@@ -357,7 +357,7 @@ function marcarEtapa(etapa){
   });
   if(r.estado==='completada'&&antes!=='completada'){
     D.registrarEvento('completada',A.id);
-    lanzarConfeti(110);
+    PCCine.letrero('¡LECCIÓN COMPLETA!',{ms:2000,clase:'oro remate'});
   }
   pintarEtapas();renderHead();renderProgress();
 }
