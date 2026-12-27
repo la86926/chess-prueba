@@ -1,5 +1,5 @@
 /* Chess de L · cine: el movimiento de las piezas en Aprende Ajedrez, donde se aprende viendo.
-     entrada()        las piezas caen al tablero en oleada, con la luz que lo barre
+     entrada(o)       las piezas caen al tablero en oleada, con la luz que lo barre
      volar(fen,o)     de una posición a otra: cada pieza vuela a su sitio, las nuevas caen y las que sobran se van
      mover(mv,o)      una jugada: la pieza se levanta, viaja con estela y sombra, y golpea; lo capturado se rompe
      mate(rey,t)      la cámara se acerca, salen rayos y el rótulo JAQUE MATE
@@ -49,15 +49,15 @@ window.PCCine=(function(){
 
   /* ---------- de una posición a otra ---------- */
   const leer=fen=>{const r={};new Chess(fen).board().forEach((f,y)=>f.forEach((c,x)=>{if(c)r[L8[x]+(8-y)]=c.color+c.type;}));return r;};
-  function entrada(){
+  function entrada(o){
     if(quieto())return 0;
-    limpiar();vuelan(1500);let max=0;
+    const T=o&&o.t||0;limpiar();vuelan(1500+T);let max=0;
     boardEl.querySelectorAll('.sq').forEach(c=>{
       const e=c.querySelector('.pc'),p=xy(c.dataset.sq),t=(p[0]+(7-p[1]))*34;
-      if(e){max=Math.max(max,t);anima(e,[{opacity:0,transform:'translateY(-170%) scale(1.45)',easing:'cubic-bezier(.5,0,.9,.6)'},{opacity:1,transform:'translateY(0) scale(1.06,.9)',offset:.58,easing:'ease-out'},{transform:'translateY(-13%) scale(.99,1.03)',offset:.76,easing:'ease-in'},{opacity:1,transform:'none'}],{delay:t+120,duration:560});}
+      if(e){max=Math.max(max,t);anima(e,[{opacity:0,transform:'translateY(-170%) scale(1.45)',easing:'cubic-bezier(.5,0,.9,.6)'},{opacity:1,transform:'translateY(0) scale(1.06,.9)',offset:.58,easing:'ease-out'},{transform:'translateY(-13%) scale(.99,1.03)',offset:.76,easing:'ease-in'},{opacity:1,transform:'none'}],{delay:T+t+120,duration:560});}
     });
-    const l=pon('cine-luz');anima(l,[{transform:'translateX(-120%) skewX(-18deg)'},{transform:'translateX(240%) skewX(-18deg)'}],{duration:1150,easing:'cubic-bezier(.4,0,.3,1)',fill:'both'});
-    return max+680;
+    const l=pon('cine-luz');anima(l,[{transform:'translateX(-120%) skewX(-18deg)'},{transform:'translateX(240%) skewX(-18deg)'}],{delay:T,duration:1150,easing:'cubic-bezier(.4,0,.3,1)',fill:'both'});
+    return T+max+680;
   }
   function volar(antes,oAntes){
     if(quieto()||!antes)return 0;

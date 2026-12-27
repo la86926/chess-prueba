@@ -135,7 +135,7 @@
     $('b-clave').hidden=!p.c;
     const l=vecinas();boton('[data-ir=previa]',l[0],'Partida anterior');boton('[data-ir=proxima]',l[1],'Partida siguiente');
     $('pt-lista').hidden=true;$('pt-partida').hidden=false;document.body.classList.add('en-partida');
-    prepararTexto();ir(0,true);scrollTo(0,0);
+    prepararTexto();ir(0,true);scrollTo(0,0);PCIntro.duelo(p,p.r);
     try{localStorage.setItem('aa_partidas_ultima',id);}catch(e){}
   }
   /* la siguiente es la próxima sin ver de la lista desde la que se entró */
@@ -151,7 +151,7 @@
   }
   function cerrarPartida(sinLista){
     if(!abierta)return false;
-    parar();V.prender(false);apagar();V.soltar();abierta=null;$('pt-video').innerHTML='';
+    PCIntro.cortar();parar();V.prender(false);apagar();V.soltar();abierta=null;$('pt-video').innerHTML='';
     $('pt-partida').hidden=true;$('pt-lista').hidden=false;document.body.classList.remove('en-partida');
     if(!sinLista){pintarLista();scrollTo(0,yLista);}
     return true;

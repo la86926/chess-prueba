@@ -179,12 +179,12 @@
     [['previa',i-1,'Anterior'],['proxima',i+1,'Siguiente']].forEach(x=>{const b=document.querySelector('[data-ir='+x[0]+']'),d=POR[listaDe[x[1]]];
       b.hidden=!d;b.dataset.id=d?d.id:'';b.querySelector('b').textContent=d?d.n:'';b.setAttribute('aria-label',x[2]+(d?': '+d.n:''));});
     $('pt-lista').hidden=true;$('pt-partida').hidden=false;document.body.classList.add('en-partida');
-    cargar(partes[0]);ver(false);pintarCorazones();pintarEstudio();
+    cargar(partes[0]);ver(false);pintarCorazones();pintarEstudio();presentar();
     try{localStorage.setItem(SECCION.clave+'ultima',id);}catch(e){}
   }
   function cerrar(sinLista){
     if(!abierta)return false;
-    parar();V.prender(false);PT.apagar();limpiar();V.soltar();ponerMano(null);abierta=null;total();$('pt-video').innerHTML='';
+    PCIntro.cortar();parar();V.prender(false);PT.apagar();limpiar();V.soltar();ponerMano(null);abierta=null;total();$('pt-video').innerHTML='';
     $('pt-partida').hidden=true;$('pt-lista').hidden=false;document.body.classList.remove('en-partida');
     if(!sinLista){pintarLista();scrollTo(0,yLista);}
     return true;
@@ -207,7 +207,14 @@
     $('ap-pasos').innerHTML=lista.length>1?lista.map(()=>'<i></i>').join(''):'';
     pintarIndice();ir(0,true);
   }
-  function elegir(p){parar();eligio=true;cargar(p);ver(true);fijarAlto();}
+  function elegir(p){parar();eligio=true;cargar(p);ver(true);fijarAlto();if(presentada)PCIntro.titulo({titulo:p.n,arriba:abierta.n+' · '+p.r});else presentar(p.n);}
+  /* la entrada, la primera vez que se ve el tablero (en el teléfono, al elegir un apartado); después, solo el nombre del apartado */
+  let presentada=false;
+  function presentar(parte){
+    const a=abierta,o={titulo:a.n,lado:a.y};presentada=!!boardEl.offsetWidth;
+    if(ESTRUCTURAS)PCIntro.estructura(Object.assign(o,{arriba:parte||arranque(a)}));
+    else PCIntro.apertura(Object.assign(o,{arriba:parte||'Con las '+(a.y==='w'?'blancas':'negras'),jugadas:a.s.slice(0,a.p).map((m,i)=>(i%2?'':(i/2+1)+'.')+figurina(m))}));
+  }
   addEventListener('resize',()=>{if(abierta&&viendo)fijarAlto();});
   const REY={f:'wK',w:'wK',c:'bK',b:'bK'},FICHA={m:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 12h16M12 4v16"/>',o:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',f:'<path d="M12 5v14M5 12h14"/>',c:'<path d="M5 12h14"/>'};
   function pintarIndice(){
