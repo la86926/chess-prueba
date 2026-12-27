@@ -562,9 +562,9 @@ L['N6-030']={
     {jugada:'d7d5',di:'1…d5',sencillo:'Las negras responden.'},
     {jugada:'c1f4',di:'2.Af4: el alfil sale antes de jugar e3.',sencillo:'El alfil del Londres.'},
     {fen:'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',di:'Con negras, contra 1.e4…',sencillo:'Ahora con negras.'},
-    {jugada:'c7c6',di:'1…c6: la Caro-Kann prepara …d5.',sencillo:'c6.'},
-    {jugada:'d2d4',di:'2.d4',sencillo:'Las blancas ocupan el centro.'},
-    {jugada:'d7d5',di:'2…d5: atacas e4.',sencillo:'d5.'}
+    {jugada:'c7c6',brilla:1,di:'1…c6: la Caro-Kann prepara …d5.',sencillo:'c6.'},
+    {jugada:'d2d4',brilla:0,di:'2.d4',sencillo:'Las blancas ocupan el centro.'},
+    {jugada:'d7d5',brilla:1,di:'2…d5: atacas e4.',sencillo:'d5.'}
   ],
   comprende:{di:'Londres con blancas y Caro-Kann con negras: dos aperturas sólidas con planes claros.'},
   practica:{fen:'rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2',linea:['c1f4'],regla:true,

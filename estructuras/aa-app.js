@@ -106,7 +106,7 @@ function heroe(){
 /* dibuja la escena (pc-escena.js); devuelve cuánto dura */
 function pintarCapa(animar){
   var C=A.capa;
-  return PCEscena.pintar({flechas:C.flechas,marcas:C.marcas,completar:C.completar,jugada:C.jugada,nombradas:C.nombradas,texto:C.texto,amenazas:C.amenazas,
+  return PCEscena.pintar({flechas:C.flechas,marcas:C.marcas,completar:C.completar,jugada:C.jugada,nombradas:C.nombradas,texto:C.texto,amenazas:C.amenazas,sinFoco:C.sinFoco,
     anima:!!animar,heroe:heroe(),espera:C.espera||(C.jugada?430:120),velocidad:A.velocidad*(A.sencillo?.62:1),pausa:A.sencillo?620:230});
 }
 function fijarCapa(flechas,marcas,animar,mas){
@@ -155,13 +155,21 @@ function mostrarPosicion(fen,opc){
   try{renderBoard();renderMoves();}finally{state.sinAnimacion=false;}
   A.cineMs=opc.entrada?PCCine.entrada():PCCine.volar(antes,lado);
 }
+/* ¿La jugada brilla? Sí la que se enseña: la del bando de la lección y todo jaque mate. No la respuesta del rival ni un error
+   (en la lección, «brilla:0» quita el efecto y «brilla:1» lo pone). */
+function brilla(mv,paso){
+  if(state.game.in_checkmate())return true;
+  if(paso&&paso.brilla!==undefined)return !!paso.brilla;
+  return mv.color===heroe();
+}
 /* La jugada, en cine: se dibuja el tablero ya movido y la pieza viaja hasta su casilla. Devuelve cuándo puede empezar la explicación. */
-function verJugada(mv){
+function verJugada(mv,paso){
   A.capa={flechas:[],marcas:[]};state.sinAnimacion=true;
   try{renderBoard();renderMoves();}finally{state.sinAnimacion=false;}
   if(!mv)return 0;
   if(mv.captured)sndCapture();else sndMove();
-  var c=PCCine.mover(mv,{heroe:heroe()}),ms=c.ms;
+  A.brillo=brilla(mv,paso);
+  var c=PCCine.mover(mv,{heroe:heroe(),brilla:A.brillo}),ms=c.ms;
   if(state.game.in_checkmate()){
     var k=PCCine.rey(state.game.turn());
     caerRey(Math.max(0,c.golpe-30));ms=PCCine.mate(k,[mv.to],c.golpe)||ms;
@@ -227,7 +235,7 @@ function pintarMenciones(reiniciar){
     var previas=boardEl.querySelectorAll('.sq.aa-mencion');
     var visibles=(A.modo==='leccion'||A.modo==='descubre');
     var yaVistas=PCEscena.tocadas();
-    var lista=visibles?(A.menciones||[]).filter(function(q){return !yaVistas.has(q);}):[]; /* lo que ya cuenta la escena no se repite */
+    var lista=visibles?(A.menciones||[]).filter(function(q){return !yaVistas.has(q)&&!(A.capa.sinFoco&&A.capa.jugada&&A.capa.jugada.to===q);}):[]; /* lo que ya cuenta la escena no se repite */
     previas.forEach(function(c){if(reiniciar||lista.indexOf(c.getAttribute('data-sq'))<0)c.classList.remove('aa-mencion');});
     if(!lista.length)return;
     if(reiniciar)void boardEl.offsetWidth; /* reinicia la animación aunque la casilla ya estuviera resaltada */
@@ -620,7 +628,7 @@ function mostrarPasoDemo(animarJugada){
   clearTimeout(A.revelar);
   var texto=(A.sencillo&&S.sencillo)?S.sencillo:S.di;
   /* la escena: lo escrito en la lección más lo que se deduce de la posición; en «Explícame otra vez», más despacio */
-  fijarCapa(S.flechas,S.marcas,true,{completar:true,jugada:animarJugada||null,espera:A.esperaCine||0,nombradas:casillasDelTexto(texto),texto:texto});A.esperaCine=0;
+  fijarCapa(S.flechas,S.marcas,true,{completar:true,jugada:animarJugada||null,sinFoco:!!animarJugada&&!A.brillo,espera:A.esperaCine||0,nombradas:casillasDelTexto(texto),texto:texto});A.esperaCine=0;
   tutor(texto,A.sencillo?'sencillo':'');
   el('aa-paso-n').textContent=(A.paso+1)+' / '+A.demo.length;
   el('aa-paso-ant').disabled=A.paso===0;
@@ -640,10 +648,10 @@ function irPasoDemo(n,animado){
   if(n===A.paso&&!animado)return;
   var adelante=n===A.paso+1,p=A.demo[n],mv=null;
   A.paso=n;
-  if(adelante&&p.paso.jugada&&!p.paso.fen){
+  if(adelante&&p.paso.jugada){
+    if(p.paso.fen)state.game=new Chess(p.paso.fen); /* otra posición y, desde ella, la jugada */
     var u=p.paso.jugada;mv=state.game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});
-    if(mv){if(mv.captured)sndCapture();else sndMove();}
-    A.esperaCine=verJugada(mv);
+    A.esperaCine=verJugada(mv,p.paso);
   }else{
     var antes=state.game.fen(),lado=state.orient;
     var g=new Chess(p.fen);p.jugadas.forEach(function(x){g.move({from:x.slice(0,2),to:x.slice(2,4),promotion:x[4]||'q'});});
@@ -816,7 +824,7 @@ function irEjemplo(k){
   }else{mostrarPosicion(t.fen,{jugadas:E.casillas?[]:t.linea.slice(0,k),orient:E.lado});espera=A.cineMs;}
   var texto=!k?E.texto:fin&&E.fin?E.fin:lineaVista(k);
   if(fin&&E.casillas)fijarCapa(t.tipo==='diagonal'?[[t.de,t.a,'cuadrado']]:[],t.tipo==='diagonal'?[]:t.casillas.map(function(q){return [q,'clave'];}),true,{espera:espera});
-  else fijarCapa([],[],true,{completar:true,amenazas:true,jugada:mv,espera:espera,nombradas:casillasDelTexto(texto),texto:texto});
+  else fijarCapa([],[],true,{completar:true,amenazas:true,jugada:mv,sinFoco:!!mv&&!A.brillo,espera:espera,nombradas:casillasDelTexto(texto),texto:texto});
   tutor(texto,fin?'bien':'');
   if(fin){
     A.resuelta=true;

@@ -403,7 +403,7 @@ L['N2-019']={
   observa:[
     {flechas:[['d4','c2','mov']],marcas:[['c2','clave']],di:'El caballo amenaza …Cc2+: un tenedor al rey de e1 y a la torre de a1.',sencillo:'El caballo quiere saltar a c2.'},
     {jugada:'f1d3',flechas:[['d3','c2','defensa']],di:'Ad3: el alfil vigila c2 y, además, se desarrolla. El tenedor ya no funciona.',sencillo:'El alfil vigila c2 y el tenedor desaparece.'},
-    {fen:'r3k2r/ppp2ppp/8/8/3n4/7P/PP3PP1/R1B1KB1R b KQkq - 0 1',jugada:'d4c2',flechas:[['c2','e1','ataque'],['c2','a1','ataque']],marcas:[['e1','jaque'],['a1','amenazada']],di:'En cambio, si las blancas juegan sin pensar (por ejemplo, h3), llega …Cc2+ y se pierde la torre.',sencillo:'Si no te das cuenta, el caballo da el tenedor.'}
+    {fen:'r3k2r/ppp2ppp/8/8/3n4/7P/PP3PP1/R1B1KB1R b KQkq - 0 1',jugada:'d4c2',brilla:1,flechas:[['c2','e1','ataque'],['c2','a1','ataque']],marcas:[['e1','jaque'],['a1','amenazada']],di:'En cambio, si las blancas juegan sin pensar (por ejemplo, h3), llega …Cc2+ y se pierde la torre.',sencillo:'Si no te das cuenta, el caballo da el tenedor.'}
   ],
   comprende:{di:'Mira la última jugada del rival: ¿qué casillas ataca ahora? ¿Puede dar jaque, capturar o hacer un tenedor?'},
   hazlo:{fen:'r3k2r/ppp2ppp/8/8/3n4/8/PP3PPP/R1B1KB1R w KQkq - 0 1',linea:['f1d3'],concepto:true,acepta:{0:['e1d2','e1d1']},
@@ -880,7 +880,7 @@ L['N2-037']={
   descubre:{fen:'7k/8/6KP/8/8/8/8/8 w - - 0 1',di:'El rey negro está en la esquina. ¿Puedes ganar?'},
   observa:[
     {marcas:[['h8','clave']],di:'El rey negro está en la esquina, justo delante del peón.',sencillo:'El rey negro llegó a la esquina.'},
-    {jugada:'h6h7',marcas:[['g7','bloqueada'],['g8','bloqueada']],di:'h7: el rey negro no tiene jugadas y no está en jaque. ¡Ahogado: tablas!',sencillo:'¡Ahogado! Son tablas.'}
+    {jugada:'h6h7',brilla:0,marcas:[['g7','bloqueada'],['g8','bloqueada']],di:'h7: el rey negro no tiene jugadas y no está en jaque. ¡Ahogado: tablas!',sencillo:'¡Ahogado! Son tablas.'}
   ],
   comprende:{di:'Con peón de torre, el defensor corre a la esquina. El atacante debe impedirlo o avanzar antes.'},
   practica:{fen:'8/3k4/8/PK6/8/8/8/8 b - - 0 1',linea:['d7c7'],acepta:{0:['d7c8','d7d8']},objetivoEquilibrio:true,

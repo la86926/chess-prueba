@@ -436,7 +436,7 @@ L['N3-027']={
   idea:'Casi siempre se corona en **dama**, pero a veces una dama **ahoga** al rival. Una **torre** gana igual. Y un **caballo** puede coronar dando un **tenedor**.',
   descubre:{fen:'8/k1P5/2K5/8/8/8/8/8 w - - 0 1',di:'Tu peón está a punto de coronar. ¿En qué pieza lo harías?'},
   observa:[
-    {jugada:'c7c8q',marcas:[['a7','clave']],di:'c8=D?: el rey negro no tiene jugadas y no está en jaque. ¡Ahogado, tablas!',sencillo:'Con dama, es ahogado.'},
+    {jugada:'c7c8q',brilla:0,marcas:[['a7','clave']],di:'c8=D?: el rey negro no tiene jugadas y no está en jaque. ¡Ahogado, tablas!',sencillo:'Con dama, es ahogado.'},
     {fen:'8/k1P5/2K5/8/8/8/8/8 w - - 0 1',jugada:'c7c8r',di:'c8=T: la torre no vigila b7 ni b6, así que el rey tiene jugadas.',sencillo:'Con torre, el rey todavía puede moverse.'},
     {jugada:'a7a6',di:'…Ra6',sencillo:'El rey se mueve.'},
     {jugada:'c8a8',marcas:[['a6','jaque']],di:'Ta8#: ¡mate!',sencillo:'¡Mate con la torre!'}
@@ -600,8 +600,8 @@ L['N3-019']={
   idea:'Un **peón envenenado** parece gratis, pero al comerlo la dama se aleja, pierde tiempo y puede quedar **atrapada** o recibir un ataque fuerte.',
   descubre:{fen:'rnb1kbnr/pp2pppp/1q6/2pp4/3P1B2/2N1P3/PPP2PPP/R2QKBNR b KQkq - 2 4',di:'Tu dama puede comerse el peón de b2. ¿Lo harías?'},
   observa:[
-    {jugada:'b6b2',di:'…Dxb2?: la dama se va lejos de casa.',sencillo:'La dama se come el peón.'},
-    {jugada:'c3d5',flechas:[['d5','c7','ataque']],marcas:[['c7','clave']],di:'Cxd5!: amenaza Cc7+ y también Tb1, que atrapa la dama.',sencillo:'El caballo amenaza c7 y la dama está en peligro.'}
+    {jugada:'b6b2',brilla:0,di:'…Dxb2?: la dama se va lejos de casa.',sencillo:'La dama se come el peón.'},
+    {jugada:'c3d5',brilla:1,flechas:[['d5','c7','ataque']],marcas:[['c7','clave']],di:'Cxd5!: amenaza Cc7+ y también Tb1, que atrapa la dama.',sencillo:'El caballo amenaza c7 y la dama está en peligro.'}
   ],
   comprende:{di:'Antes de comerte un peón con la dama, mira si podrá volver y qué ganará el rival en tiempo.'},
   practica:{fen:'rnb1kbnr/pp2pppp/8/2pp4/3P1B2/2N1P3/PqP2PPP/R2QKBNR w KQkq - 0 5',linea:['c3d5'],acepta:{0:['f1b5']},

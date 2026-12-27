@@ -184,8 +184,8 @@ L['N5-027']={
   observa:[
     {flechas:[['d5','e5','ataque'],['f4','e4','ataque']],di:'Tu rey ataca e5 y el rey negro ataca e4. Ninguno puede capturar todavía.',sencillo:'Los dos peones están atacados.'},
     {flechas:[['d5','e4','defensa'],['f4','e5','defensa']],di:'Si mueve el rey blanco, deja de defender e4 y pierde su peón. Si mueve el negro, pierde el suyo.',sencillo:'Quien mueve, pierde.'},
-    {jugada:'d5c5',di:'Te toca y tienes que alejarte…',sencillo:'El rey blanco se aparta.'},
-    {jugada:'f4e4',di:'…Rxe4: las negras ganan el peón y la partida.',sencillo:'Las negras ganan.'}
+    {jugada:'d5c5',brilla:0,di:'Te toca y tienes que alejarte…',sencillo:'El rey blanco se aparta.'},
+    {jugada:'f4e4',brilla:1,di:'…Rxe4: las negras ganan el peón y la partida.',sencillo:'Las negras ganan.'}
   ],
   comprende:{di:'En estas posiciones cuenta los tiempos: llega a la casilla clave cuando le toque mover al rival.'},
   practica:{fen:'8/8/8/2K1p3/4Pk2/8/8/8 w - - 0 1',linea:['c5d5'],

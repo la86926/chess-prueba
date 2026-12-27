@@ -1,7 +1,8 @@
 /* Chess de L · cine: el movimiento de las piezas en Aprende Ajedrez, donde se aprende viendo.
      entrada(o)       las piezas caen al tablero en oleada, con la luz que lo barre
      volar(fen,o)     de una posición a otra: cada pieza vuela a su sitio, las nuevas caen y las que sobran se van
-     mover(mv,o)      una jugada: la pieza se levanta, viaja con estela y sombra, y golpea; lo capturado se rompe
+     mover(mv,o)      una jugada. La que se enseña brilla: se apaga el tablero, la pieza se levanta, viaja con estela y sombra, y golpea;
+                      lo capturado se rompe. La respuesta del rival (o.brilla===false) solo se desliza hasta su casilla
      mate(rey,t)      la cámara se acerca, salen rayos y el rótulo JAQUE MATE
      letrero(texto,o) rótulo sobre el tablero · camara(casillas,o) acerca el tablero a esas casillas
    Todo devuelve lo que dura, en ms, y limpiar() lo corta. Con «reducir movimiento» no hace nada.
@@ -97,10 +98,28 @@ window.PCCine=(function(){
     estela(desde,q,color,t+ms*.17,ms*.6,salto);
     return ms;
   }
-  /* o: heroe (de quién es la lección) · Se llama con la jugada ya puesta en el tablero. Devuelve cuándo golpea y cuánto dura. */
+  /* respuesta del rival o jugada equivocada: sin levantarse, sin estela ni golpe, para que no parezca un logro */
+  function deslizar(q,desde,ms){
+    const e=pieza(q);if(!e)return;const W=boardEl.clientWidth/8,A=xy(desde),B=xy(q);
+    e.style.zIndex=20;anima(e,[{transform:'translate('+(A[0]-B[0])*W+'px,'+(A[1]-B[1])*W+'px)'},{transform:'none'}],{duration:ms,easing:'cubic-bezier(.4,0,.2,1)'});
+  }
+  function sencilla(mv){
+    const ms=380,n=mv.to[1];deslizar(mv.to,mv.from,ms);
+    if(mv.flags.includes('k'))deslizar('f'+n,'h'+n,ms);if(mv.flags.includes('q'))deslizar('d'+n,'a'+n,ms);
+    if(mv.promotion){const e=pieza(mv.to),nueva=e.innerHTML;e.innerHTML=figura(mv.color,'p');const cambia=()=>{e.innerHTML=nueva;};alCortar.push(cambia);luego(ms,cambia);}
+    if(mv.captured){const e=enCasilla(pon('cine-trozo',figura(mv.color==='w'?'b':'w',mv.captured)),mv.flags.includes('e')?mv.to[0]+mv.from[1]:mv.to);anima(e,[{opacity:1},{opacity:1,offset:.55},{opacity:0}],{duration:ms,fill:'both'});}
+    vuelan(ms+60);return {golpe:ms,ms:ms+60};
+  }
+  /* se apaga el tablero menos la casilla de salida y la de llegada */
+  function foco(casillas,ms){
+    const id='cf'+Math.random().toString(36).slice(2,8);
+    const e=pon('cine-foco','<svg viewBox="0 0 8 8"><mask id="'+id+'"><rect width="8" height="8" fill="#fff"/>'+casillas.map(q=>{const c=xy(q);return '<rect x="'+c[0]+'" y="'+c[1]+'" width="1" height="1" rx=".1" fill="#000"/>';}).join('')+'</mask><rect width="8" height="8" mask="url(#'+id+')"/></svg>');
+    anima(e,[{opacity:0},{opacity:1,offset:.22},{opacity:1,offset:.78},{opacity:0}],{duration:ms,fill:'both'});
+  }
+  /* o: heroe (de quién es la lección), brilla (false: jugada sencilla) · Se llama con la jugada ya puesta en el tablero. Devuelve cuándo golpea y cuánto dura. */
   function mover(mv,o){
     if(quieto()||!mv)return {golpe:0,ms:0};
-    limpiar();
+    limpiar();if(o&&o.brilla===false)return sencilla(mv);
     const color=mv.color===(o&&o.heroe||state.orient)?'var(--es-tuya)':'var(--es-rival)',salto=mv.piece==='n';
     let ms=viajar(mv.to,mv.from,color,60,{salto:salto});const g=60+ms*.8;
     if(mv.flags.includes('k')||mv.flags.includes('q')){const n=mv.to[1],c=mv.flags.includes('k');ms+=viajar((c?'f':'d')+n,(c?'h':'a')+n,'var(--es-clave)',60+ms*.62,{salto:true})*.62;onda((c?'f':'d')+n,'var(--es-clave)',ms*.96);}
@@ -108,12 +127,12 @@ window.PCCine=(function(){
       const e=pieza(mv.to),nueva=e.innerHTML;e.innerHTML=figura(mv.color,'p');const cambia=()=>{e.innerHTML=nueva;};alCortar.push(cambia);luego(g+90,cambia);
       rayos(mv.to,g,1500);polvo(mv.to,'#F2B632',g+60,20,1.5);onda(mv.to,'var(--es-oro)',g+80,3.2);
     }
-    vuelan(ms+200);
-    onda(mv.to,color,g,mv.captured?3:2);
+    vuelan(ms+200);foco([mv.from,mv.to],ms+520);
+    onda(mv.to,color,g,mv.captured?3:2.6);
     if(mv.captured){
       const q=mv.flags.includes('e')?mv.to[0]+mv.from[1]:mv.to;
       romper(q,figura(mv.color==='w'?'b':'w',mv.captured),g);polvo(mv.to,color,g,14,1.1);golpe(g,5);
-    }else{polvo(mv.to,'#fff',g,6,.55);golpe(g,1.6);}
+    }else{polvo(mv.to,'#fff',g,9,.7);golpe(g,1.6);}
     if(/[+#]/.test(mv.san)){const k=rey(state.game.turn());if(k){rayo(mv.to,k,g+40);golpe(g+120,4);}}
     return {golpe:g,ms:ms+120};
   }

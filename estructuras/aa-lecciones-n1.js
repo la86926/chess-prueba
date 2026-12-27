@@ -110,7 +110,7 @@ L['N1-005']={
 L['N1-006']={
   objetivo:'Vas a aprender una captura especial que solo pueden hacer los peones.',
   idea:'Si un peón avanza **dos casillas** y queda al lado de un peón rival, este puede capturarlo **al paso**, como si hubiera avanzado una. Solo en la jugada siguiente.',
-  descubre:{fen:'k7/3p4/8/4P3/8/8/8/K7 b - - 0 1',di:'El peón negro de d7 puede avanzar dos casillas y quedar al lado del peón blanco. ¿Se salvará de ser capturado?'},
+  descubre:{fen:'k7/3p4/8/4P3/8/8/8/K7 b - - 0 1',orient:'w',di:'El peón negro de d7 puede avanzar dos casillas y quedar al lado del peón blanco. ¿Se salvará de ser capturado?'},
   observa:[
     {jugada:'d7d5',marcas:[['d5','clave']],di:'Las negras avanzan dos casillas: **d5**. Parece que el peón pasó de largo.',sencillo:'El peón negro dio un salto doble y quedó al lado del peón blanco.'},
     {flechas:[['e5','d6','mov']],marcas:[['d6','clave']],di:'Pero el peón de e5 puede capturarlo **al paso**: avanza en diagonal a **d6**, la casilla que el peón negro saltó.',sencillo:'El peón blanco lo captura como si el negro hubiera avanzado solo una casilla.'},
@@ -153,7 +153,7 @@ L['N1-008']={
   observa:[
     {marcas:[['g8','escape'],['h7','escape'],['g7','escape']],di:'El rey negro está en la esquina. Sus casillas vecinas son g8, g7 y h7; el rey blanco ya vigila g7 y h7.',sencillo:'Fíjate en las casillas alrededor del rey negro: son su única forma de escapar.'},
     {jugada:'f1f8',marcas:[['h8','jaque'],['g8','bloqueada'],['g7','bloqueada'],['h7','bloqueada']],di:'Df8: el rey está en **jaque** y todas sus casillas están vigiladas. Es **jaque mate**: ganan las blancas.',sencillo:'El rey está atacado y no tiene adónde ir: eso es mate.'},
-    {fen:'7k/8/6K1/8/8/8/8/5Q2 w - - 0 1',jugada:'f1f7',marcas:[['g8','bloqueada'],['g7','bloqueada'],['h7','bloqueada']],di:'En cambio, Df7: el rey **no** está en jaque, pero no tiene ninguna jugada legal. Es **ahogado**: la partida termina en tablas.',sencillo:'Aquí el rey no está atacado, pero no puede moverse. Eso no es mate: es tablas.'}
+    {fen:'7k/8/6K1/8/8/8/8/5Q2 w - - 0 1',jugada:'f1f7',brilla:0,marcas:[['g8','bloqueada'],['g7','bloqueada'],['h7','bloqueada']],di:'En cambio, Df7: el rey **no** está en jaque, pero no tiene ninguna jugada legal. Es **ahogado**: la partida termina en tablas.',sencillo:'Aquí el rey no está atacado, pero no puede moverse. Eso no es mate: es tablas.'}
   ],
   comprende:{di:'Las dos situaciones se parecen: el rey no puede moverse. La diferencia es si está en jaque o no.'},
   practica:{fen:'7k/8/6K1/8/8/8/8/5Q2 w - - 0 1',linea:['f1f8'],meta:'mate',di:'Da jaque mate en una jugada (¡cuidado con el ahogado!).',
@@ -192,13 +192,13 @@ L['N1-010']={
   idea:'También es tablas si **la misma posición se repite tres veces**, si pasan **cincuenta jugadas** de cada bando sin capturas ni movimientos de peón, o si los jugadores **lo acuerdan**.',
   descubre:{fen:INICIAL,di:'¿Puede terminar en tablas una partida en la que todavía hay muchas piezas?'},
   observa:[
-    {jugada:'g1f3',di:'Las blancas juegan Cf3…',sencillo:'Mira cómo los caballos van y vuelven.'},
+    {jugada:'g1f3',brilla:0,di:'Las blancas juegan Cf3…',sencillo:'Mira cómo los caballos van y vuelven.'},
     {jugada:'g8f6',di:'…las negras Cf6…',sencillo:'El caballo negro también sale.'},
-    {jugada:'f3g1',di:'…y los dos caballos vuelven a casa.',sencillo:'El caballo blanco regresa.'},
+    {jugada:'f3g1',brilla:0,di:'…y los dos caballos vuelven a casa.',sencillo:'El caballo blanco regresa.'},
     {jugada:'f6g8',marcas:[['g1','clave'],['g8','clave']],di:'Esta es la misma posición del inicio: **segunda vez** que aparece.',sencillo:'Todo quedó igual que al principio. Ya van dos veces.'},
-    {jugada:'g1f3',di:'Si vuelven a ir y venir…',sencillo:'Otra vez sale el caballo…'},
+    {jugada:'g1f3',brilla:0,di:'Si vuelven a ir y venir…',sencillo:'Otra vez sale el caballo…'},
     {jugada:'g8f6',di:'…',sencillo:'…y el negro también.'},
-    {jugada:'f3g1',di:'…una y otra vez…',sencillo:'Regresa el blanco…'},
+    {jugada:'f3g1',brilla:0,di:'…una y otra vez…',sencillo:'Regresa el blanco…'},
     {jugada:'f6g8',marcas:[['g1','clave'],['g8','clave']],di:'…la posición aparece por **tercera vez**: se pueden pedir tablas por **triple repetición**.',sencillo:'Tres veces la misma posición: son tablas.'}
   ],
   comprende:{di:'Triple repetición, regla de los cincuenta movimientos y acuerdo entre jugadores. Las tres terminan la partida en tablas.'},
@@ -281,7 +281,7 @@ L['N1-015']={
   descubre:{fen:'6k1/5ppp/3b4/8/7q/8/P4PPP/2Q2RK1 w - - 0 1',di:'Te toca. Antes de mover, mira la posición de las piezas negras. ¿Qué te amenazan?'},
   observa:[
     {flechas:[['h4','h2','amenaza'],['d6','h2','amenaza']],marcas:[['h2','amenazada']],di:'La dama de h4 y el alfil de d6 apuntan a **h2**. Ese peón solo lo defiende tu rey.',sencillo:'Dos piezas negras apuntan a la misma casilla, al lado de tu rey: h2.'},
-    {jugada:'a2a3',di:'Si no ves la amenaza y juegas cualquier cosa, como a3…',sencillo:'Imagina que no te das cuenta y mueves un peón cualquiera…'},
+    {jugada:'a2a3',brilla:0,di:'Si no ves la amenaza y juegas cualquier cosa, como a3…',sencillo:'Imagina que no te das cuenta y mueves un peón cualquiera…'},
     {jugada:'h4h2',marcas:[['g1','jaque']],di:'…llega **Dxh2#**: jaque mate. La dama está protegida por el alfil y tu rey no tiene salida.',sencillo:'…¡y te dan mate! El rey no puede comerse la dama porque el alfil la protege.'},
     {fen:'6k1/5ppp/3b4/8/7q/8/P4PPP/2Q2RK1 w - - 0 1',flechas:[['g2','g3','mov']],di:'Con la amenaza a la vista hay defensas: **g3** corta la diagonal del alfil y además ataca a la dama.',sencillo:'Si ves la amenaza a tiempo, la paras: g3 tapa el camino del alfil.'}
   ],
@@ -359,8 +359,8 @@ L['N1-019']={
   observa:[
     {flechas:[['d8','d4','amenaza'],['f3','d4','defensa']],marcas:[['d4','defendida']],di:'Tu alfil está atacado por la torre, pero lo defiende el caballo de f3.',sencillo:'El caballo cuida al alfil.'},
     {flechas:[['f3','g5','mov']],di:'Imagina que juegas **Cg5** para atacar f7 y h7…',sencillo:'Supón que mueves el caballo para atacar…'},
-    {jugada:'f3g5',marcas:[['d4','indefensa']],di:'…el caballo ya no defiende al alfil: ahora está **indefenso**.',sencillo:'…ahora nadie cuida al alfil.'},
-    {jugada:'d8d4',di:'Txd4: perdiste el alfil. El caballo tenía una tarea y la abandonó.',sencillo:'La torre se lo comió. Por eso hay que mirar antes de mover.'}
+    {jugada:'f3g5',brilla:0,marcas:[['d4','indefensa']],di:'…el caballo ya no defiende al alfil: ahora está **indefenso**.',sencillo:'…ahora nadie cuida al alfil.'},
+    {jugada:'d8d4',brilla:1,di:'Txd4: perdiste el alfil. El caballo tenía una tarea y la abandonó.',sencillo:'La torre se lo comió. Por eso hay que mirar antes de mover.'}
   ],
   comprende:{di:'Antes de mover una pieza, pregúntate: ¿qué estaba protegiendo?, ¿quedará algo colgado?'},
   practica:{tipo:'casilla',fen:'3r2k1/5ppp/8/8/3B4/5N2/5PPP/6K1 w - - 0 1',casillas:['d4'],di:'Si el caballo de f3 se mueve, ¿qué pieza tuya queda indefensa y atacada? Tócala.',pista:'Mira qué está atacando la torre negra.',bien:'¡Bien! El alfil de d4 depende del caballo.'},
@@ -460,9 +460,9 @@ L['N1-025']={
   idea:'**Mate del loco** (2 jugadas): f3 y g4 abren la diagonal del rey. **Mate del pastor** (4 jugadas): dama y alfil atacan f7. Defiéndete desarrollando y protegiendo f7.',
   descubre:{fen:INICIAL,di:'¿Puede terminar una partida en solo dos jugadas? Míralo antes de que te pase.'},
   observa:[
-    {jugada:'f2f3',di:'1.f3…: un peón que no ayuda al desarrollo y abre la diagonal del rey.',sencillo:'Las blancas mueven un peón que destapa a su rey.'},
+    {jugada:'f2f3',brilla:0,di:'1.f3…: un peón que no ayuda al desarrollo y abre la diagonal del rey.',sencillo:'Las blancas mueven un peón que destapa a su rey.'},
     {jugada:'e7e5',di:'1…e5 abre la salida de la dama negra.',sencillo:'Las negras abren camino para su dama.'},
-    {jugada:'g2g4',flechas:[['d8','h4','mov']],di:'2.g4?? y la diagonal h4–e1 queda abierta…',sencillo:'Otro peón más… ¡y el rey queda totalmente descubierto!'},
+    {jugada:'g2g4',brilla:0,flechas:[['d8','h4','mov']],di:'2.g4?? y la diagonal h4–e1 queda abierta…',sencillo:'Otro peón más… ¡y el rey queda totalmente descubierto!'},
     {jugada:'d8h4',marcas:[['e1','jaque']],di:'2…Dh4#: **mate del loco**. El rey no puede escapar ni tapar la diagonal.',sencillo:'¡Mate en dos jugadas! Por eso no se juega f3 y g4 al empezar.'},
     {fen:'r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4',flechas:[['h5','f7','ataque'],['c4','f7','ataque']],marcas:[['f7','amenazada']],di:'El **mate del pastor**: tras 1.e4 e5 2.Ac4 Cc6 3.Dh5 Cf6??, la dama y el alfil atacan f7, que solo defiende el rey.',sencillo:'La dama y el alfil apuntan juntos a f7, el punto débil.'},
     {jugada:'h5f7',marcas:[['e8','jaque']],di:'4.Dxf7#: el rey no puede capturar la dama porque el alfil la protege.',sencillo:'Mate del pastor. La dama está protegida por el alfil.'}

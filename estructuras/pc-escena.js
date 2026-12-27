@@ -245,7 +245,7 @@ window.PCEscena=(function(){
 
   /* ---------- la escena completa ----------
      o: flechas, marcas, anima, velocidad, heroe (color de quien aprende), jugada (la que se acaba de hacer),
-        completar (añade solo lo que se deduce de la posición), nombradas (casillas que dice el texto), texto
+        completar (añade solo lo que se deduce de la posición), sinFoco (no apaga el tablero), nombradas (casillas que dice el texto), texto
      Devuelve lo que dura, en ms. */
   function limpiar(){
     vivas.forEach(a=>{try{a.cancel();}catch(e){}});vivas=[];relojes.forEach(clearTimeout);relojes=[];
@@ -307,7 +307,7 @@ window.PCEscena=(function(){
       if(an)t+=pausa;
     });
     M.filter(m=>!usadas.has(m)).forEach(m=>{const ms=marca(m,Object.assign({},B,{t:t}));if(an)t+=ms*(m[1]==='bloqueada'?.75:.9);});
-    if(an&&F.length+M.length&&!F.some(f=>f[2]==='cuadrado')&&involucradas.size<34)foco([...involucradas],t+900*k-(o.espera||0),Math.max(0,(o.espera||0)-150));
+    if(an&&F.length+M.length&&!F.some(f=>f[2]==='cuadrado')&&involucradas.size<34&&o.sinFoco!==true)foco([...involucradas],t+900*k-(o.espera||0),Math.max(0,(o.espera||0)-150));
     return an?t+300:0;
   }
   return {tocadas:()=>tocadas,pintar:pintar,limpiar:limpiar,cuadrado:cuadrado,capaSvg:capaSvg,cancelar(){vivas.forEach(a=>{try{a.finish();}catch(e){}});},CALMA:CALMA};

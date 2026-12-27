@@ -8,6 +8,7 @@
 .cine-sombra::before{content:'';width:62%;height:20%;margin-top:62%;border-radius:50%;background:radial-gradient(closest-side,rgba(10,14,30,.85),transparent)}
 .cine-sombra{z-index:7}
 .cine-estela,.cine-rayo,.cine-luz{position:absolute;inset:0;pointer-events:none}
+.cine-foco{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0}.cine-foco svg{position:absolute;inset:0;width:100%;height:100%}.cine-foco svg>rect{fill:#0B1030;opacity:.4}
 .cine-estela{z-index:6}.cine-rayo{z-index:21}
 .cine-estela svg,.cine-rayo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .cine-estela path{fill:none;stroke-linecap:round;stroke-dasharray:1 1}

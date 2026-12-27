@@ -1,6 +1,7 @@
 /* Chess de L · cambios de cada versión, de la más nueva a la más antigua.
    En cada versión nueva se agrega una entrada aquí y se repite en version.json («novedades»). */
 window.C17_CAMBIOS=[
+  {v:'2.1.4',f:'26 dic 2026',c:["Nueva intro animada en Partidas, Aperturas, Estructuras y Aprende Ajedrez", "Cada sección tiene la suya: duelo de jugadores, primeras jugadas o choque de peones", "Aprende Ajedrez ahora se aprende viendo: sin preguntas y con nuevas animaciones"]},
   {v:'2.1.3',f:'26 dic 2026',c:["Corrección de errores"]},
   {v:'2.1.2',f:'26 dic 2026',c:["Toca el lado derecho del tablero para avanzar una jugada y el lado izquierdo para retroceder", "Funciona en todos los apartados mientras miras jugadas; los botones de abajo del tablero siguen igual", "Para mover tú las piezas, resuelve un ejercicio o enciende Stockfish", "En computadora también puedes usar las flechas ← y → del teclado"]},
   {v:'2.1.1',f:'26 dic 2026',c:["El rey cae en el jaque mate, en todos los apartados", "Corrección de errores"]},
