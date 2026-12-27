@@ -147,8 +147,8 @@ const PT=(function(){
     clearMarks();state.sel=null;suelta=!!state.sinAnimacion&&boardEl.dataset.arrastre==='1';
     const corona=state.game.moves({square:from,verbose:true}).some(m=>m.to===to&&m.promotion);
     if(!corona){jugar(from,to);suelta=false;return;}
-    const c=state.game.turn(),op=$('promo-opts'),caja=$('promo-modal'),t0=Date.now();suelta=false;
-    op.querySelectorAll('button').forEach(b=>{b.innerHTML=PIECES[c+b.dataset.promo.toUpperCase()];b.style.background=c==='b'?'#e9e4d6':'';});
+    const c=state.game.turn(),caja=$('promo-modal'),t0=Date.now();suelta=false;
+    piezasCoronacion(c);
     caja.classList.add('open');
     caja.onclick=e=>{const b=e.target.closest('button[data-promo]');if(!b&&(e.target!==caja||Date.now()-t0<400))return;caja.classList.remove('open');caja.onclick=null;if(b)jugar(from,to,b.dataset.promo);};
   };

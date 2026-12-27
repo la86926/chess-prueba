@@ -20,9 +20,9 @@
 </script>
 <link rel="preload" href="pc-base.css?v=1" as="style">
 <link rel="preload" href="pc-posicional.css?v=1" as="style">
-<link rel="preload" href="pc-diseno.css?v=4" as="style">
+<link rel="preload" href="pc-diseno.css?v=6" as="style">
 <link rel="preload" href="pc-ajedrez.js?v=1" as="script">
-<link rel="preload" href="pc-tablero.js?v=11" as="script">
+<link rel="preload" href="pc-tablero.js?v=13" as="script">
 <link rel="preload" href="pc-sistema.js?v=2" as="script">
 <!-- la piel se pide desde el principio, en paralelo con la página -->
 <link rel="preload" href="c17/tokens.css?v=11" as="style">
@@ -46,7 +46,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="c17/apple-touch-icon.png">
 <link rel="stylesheet" href="pc-base.css?v=1">
 <link rel="stylesheet" href="pc-posicional.css?v=1">
-<link rel="stylesheet" href="pc-diseno.css?v=4">
+<link rel="stylesheet" href="pc-diseno.css?v=6">
 
 <style id="pc-android-bridge-style">
 .pc-io-bg{
@@ -362,11 +362,11 @@
 <div id="promo-modal" class="confirm-bg">
   <div class="confirm-box">
     <p>¿A qué pieza coronas?</p>
-    <div style="display:flex;gap:.5rem;justify-content:center" id="promo-opts">
-      <button class="btn" data-promo="q" style="width:4.8rem;height:4.8rem;padding:.25rem"></button>
-      <button class="btn" data-promo="r" style="width:4.8rem;height:4.8rem;padding:.25rem"></button>
-      <button class="btn" data-promo="b" style="width:4.8rem;height:4.8rem;padding:.25rem"></button>
-      <button class="btn" data-promo="n" style="width:4.8rem;height:4.8rem;padding:.25rem"></button>
+    <div id="promo-opts">
+      <button class="btn" data-promo="q"></button>
+      <button class="btn" data-promo="r"></button>
+      <button class="btn" data-promo="b"></button>
+      <button class="btn" data-promo="n"></button>
     </div>
   </div>
 </div>
@@ -451,7 +451,7 @@
 >
 
 <script src="pc-ajedrez.js?v=1"></script>
-<script src="pc-tablero.js?v=11"></script>
+<script src="pc-tablero.js?v=13"></script>
 <script src="pc-motor.js?v=1"></script>
 <script src="pc2-ejercicios.js?v=3"></script>
 <script>
