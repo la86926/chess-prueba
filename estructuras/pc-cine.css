@@ -34,12 +34,22 @@
 .cine-tajo,.cine-grieta{position:absolute;inset:0;pointer-events:none}.cine-tajo{z-index:26}.cine-grieta{z-index:1;opacity:0}
 .cine-tajo svg,.cine-grieta svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .cine-tajo path{fill:none;stroke-linecap:round;stroke-dasharray:1 1}
-.cine-tajo .a{stroke:#FF4A24;stroke-width:.34;opacity:.8}.cine-tajo .b{stroke:#fff;stroke-width:.1}
+.cine-tajo .a{stroke:#FF3A18;stroke-width:.42;opacity:.85}.cine-tajo .b{stroke:#fff;stroke-width:.13}
 .cine-grieta path{fill:none;stroke:rgba(16,14,24,.85);stroke-width:.032;stroke-linejoin:round;stroke-linecap:round}.cine-grieta .l{stroke:rgba(255,255,255,.75);stroke-width:.03;transform:translate(.025px,.03px)}
 .cine-destello{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at var(--x) var(--y),#fff 0,rgba(255,236,214,.92) 14%,rgba(255,110,60,.45) 34%,transparent 62%)}
-.cine-herido{filter:drop-shadow(0 0 7px rgba(255,86,44,.95))}
+.cine-herido{filter:drop-shadow(0 0 6px #FF562C)}
 .cine-remate .mate-badge{opacity:0!important}
 .cine-letrero.remate b{font-style:italic;font-weight:900;letter-spacing:-.02em}
 .cine-corriente{position:absolute;inset:0;width:100%;height:100%}
-.cine-autor{filter:drop-shadow(0 0 1.5px #DDF3FF) drop-shadow(0 0 8px rgba(92,200,255,.95))}
+.cine-autor{filter:drop-shadow(0 0 4px #9ADCFF)}
 .cine-estela.haz .a{stroke-width:.3;opacity:.6}
+.cine-pedazo{z-index:25;filter:drop-shadow(0 0 5px #FF8A4A)}
+.cine-fuego,.cine-anillo,.cine-humo{position:absolute;width:12.5%;height:12.5%;border-radius:50%;pointer-events:none;opacity:0}
+.cine-fuego{z-index:22;background:radial-gradient(closest-side,#fff 0,#FFE08A 18%,rgba(255,132,40,.95) 42%,rgba(214,40,14,.7) 66%,transparent)}
+.cine-anillo{z-index:22;border:2px solid #FFD9A8;box-shadow:0 0 12px #FF6A2C,inset 0 0 10px #FF6A2C}
+.cine-humo{z-index:21;background:radial-gradient(closest-side,rgba(52,42,46,.85),rgba(30,24,30,.45) 55%,transparent)}
+.cine-herida{position:absolute;inset:0;z-index:27;pointer-events:none;opacity:0}.cine-herida svg{position:absolute;inset:0;width:100%;height:100%}
+.cine-herida path{fill:none;stroke:#FFF0D0;stroke-width:.045;stroke-linecap:round;stroke-linejoin:round}.cine-herida .a{stroke:#FF4A1C;stroke-width:.14;opacity:.75}
+.cine-remate .sq .pc svg,.cine-remate .xp-pc svg{filter:none}
+.cine-ligera .cine-humo,.cine-ligera .cine-trozo.eco{display:none}.cine-ligera .cine-pedazo,.cine-ligera .cine-herido{filter:none}.cine-ligera .cine-onda,.cine-ligera .cine-anillo,.cine-ligera .cine-mota{box-shadow:none}
+.cine-pedazo,.cine-remate .cine-autor,.cine-remate .cine-herido{will-change:transform}

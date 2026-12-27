@@ -171,7 +171,7 @@ function verJugada(mv,paso){
   var final=state.game.in_checkmate()&&!/[kq]/.test(mv.flags);
   if(mv.captured&&!final)sndCapture();else sndMove();
   A.brillo=brilla(mv,paso);
-  if(final){caerRey(PCCine.RM.cae-430);var rm=PCCine.remate(mv);if(rm)return rm;}
+  if(final){caerRey(PCCine.RM.suelo-430);var rm=PCCine.remate(mv);if(rm)return rm;}
   var c=PCCine.mover(mv,{heroe:heroe(),brilla:A.brillo}),ms=c.ms;
   if(state.game.in_checkmate()){
     var k=PCCine.rey(state.game.turn());

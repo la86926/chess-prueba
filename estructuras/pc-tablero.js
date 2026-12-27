@@ -501,7 +501,7 @@ function onSolved(){
   marcarReyMate();
   /* si es mate, la fiesta espera a que caiga el rey */
   const papel=lastStreak>0 && (lastStreak+1)%10===0 ? 120 : 45,fiesta=()=>{sndSolved();lanzarConfeti(papel);};
-  if(state.game.in_checkmate()&&window.PCCine&&PCCine.vivo())setTimeout(fiesta,PCCine.RM.cae+150);else fiesta();
+  if(state.game.in_checkmate()&&window.PCCine&&PCCine.vivo())setTimeout(fiesta,PCCine.RM.suelo+100);else fiesta();
 
   const p=curr();
   actualizarDominioDelError(p.n);
@@ -685,7 +685,7 @@ function caerRey(espera){
     const nueva=!state.caida||state.caida.fen!==fen;
     if(!nueva&&state.remate&&cine.vivo())return;
     if(nueva||(state.remate&&ya-state.remate<cine.RM.fin-200)){const h=state.game.history({verbose:true});jugada=h[h.length-1]||null;if(jugada&&/[kq]/.test(jugada.flags))jugada=null;}
-    if(jugada){if(nueva){state.remate=ya;state.remateSuelto=!!state.soltada;state.caida={fen:fen,t:ya,espera:cine.RM.cae-REY_CAE};}lleva=ya-state.remate;}else if(nueva)state.remate=0;
+    if(jugada){if(nueva){state.remate=ya;state.remateSuelto=!!state.soltada;state.caida={fen:fen,t:ya,espera:cine.RM.suelo-REY_CAE};}lleva=ya-state.remate;}else if(nueva)state.remate=0;
   }
   if(espera!==undefined||!state.caida||state.caida.fen!==fen)state.caida={fen:fen,t:ya,espera:espera===undefined?(boardEl.querySelector('.pc-animada')?(state.mover?260:75):-45):espera};
   boardEl.querySelectorAll('.sq').forEach(c=>{
