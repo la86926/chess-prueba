@@ -73,7 +73,7 @@ Nxb5? | Si lo toman, el caballo de e5 se aparta con jaque. | e1e5
 Nxc6+ | Jaque de la torre, y el caballo ataca la dama: solo hay tiempo para una cosa. | e1e8 c6d8
 Be7
 Nxd8 | Dama ganada.`,z:'Si juegan Ae7, la partida sigue pareja.'},
-l:[['Defensa Berlinesa','e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6 Bxc6 dxc6 dxe5 Nf5 Qxd8+ Kxd8','Sin damas y muy sólida: el Muro de Berlín.'],['Variante del Cambio','e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O','Dobla los peones negros y busca un buen final.'],['Ataque Marshall','e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O c3 d5','Las negras dan un peón para atacar al rey.'],['Variante Abierta','e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4 d4 b5 Bb3 d5 dxe5 Be6','Piezas activas para los dos.']]},
+l:[['Defensa Berlinesa','e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6 Bxc6 dxc6 dxe5 Nf5 Qxd8+ Kxd8','Sin damas y muy sólida. Le dicen el Muro de Berlín.'],['Variante del Cambio','e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 O-O','Dobla los peones negros y busca un buen final.'],['Ataque Marshall','e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O c3 d5','Las negras dan un peón para atacar al rey.'],['Variante Abierta','e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4 d4 b5 Bb3 d5 dxe5 Be6','Piezas activas para los dos.']]},
 
 {id:'escocesa',t:'w',g:'Con 1.e4',n:'Apertura Escocesa',p:5,e:'Directa',q:1,i:'Abre el centro en la tercera jugada.',v:'P6tPEakm6FY',
 r:'Variante Mieses',m:`e4
@@ -92,7 +92,7 @@ Qe2 | Lo cuida, aunque estorbe al alfil de f1. | e2e5 !f1
 Nd5
 c4 | Vuelve a echar al caballo antes de que se instale. | c4d5`,
 o:[['Abrir líneas pronto para todas las piezas.','c1g5 f1b5 d1d4',7],['Ganar espacio con el peón de e5.','*e5 e5f6 e5d6']],
-f:[['Se aprende rápido: hay menos teoría que en la Española.','*d4 *e4',7],['El peón de e5 le quita casillas al rival.','e5f6 e5d6 !f6 !d6']],
+f:[['Se aprende rápido porque hay menos teoría que en la Española.','*d4 *e4',7],['El peón de e5 le quita casillas al rival.','e5f6 e5d6 !f6 !d6']],
 c:[['El peón de e5 puede quedar débil.','-e7e5 !e5'],['La dama en e2 encierra un rato al alfil.','!f1 !e2']],
 x:{n:'Un salto apurado',a:'e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6',i:'Cb5 amenaza c7 y tienta mucho.',m:`Nb5? | Ataca c7, pero deja de cuidar el centro. | b5c7 !e3
 Bxe3 | Cambia el alfil que tapaba al rey. | *e3
@@ -105,7 +105,7 @@ Kxf7
 Qd5+ | Ataca al rey y al alfil de c5 a la vez. | d5f7 d5c5
 Kf8
 Qxc5+ | Recupera la pieza, y el rey negro ya no puede enrocar. | !f8`,z:'Mejor para las negras: Cf6 en vez de comer en c3.'},
-l:[['Variante Clásica','e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6 c3 Nge7','Las negras presionan el caballo de d4.'],['Cuatro Caballos Escocesa','e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nc3 Bb4 Nxc6 bxc6 Bd3','Más tranquila y equilibrada.'],['Gambito Escocés','e4 e5 Nf3 Nc6 d4 exd4 Bc4','No recupera el peón: prefiere atacar f7.']]},
+l:[['Variante Clásica','e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5 Be3 Qf6 c3 Nge7','Las negras presionan el caballo de d4.'],['Cuatro Caballos Escocesa','e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nc3 Bb4 Nxc6 bxc6 Bd3','Más tranquila y equilibrada.'],['Gambito Escocés','e4 e5 Nf3 Nc6 d4 exd4 Bc4','No recupera el peón porque prefiere atacar f7.']]},
 
 {id:'cuatro-caballos',t:'w',g:'Con 1.e4',n:'Cuatro Caballos',p:6,e:'Segura',q:1,i:'Todos los caballos fuera antes que nada.',v:'qOgXB6mDPvQ',
 r:'Variante Española',m:`e4
@@ -122,8 +122,8 @@ d3 | Asegura e4 y abre paso al alfil. | d3e4 /c1g5
 d6 | También asegura e5. | d6e5
 Bg5 | Ata al caballo delante de la dama: amenaza saltar a d5. | g5f6 ~g5d8 >c3d5`,
 o:[['Sacar todo y enrocar antes de atacar.','*g1 *c3 *f3'],['Aprovechar la clavada con otro caballo.','g5f6 >c3d5']],
-f:[['Muy segura: ideal para empezar.','*g1 *f2 *e4'],['La clavada de g5 molesta mucho.','g5f6 !d8']],
-c:[['Es muy simétrica: las negras igualan con facilidad.','!c6 !f6 -b4c3'],['Pueden doblarte los peones de la columna c.','-b4c3 !c3']],
+f:[['Muy segura y buena para empezar.','*g1 *f2 *e4'],['La clavada de g5 molesta mucho.','g5f6 !d8']],
+c:[['Es muy simétrica y las negras igualan con facilidad.','!c6 !f6 -b4c3'],['Pueden doblarte los peones de la columna c.','-b4c3 !c3']],
 x:{n:'El tenedor del centro',a:'e4 e5 Nf3 Nc6 Nc3 Nf6',i:'Ac4 parece natural, pero permite un golpe.',m:`Bc4?! | Deja el alfil a tiro de un peón. | !c4 !e4
 Nxe4! | Dan el caballo un momento, porque ven lo que viene después. | >d7d5
 Nxe4
@@ -228,7 +228,7 @@ Bxd2+
 Nxd2 | Igualdad: quedó un final parejo.`,
 o:[['Entregar peones para abrir dos diagonales.','c4f7 b2g7',9],['Sacar todo y enrocar mientras el rival come.','>g1f3 >b1c3 b2g7',9]],
 f:[['Las negras no han sacado ninguna pieza.','!b8 !g8 !f8 !c8',9],['Es fácil de recordar y sorprende.','c4f7 b2g7',9]],
-c:[['Son dos peones menos: hay que atacar.','!c2 !a2',9],['Con d5 las negras se liberan.','-d7d5 !c4',9]],
+c:[['Son dos peones menos, así que hay que atacar.','!c2 !a2',9],['Con d5 las negras se liberan.','-d7d5 !c4',9]],
 x:{n:'Olvidar el alfil',a:'e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2 d5',i:'El peón de d5 ataca el alfil.',m:`e5?? | Avanzar deja el alfil perdido. | d5c4
 dxc4 | Y además abre la columna: se cambian las damas y no hay ataque. | d8d1
 Qxd8+
@@ -258,7 +258,7 @@ h6 | Pregunta al alfil y le da aire al rey. | h6g5 *h7
 Bh4
 b6 | El alfil encerrado saldrá por b7. | >c8b7`,
 o:[['Cambiar en d5 y quedarse con más centro.','c4d5 c3d5'],['Poner una torre en la columna c.','>a1c1 *c1']],
-f:[['Más espacio con muy poco riesgo.','*c4 *d4'],['Casi siempre recupera el peón: no es un gambito de verdad.','*c4',3]],
+f:[['Más espacio con muy poco riesgo.','*c4 *d4'],['Casi siempre recupera el peón, así que no es un gambito de verdad.','*c4',3]],
 c:[['Las negras son muy sólidas.','-e6d5 -f6d5'],['El punto b2 queda sin alfil.','!b2']],
 x:{n:'La clavada que no era',a:'d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 cxd5 exd5',i:'El caballo de f6 parece clavado. ¿Comer en d5?',m:`Nxd5?? | El caballo de f6 parece atado, así que d5 parece gratis. | ~g5d8
 Nxd5! | Se mueve igual: después hay un jaque que recupera la dama. | /f8b4
@@ -273,7 +273,7 @@ Qxf6
 Nxd5 | Gana el peón y ataca la dama y c7. | d5f6 d5c7
 Qd8
 Nc3 | Vuelve a casa con el peón en el bolsillo.`},
-l:[['Variante del Cambio','d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 c6 Bd3 O-O Qc2','Aclara el centro y ataca en el flanco de dama.'],['Contragambito Albin','d4 d5 c4 e5 dxe5 d4','Las negras dan un peón por espacio.'],['Variante Vienesa','d4 d5 c4 e6 Nf3 Nf6 Nc3 dxc4 e4 Bb4 Bg5','Agudo: todos los peones centrales chocan.']]},
+l:[['Variante del Cambio','d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5 Bg5 Be7 e3 c6 Bd3 O-O Qc2','Aclara el centro y ataca en el flanco de dama.'],['Contragambito Albin','d4 d5 c4 e5 dxe5 d4','Las negras dan un peón por espacio.'],['Variante Vienesa','d4 d5 c4 e6 Nf3 Nf6 Nc3 dxc4 e4 Bb4 Bg5','Es aguda, porque todos los peones centrales chocan.']]},
 
 {id:'londres',t:'w',g:'Con 1.d4',n:'Sistema Londres',p:3,e:'Sistema',q:1,i:'El mismo esquema contra casi todo.',v:'lvf0HZHf8wk',
 r:'Londres con c5',m:`d4
@@ -305,7 +305,7 @@ Qxa2
 Nc7+ | Rey y torre a la vez. | c7e8 c7a8
 Kd8
 Nxa8 | Torre ganada.`},
-l:[['Londres contra la India de Rey','d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 h3','Contra el esquema de India de Rey.'],['Sistema Rapport-Jobava','d4 d5 Nc3 Nf6 Bf4','Con el caballo en c3: más agresivo.'],['Londres Acelerado contra Db6','d4 d5 Bf4 c5 e3 Nc6 c3 Qb6 Qb3','La forma segura de cuidar b2.']]},
+l:[['Londres contra la India de Rey','d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 h3','Contra el esquema de India de Rey.'],['Sistema Rapport-Jobava','d4 d5 Nc3 Nf6 Bf4','Con el caballo en c3, más agresivo.'],['Londres Acelerado contra Db6','d4 d5 Bf4 c5 e3 Nc6 c3 Qb6 Qb3','La forma segura de cuidar b2.']]},
 
 {id:'catalana',t:'w',g:'Con 1.d4',n:'Apertura Catalana',p:5,e:'Posicional',q:3,i:'Un alfil en g2 que manda en toda la diagonal.',v:'Ge6ji3GCYSc',
 r:'Catalana Abierta, línea clásica',m:`d4
@@ -328,7 +328,7 @@ Qc2
 Bb7 | Oponen su alfil: era la mejor pieza blanca. | b7f3 ~b7g2`,
 o:[['Abrir la diagonal del alfil.','>f3e5 ~g2b7'],['Presionar la columna c.','c2c7 !c7']],
 f:[['El rey blanco está muy seguro.','*g1 *g2'],['La presión dura hasta el final de la partida.','c2c7']],
-c:[['El peón de c4 queda en el aire un rato.','!c4 -d5c4',11],['Exige paciencia: no hay ataque rápido.','']],
+c:[['El peón de c4 queda en el aire un rato.','!c4 -d5c4',11],['Exige paciencia porque no hay ataque rápido.','']],
 x:{n:'Comer y quedar clavado',a:'d4 Nf6 c4 e6 g3 c5 Nf3 cxd4 Nxd4 d5 Bg2 e5 Nf3 d4',i:'El peón de e5 está suelto.',m:`Nxe5?? | Toma un peón y no ve el jaque que viene. | /d8a5
 Qa5+ | Ataca al rey y al caballo a la vez. | a5e1 a5e5
 b4
@@ -358,7 +358,7 @@ Be7
 d3
 O-O | Es una Siciliana con los colores cambiados, y las blancas van una jugada adelante.`,
 o:[['Dominar la gran diagonal.','>f3d2 ~g2b7'],['Avanzar en el flanco de dama.','>a2a3 >b2b4 >a1b1']],
-f:[['Muy flexible: puede pasar a otras aperturas.','c4d5',1],['El alfil de g2 defiende y ataca.','*g1 *g2']],
+f:[['Muy flexible, puede pasar a otras aperturas.','c4d5',1],['El alfil de g2 defiende y ataca.','*g1 *g2']],
 c:[['Cede el centro al principio.','!d4 -c6d4 -e5d4'],['Hay que conocer muchos esquemas.','']],
 x:{n:'El caballo sin casa',a:'c4 e5 Nf3 e4',i:'El peón ataca el caballo. ¿Adónde va?',m:`Ne5?? | Se mete en territorio rival, sin vuelta atrás. | !e5
 d6 | Lo ataca, y ninguna casilla es segura. | d6e5
@@ -442,8 +442,8 @@ a3 | Obliga al alfil a decidir. | a3b4
 Bxc3+ | Da el alfil para estropear los peones blancos. | c3e1
 bxc3 | A cambio, las casillas oscuras negras quedan sin su alfil. | !d6 !g7
 Ne7 | Va a e7 porque f6 está cubierta. Luego irá a f5. | e5f6 >e7f5`,
-o:[['Atacar la base de la cadena: d4.','c5d4 >b8c6 !d4'],['Abrir el juego en el flanco de dama.','>d8a5 !c3 !a3'],['Romper también con f6.','>f7f6 !e5']],
-f:[['Un centro de roca.','*d5 *e6'],['El plan está claro: todo contra d4.','c5d4 !d4']],
+o:[['Atacar d4, la base de la cadena.','c5d4 >b8c6 !d4'],['Abrir el juego en el flanco de dama.','>d8a5 !c3 !a3'],['Romper también con f6.','>f7f6 !e5']],
+f:[['Un centro de roca.','*d5 *e6'],['El plan está claro, todo contra d4.','c5d4 !d4']],
 c:[['El alfil de c8 queda encerrado.','!c8 !e6'],['Menos espacio para tu rey.','-d1g4 !g7']],
 x:{n:'El peón de d4 con sorpresa',a:'e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Bd3 cxd4 cxd4',i:'Hay dos atacantes sobre d4 y un defensor. ¿Comer?',m:`Nxd4?? | Cuenta atacantes, pero no mira los jaques. | !e8
 Nxd4
@@ -455,7 +455,7 @@ k:{n:'La dama entra en b2',a:'e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Be2 cxd4 cxd4 Nh6
 Qxb2!! | No toma la pieza: ataca algo que vale más. | b2a1
 Be3? | Salva el alfil, y la torre se queda sin salida. | !a1
 Qxa1 | …y pierde la torre.`,z:'Mejor para las blancas: Cbd2 y devolver el alfil.'},
-l:[['Variante del Avance','e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6','Todo gira alrededor de d4.'],['Variante Tarrasch','e4 e6 d4 d5 Nd2 Nf6 e5 Nfd7','El caballo en d2 evita la clavada.'],['Variante Clásica','e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7','Las negras deshacen la clavada.'],['Variante del Cambio','e4 e6 d4 d5 exd5 exd5','Simétrica: el alfil de c8 queda libre.']]},
+l:[['Variante del Avance','e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6','Todo gira alrededor de d4.'],['Variante Tarrasch','e4 e6 d4 d5 Nd2 Nf6 e5 Nfd7','El caballo en d2 evita la clavada.'],['Variante Clásica','e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7','Las negras deshacen la clavada.'],['Variante del Cambio','e4 e6 d4 d5 exd5 exd5','Es simétrica y el alfil de c8 queda libre.']]},
 
 {id:'caro-kann',t:'b',g:'Contra 1.e4',n:'Defensa Caro-Kann',p:2,e:'Sólida',q:1,i:'Como la Francesa, pero sin encerrar el alfil.',v:'C0Voll2z-tM',
 r:'Avance, Botvinnik-Carls',m:`e4
@@ -476,7 +476,7 @@ Nbd2 | Apoya al caballo de f3, que estaba atado. | -d2f3
 Nxe5 | Ahora sí: recupera el peón y queda con dos peones en el centro. | *e5`,
 o:[['Golpear el centro ya en la tercera jugada.','c5d4 !d4',6],['Clavar el caballo que cuida el centro.','~g4d1 !f3',8],['Recuperar los peones de e5 y c5.','f8c5 *e5 !c5']],
 f:[['El alfil sale antes de cerrar con e6.','g4f3 *g4 *e6',8],['Tienes dos peones en el centro; las blancas, ninguno.','e6d5 *d5 *e6']],
-c:[['El peón de c gasta dos jugadas para llegar a c5.','>c7c6c5',6],['Las blancas pueden avanzar en el lado de la dama.','-b2b4'],['El rey sigue en el centro: cuidado con Da4+.','-d1a4 !e8']],
+c:[['El peón de c gasta dos jugadas para llegar a c5.','>c7c6c5',6],['Las blancas pueden avanzar en el lado de la dama.','-b2b4'],['El rey sigue en el centro, cuidado con Da4+.','-d1a4 !e8']],
 x:{n:'Tomar en e5 antes de tiempo',a:'e4 c6 d4 d5 e5 c5 Nf3 Bg4 dxc5 Nc6 c3 e6 Be3',i:'El peón de e5 parece libre. ¿Lo tomas ya?',m:`Nxe5?? | Todavía no: b5 está sin cuidar. | !b5
 Qa4+! | Jaque y ataque al alfil. Si tapan con Dd7, Ab5 gana la dama. | -a4e8 -a4g4
 Nc6 | Tapa el jaque, pero deja solo al alfil. | !g4
@@ -486,7 +486,7 @@ d4! | Ataca caballo y alfil a la vez: solo una podrá salvarse. | d4c3 d4e3
 Nxd4? | Si toman, el caballo deja de tapar a su dama. | !d1
 Bxd1 | Por eso estaba atado: cae la dama. | *d1
 Rxd1`,z:'Aunque no lo tomen, las blancas pierden una pieza.'},
-l:[['Avance, variante Short','e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 Nd7 O-O Ne7 Nbd2 h6 Nb3 g5','Gana espacio y prepara Cg6 contra e5.',{6:'La más jugada: el alfil sale antes de cerrar con e6. | f5c2 *e6',8:'Ahora sí: el alfil ya está fuera. | e6d5',10:'Mira a e5 y apoya el golpe c5. | d7e5 d7c5',12:'Deja libre el camino a g6. | >e7g6',14:'Le abre una casa al alfil en h7. | *h7',15:'Las blancas frenan c5. | -b3c5'}],['Avance Short con c5','e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Be3 cxd4 Nxd4 Ne7','Golpea el centro enseguida.'],['Avance, variante Tal: trampa','e4 c6 d4 d5 e5 Bf5 h4 e6 g4 Be4 f3 Bg6 h5','¡Cuidado! Con e6 el alfil queda atrapado. Mejor es h5.'],['Variante Clásica','e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7','El alfil sale con ganancia de tiempo y se guarda en h7.'],['Variante del Cambio','e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6','Juego simple y parejo.'],['Ataque Panov','e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3','Las blancas buscan piezas activas.'],['Variante Fantasía: truco','e4 c6 d4 d5 f3 dxe4 fxe4 e5 dxe5 Qh4+ g3 Qxe4+ Qe2 Qxh1','Si toman en e5, la dama entra con jaque y gana la torre.'],['Variante Karpov: trampa de mate','e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6 Nd6#','¡Cuidado! El peón de e7 está clavado y es mate.']]},
+l:[['Avance, variante Short','e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 Nd7 O-O Ne7 Nbd2 h6 Nb3 g5','Gana espacio y prepara Cg6 contra e5.',{6:'Es la más jugada. El alfil sale antes de cerrar con e6. | f5c2 *e6',8:'Ahora sí, con el alfil ya fuera. | e6d5',10:'Mira a e5 y apoya el golpe c5. | d7e5 d7c5',12:'Deja libre el camino a g6. | >e7g6',14:'Le abre una casa al alfil en h7. | *h7',15:'Las blancas frenan c5. | -b3c5'}],['Avance Short con c5','e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Be3 cxd4 Nxd4 Ne7','Golpea el centro enseguida.'],['Avance, variante Tal: trampa','e4 c6 d4 d5 e5 Bf5 h4 e6 g4 Be4 f3 Bg6 h5','¡Cuidado! Con e6 el alfil queda atrapado. Mejor es h5.'],['Variante Clásica','e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 h4 h6 Nf3 Nd7','El alfil sale con ganancia de tiempo y se guarda en h7.'],['Variante del Cambio','e4 c6 d4 d5 exd5 cxd5 Bd3 Nc6 c3 Nf6','Juego simple y parejo.'],['Ataque Panov','e4 c6 d4 d5 exd5 cxd5 c4 Nf6 Nc3','Las blancas buscan piezas activas.'],['Variante Fantasía: truco','e4 c6 d4 d5 f3 dxe4 fxe4 e5 dxe5 Qh4+ g3 Qxe4+ Qe2 Qxh1','Si toman en e5, la dama entra con jaque y gana la torre.'],['Variante Karpov: trampa de mate','e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7 Qe2 Ngf6 Nd6#','¡Cuidado! El peón de e7 está clavado y es mate.']]},
 
 {id:'escandinava',t:'b',g:'Contra 1.e4',n:'Defensa Escandinava',p:2,e:'Directa',q:1,i:'Ataca e4 en la primera jugada.',v:'U6ykjD2-g5E',
 r:'Variante Mieses',m:`e4
@@ -518,7 +518,7 @@ Kd1
 Nxa1 | Torre ganada.`,z:'Mejor para las blancas: a3.'},
 l:[['Defensa Gubinsky-Melts (Dd6)','e4 d5 exd5 Qxd5 Nc3 Qd6 d4 Nf6','La dama se queda más cerca del centro.'],['Variante Valenciana (Dd8)','e4 d5 exd5 Qxd5 Nc3 Qd8','La retirada más prudente.'],['Escandinava Moderna, Marshall','e4 d5 exd5 Nf6 d4 Nxd5','Recupera el peón con el caballo.'],['Gambito Islandés','e4 d5 exd5 Nf6 c4 e6','Da un peón por rapidez.']]},
 
-{id:'petrov',t:'b',g:'Contra 1.e4',n:'Defensa Petrov',p:4,e:'Sólida',q:2,i:'No defiende e5: ataca e4.',v:'q90ZvU_JeOw',
+{id:'petrov',t:'b',g:'Contra 1.e4',n:'Defensa Petrov',p:4,e:'Sólida',q:2,i:'No defiende e5 y ataca e4.',v:'q90ZvU_JeOw',
 r:'Ataque Clásico, Mason-Showalter',m:`e4
 e5
 Nf3
@@ -575,9 +575,9 @@ Nxa8
 Qxg2 | Ataca la otra torre. | g2h1
 Rf1
 exd4 | Abre el centro: ahora el rey sin casa es el blanco. | d4c3 !e1`},
-l:[['Variante del Cambio','e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3 Be7','Cede el centro y juega contra e4.'],['Variante Larsen','e4 e5 Nf3 d6 d4 exd4 Nxd4 g6','El alfil va a g7.'],['Contraataque Philidor','e4 e5 Nf3 d6 d4 f5','Muy arriesgado: ataca todo el centro.']]},
+l:[['Variante del Cambio','e4 e5 Nf3 d6 d4 exd4 Nxd4 Nf6 Nc3 Be7','Cede el centro y juega contra e4.'],['Variante Larsen','e4 e5 Nf3 d6 d4 exd4 Nxd4 g6','El alfil va a g7.'],['Contraataque Philidor','e4 e5 Nf3 d6 d4 f5','Muy arriesgado, porque ataca todo el centro.']]},
 
-{id:'dos-caballos',t:'b',g:'Contra 1.e4',n:'Defensa de los Dos Caballos',p:6,e:'Combativa',q:2,i:'Contra la Italiana: ataca e4 y acepta el reto.',v:'OZIHQN6CVLk',
+{id:'dos-caballos',t:'b',g:'Contra 1.e4',n:'Defensa de los Dos Caballos',p:6,e:'Combativa',q:2,i:'Contra la Italiana, ataca e4 y acepta el reto.',v:'OZIHQN6CVLk',
 r:'Defensa Polerio, variante Suhle',m:`e4
 e5
 Nf3
@@ -598,14 +598,14 @@ Nf3
 e4 | Y otra vez: cada jugada negra gana un tiempo. | e4f3`,
 o:[['Ganar tiempos atacando las piezas blancas.','e4f3 >f8d6'],['Enrocar y lanzar todo contra el rey.','>c8g4 >f8d6 !h2']],
 f:[['Piezas más activas que las blancas.','c8g4 f8d6 a5c4'],['El peón de e4 molesta mucho.','e4f3 *e4']],
-c:[['Falta un peón: hay que mantener la iniciativa.','!c6 !a7'],['El caballo de a5 está en el borde.','!a5']],
+c:[['Falta un peón y hay que mantener la iniciativa.','!c6 !a7'],['El caballo de a5 está en el borde.','!a5']],
 x:{n:'El hígado frito',a:'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5',i:'¿Recuperar el peón con el caballo?',m:`Nxd5? | Recupera el peón, pero f7 sigue siendo débil. | !f7
 Nxf7! | Entrega el caballo para sacar al rey al centro. | f7d8 f7h8
 Kxf7
 Qf3+ | Ataca al rey y al caballo. | f3f7 f3d5
 Ke6 | Solo el rey puede cuidar d5: por eso sale. | e6d5
 Nc3 | Otra pieza contra d5, que está clavado. | c3d5 c4d5`,z:'Mejor: Ca5, atacando el alfil.'},
-k:{n:'El contraataque Traxler',a:'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5 Nxf7',i:'Las negras no defienden f7: atacan f2.',m:`Bxf2+!! | No defiende nada: saca al rey blanco también. | f2e1
+k:{n:'El contraataque Traxler',a:'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5 Nxf7',i:'Las negras no defienden f7, atacan f2.',m:`Bxf2+!! | No defiende nada: saca al rey blanco también. | f2e1
 Kxf2
 Nxe4+ | Otro jaque, y la dama ya puede entrar por h4. | e4f2 /d8h4
 Kg1
@@ -613,7 +613,7 @@ Qh4 | Amenaza mate en f2. | h4f2 e4f2
 g3
 Nxg3 | Abre lo que quedaba del enroque. | h4g3
 hxg3
-Qxg3+ | Como mínimo hay jaque continuo. | g3g1`,z:'Es arriesgado: con Rf1 las blancas resisten mejor.'},
+Qxg3+ | Como mínimo hay jaque continuo. | g3g1`,z:'Es arriesgado, porque con Rf1 las blancas resisten mejor.'},
 l:[['Gambito Escocés','e4 e5 Nf3 Nc6 Bc4 Nf6 d4 exd4 O-O Nxe4 Re1 d5','Las blancas abren el centro.'],['Variante Moderna con d3','e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Be7 O-O O-O','Se parece a la Italiana lenta.'],['Variante Fritz','e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nd4','El caballo salta al centro.']]},
 
 {id:'pirc',t:'b',g:'Contra 1.e4',n:'Defensa Pirc',p:6,e:'Flexible',q:2,i:'Deja el centro a las blancas para atacarlo después.',v:'phAkJ5fOfDg',
@@ -887,7 +887,7 @@ d5 | Cierra y gana espacio. | d5c6
 Ne7 | Va al flanco de rey, donde apoyará f5. | e7f5`,
 o:[['Romper con f5 y atacar al rey.','>f6d7 >f7f5 !e4'],['Lanzar los peones contra el enroque.','>f7f5f4 >g6g5g4']],
 f:[['Ataques muy peligrosos.','>f7f5f4 !g1'],['Un plan claro cuando el centro se cierra.','*e5 *d6 >f7f5']],
-c:[['Las blancas son más rápidas en el flanco de dama.','->b2b4 ->c4c5 !d6'],['Menos espacio: no conviene cambiar el alfil de g7.','!g7']],
+c:[['Las blancas son más rápidas en el flanco de dama.','->b2b4 ->c4c5 !d6'],['Tiene menos espacio y no conviene cambiar el alfil de g7.','!g7']],
 x:{n:'e5 con el alfil en g5',a:'d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Be2 O-O Bg5',i:'La jugada temática… en mal momento.',m:`e5? | La jugada de siempre, en mal momento: el caballo de f6 está atado. | g5f6 !f6
 dxe5
 dxe5
@@ -959,5 +959,5 @@ Qe5? | Ataca la torre, pero la dama queda sola en el centro. | e5h8 !e5
 Nf6 | Tapa y cuida e4. | f6e4
 Nc3
 Nc6! | La echa: las negras sacan piezas mientras la dama huye. | c6e5`,z:'Mejor para las blancas: Cc3.'},
-l:[['Muro de Piedra','d4 f5 g3 Nf6 Bg2 e6 Nf3 d5 O-O Bd6 c4 c6','Peones en f5, e6, d5 y c6: controla e4.'],['Variante Leningrado','d4 f5 g3 Nf6 Bg2 g6 Nf3 Bg7 O-O O-O','Mezcla con la India de Rey.'],['Gambito Staunton','d4 f5 e4 fxe4 Nc3 Nf6 Bg5','Las blancas dan un peón para atacar pronto.']]}
+l:[['Muro de Piedra','d4 f5 g3 Nf6 Bg2 e6 Nf3 d5 O-O Bd6 c4 c6','Los peones de f5, e6, d5 y c6 controlan e4.'],['Variante Leningrado','d4 f5 g3 Nf6 Bg2 g6 Nf3 Bg7 O-O O-O','Mezcla con la India de Rey.'],['Gambito Staunton','d4 f5 e4 fxe4 Nc3 Nf6 Bg5','Las blancas dan un peón para atacar pronto.']]}
 ];

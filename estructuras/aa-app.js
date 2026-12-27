@@ -167,12 +167,14 @@ function verJugada(mv,paso){
   A.capa={flechas:[],marcas:[]};state.sinAnimacion=true;
   try{renderBoard();renderMoves();}finally{state.sinAnimacion=false;}
   if(!mv)return 0;
-  if(mv.captured)sndCapture();else sndMove();
+  var final=state.game.in_checkmate()&&!/[kq]/.test(mv.flags);
+  if(mv.captured&&!final)sndCapture();else sndMove();
   A.brillo=brilla(mv,paso);
+  if(final){caerRey(1290);var rm=PCCine.remate(mv,{heroe:heroe()});if(rm)return rm;}
   var c=PCCine.mover(mv,{heroe:heroe(),brilla:A.brillo}),ms=c.ms;
   if(state.game.in_checkmate()){
     var k=PCCine.rey(state.game.turn());
-    caerRey(Math.max(0,c.golpe-30));ms=PCCine.mate(k,[mv.to],c.golpe)||ms;
+    caerRey(Math.max(0,c.golpe-30));ms=PCCine.mate(k,PCCine.jaques(k),c.golpe)||ms;
   }else if(state.game.in_stalemate())ms=PCCine.letrero('AHOGADO',{t:ms,ms:1500,sub:'Tablas'})||ms;
   return ms;
 }

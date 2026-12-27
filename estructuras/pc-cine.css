@@ -26,3 +26,15 @@
 .cine-letrero small{font-size:3.9cqw;font-weight:620;opacity:.82}
 .cine-letrero.oro b{color:#FFD35A;letter-spacing:.02em;text-shadow:0 0 22px rgba(242,182,50,.55)}
 .cine-letrero.verde b{color:#7FF0D2}
+
+/* remate (la jugada de mate) */
+.cine-noche{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--x) var(--y),rgba(196,38,16,.62) 0,rgba(70,10,14,.86) 17%,rgba(7,5,14,.95) 42%)}
+.cine-tajo,.cine-grieta{position:absolute;inset:0;pointer-events:none}.cine-tajo{z-index:26}.cine-grieta{z-index:1;opacity:0}
+.cine-tajo svg,.cine-grieta svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cine-tajo path{fill:none;stroke-linecap:round;stroke-dasharray:1 1}
+.cine-tajo .a{stroke:#FF4A24;stroke-width:.34;opacity:.8}.cine-tajo .b{stroke:#fff;stroke-width:.1}
+.cine-grieta path{fill:none;stroke:rgba(16,14,24,.85);stroke-width:.032;stroke-linejoin:round;stroke-linecap:round}.cine-grieta .l{stroke:rgba(255,255,255,.75);stroke-width:.03;transform:translate(.025px,.03px)}
+.cine-destello{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at var(--x) var(--y),#fff 0,rgba(255,236,214,.92) 14%,rgba(255,110,60,.45) 34%,transparent 62%)}
+.cine-herido{filter:drop-shadow(0 0 7px rgba(255,86,44,.95))}
+.cine-remate .mate-badge{opacity:0!important}
+.cine-letrero.remate b{font-style:italic;font-weight:900;letter-spacing:-.02em}

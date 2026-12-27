@@ -703,7 +703,7 @@ function pintarMiId(){
   if(currentCode){
     const etiqueta={ok:'Sincronizado · se actualiza solo en tus dispositivos',busy:statusText||'Conectando…',error:statusText||'Sin conexión: guardado en este dispositivo',off:''}[statusState]||statusText;
     cuenta.innerHTML=`<div class="mi-id-usuario"><span class="mi-id-punto ${statusState}"></span><div><small class="mi-id-etq">Tu ID</small><strong>${escapeHtml(currentCode)}</strong><small>${escapeHtml(etiqueta)}</small></div></div>
-      <div class="mi-id-acciones dos"><button type="button" class="mi-id-btn" data-id-accion="cambiar">${ICON_EDITAR}Cambiar ID</button><button type="button" class="mi-id-btn" data-id-accion="salir">${ICON_SALIR}Salir</button></div>`;
+      <div class="mi-id-acciones dos"><button type="button" class="mi-id-btn" data-id-accion="cambiar">${ICON_EDITAR}Cambiar ID</button><button type="button" class="mi-id-btn" data-id-accion="salir">${ICON_SALIR}Cerrar Sesión</button></div>`;
   }else if(!cuenta.querySelector('form')){
     cuenta.innerHTML=`<form class="mi-id-form" autocomplete="off"><label for="mi-id-input">Escribe tu ID para ver tu avance en cualquier dispositivo. ¿Primera vez? Toca <b>Crear</b>.</label>
       <input class="mi-id-input" id="mi-id-input" maxlength="32" placeholder="Tu ID" autocapitalize="off" autocomplete="off" spellcheck="false">

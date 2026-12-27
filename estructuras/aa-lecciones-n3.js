@@ -535,14 +535,14 @@ L['N3-010']={
   observa:[
     {flechas:[['g2','f3','ataque'],['e4','d6','ataque']],marcas:[['d6','amenazada']],di:'Puedes recuperar el alfil con gxf3… pero tu caballo ataca la dama de d6.',sencillo:'Antes de recapturar, mira la dama negra.'},
     {jugada:'e4d6',di:'Cxd6: primero la dama.',sencillo:'El caballo se come la dama.'},
-    {jugada:'f8d8',di:'…Tfd8',sencillo:'Las negras atacan el caballo.'},
-    {jugada:'b3f3',di:'Dxf3: y ahora también recuperas el alfil.',sencillo:'Y después recuperas el alfil.'}
+    {jugada:'f3c6',di:'…Ac6: las negras salvan el alfil…',sencillo:'El alfil se escapa.'},
+    {marcas:[['d6','clave']],di:'…pero las blancas ganaron la dama (9) por un caballo (3). Con gxf3 solo habrían recuperado una pieza.',sencillo:'Da igual: la dama vale mucho más.'}
   ],
   comprende:{di:'Antes de una jugada «obligada», pregúntate si hay otra más fuerte que puedas hacer primero.'},
   practica:{fen:'rn3rk1/pp3ppp/3q4/8/4N3/1Q3b2/PP3PPP/R4RK1 w - - 0 1',linea:['e4d6'],
     di:'Las negras te comieron un caballo. Busca algo mejor que recapturar.',pistas:['Mira qué ataca tu caballo de e4.'],
     mal:{'g2f3':'Recapturar está bien, pero antes podías ganar la dama.','b3f3':'Recapturar está bien, pero antes podías ganar la dama.'},
-    bien:'¡Bien! Primero la dama; el alfil lo recuperas después.'},
+    bien:'¡Bien! Primero la dama, que vale mucho más que el alfil.'},
   hazlo:{fen:'r4rk1/pp3ppp/1q3B2/4n3/8/3Q4/PP3PPP/RN3RK1 b - - 0 1',linea:['e5d3'],
     di:'Juegas con negras. Te comieron un caballo. Busca algo mejor que recapturar.',pistas:['Mira qué ataca tu caballo de e5.'],
     mal:{'g7f6':'Recapturar está bien, pero antes podías ganar la dama.','b6f6':'Recapturar está bien, pero antes podías ganar la dama.'},

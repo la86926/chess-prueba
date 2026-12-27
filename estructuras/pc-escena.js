@@ -83,8 +83,8 @@ window.PCEscena=(function(){
       /* chispa que va por delante del trazo */
       viaja(nodo(alto,'circle',{r:.1,fill:'#fff',class:'es-chispa'}),p,o.t,ms);
       /* al llegar, un impacto */
-      const c=centro(b),im=nodo(alto,'circle',{cx:c[0],cy:c[1],r:.42,fill:'none',style:'stroke:'+color,'stroke-width':.07});im.style.transformBox='fill-box';im.style.transformOrigin='center';
-      anima(im,[{opacity:.95,transform:'scale(.35)'},{opacity:0,transform:'scale(1.7)'}],{delay:o.t+ms-40,duration:480,easing:'ease-out',fill:'both'});
+      const c=centro(b),im=nodo(alto,'circle',{cx:c[0],cy:c[1],r:.42,fill:'none',style:'stroke:'+color,'stroke-width':.07});im.style.transformBox='fill-box';im.style.transformOrigin='center';im.style.opacity=0;
+      anima(im,[{opacity:.95,transform:'scale(.35)'},{opacity:0,transform:'scale(1.7)'}],{delay:o.t+ms-40,duration:480,easing:'ease-out',fill:'forwards'});
     }
     return {t:o.t+ms,g:g,h:h,p:p};
   }
@@ -310,5 +310,5 @@ window.PCEscena=(function(){
     if(an&&F.length+M.length&&!F.some(f=>f[2]==='cuadrado')&&involucradas.size<34&&o.sinFoco!==true)foco([...involucradas],t+900*k-(o.espera||0),Math.max(0,(o.espera||0)-150));
     return an?t+300:0;
   }
-  return {tocadas:()=>tocadas,pintar:pintar,limpiar:limpiar,cuadrado:cuadrado,capaSvg:capaSvg,cancelar(){vivas.forEach(a=>{try{a.finish();}catch(e){}});},CALMA:CALMA};
+  return {atacantes:atacantes,tocadas:()=>tocadas,pintar:pintar,limpiar:limpiar,cuadrado:cuadrado,capaSvg:capaSvg,cancelar(){vivas.forEach(a=>{try{a.finish();}catch(e){}});},CALMA:CALMA};
 })();

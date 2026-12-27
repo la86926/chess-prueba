@@ -110,16 +110,16 @@ L['N1-005']={
 L['N1-006']={
   objetivo:'Vas a aprender una captura especial que solo pueden hacer los peones.',
   idea:'Si un peón avanza **dos casillas** y queda al lado de un peón rival, este puede capturarlo **al paso**, como si hubiera avanzado una. Solo en la jugada siguiente.',
-  descubre:{fen:'k7/3p4/8/4P3/8/8/8/K7 b - - 0 1',orient:'w',di:'El peón negro de d7 puede avanzar dos casillas y quedar al lado del peón blanco. ¿Se salvará de ser capturado?'},
+  descubre:{fen:'8/3p4/8/4P3/8/8/8/K6k b - - 0 1',orient:'w',di:'El peón negro de d7 puede avanzar dos casillas y quedar al lado del peón blanco. ¿Se salvará de ser capturado?'},
   observa:[
     {jugada:'d7d5',marcas:[['d5','clave']],di:'Las negras avanzan dos casillas: **d5**. Parece que el peón pasó de largo.',sencillo:'El peón negro dio un salto doble y quedó al lado del peón blanco.'},
     {flechas:[['e5','d6','mov']],marcas:[['d6','clave']],di:'Pero el peón de e5 puede capturarlo **al paso**: avanza en diagonal a **d6**, la casilla que el peón negro saltó.',sencillo:'El peón blanco lo captura como si el negro hubiera avanzado solo una casilla.'},
     {jugada:'e5d6',di:'El peón negro desaparece de d5. Se escribe **exd6 a.p.**',sencillo:'¡Capturado! El peón blanco quedó en d6 y el negro salió del tablero.'}
   ],
   comprende:{di:'La captura al paso solo la hace un peón contra otro peón que acaba de avanzar dos casillas, y solo en la jugada inmediatamente siguiente.'},
-  practica:{fen:'k7/8/8/3pP3/8/8/8/K7 w - d6 0 1',linea:['e5d6'],regla:true,di:'El peón negro acaba de jugar d7-d5. Captúralo al paso.',pistas:['Tu peón de e5 se mueve en diagonal a la casilla que el peón negro saltó.','Lleva el peón de e5 a d6.'],bien:'¡Muy bien! exd6 a.p.'},
+  practica:{fen:'8/8/8/3pP3/8/8/8/K6k w - d6 0 1',linea:['e5d6'],regla:true,di:'El peón negro acaba de jugar d7-d5. Captúralo al paso.',pistas:['Tu peón de e5 se mueve en diagonal a la casilla que el peón negro saltó.','Lleva el peón de e5 a d6.'],bien:'¡Muy bien! exd6 a.p.'},
   hazlo:{fen:'k7/8/8/8/5Pp1/8/8/K7 b - f3 0 1',linea:['g4f3'],regla:true,di:'El peón blanco acaba de jugar f2-f4. Captúralo al paso.',pistas:['Para las negras, el peón captura hacia abajo en diagonal.'],bien:'¡Correcto! gxf3 a.p.'},
-  comprueba:{fen:'k7/3p4/8/8/4P3/8/8/K7 w - - 0 1',linea:['e4e5','d7d5','e5d6'],regla:true,
+  comprueba:{fen:'8/3p4/8/8/4P3/8/8/K6k w - - 0 1',linea:['e4e5','d7d5','e5d6'],regla:true,
     di:'Avanza tu peón a **e5**. Si el peón negro salta dos casillas a tu lado, captúralo al paso **en ese momento**.',pistas:['Primero, el peón de e4 a e5.','El peón negro saltó la casilla d6: captura en diagonal hacia d6.'],bien:'¡Exacto! Lo capturaste al paso a tiempo: una jugada después ya no se puede.'}
 };
 
@@ -133,8 +133,8 @@ L['N1-007']={
     {jugada:'e1d2',di:'El rey quedó a salvo en d2.',sencillo:'Listo, el rey ya no está en jaque.'},
     {fen:'4k3/8/8/8/8/4r3/3B4/4K3 w - - 0 1',flechas:[['d2','e3','ataque']],marcas:[['e1','jaque']],di:'2. **Capturar** la pieza que da jaque: el alfil de d2 puede comerse la torre.',sencillo:'La segunda salida: eliminar a quien da el jaque.'},
     {jugada:'d2e3',di:'Axe3: la torre desapareció y el jaque también.',sencillo:'Sin torre, no hay jaque.'},
-    {fen:'4k3/8/8/8/4r3/8/8/3NK3 w - - 0 1',flechas:[['d1','e3','mov']],marcas:[['e1','jaque']],di:'3. **Interponer** una pieza entre el rey y el atacante: el caballo puede ponerse en e3.',sencillo:'La tercera salida: poner una pieza en medio, como un escudo.'},
-    {jugada:'d1e3',di:'Ce3 tapa la línea de la torre. El jaque quedó bloqueado.',sencillo:'El caballo hace de escudo y el rey está protegido.'}
+    {fen:'4k3/8/8/8/4r3/8/5P2/3NK3 w - - 0 1',flechas:[['d1','e3','mov']],marcas:[['e1','jaque']],di:'3. **Interponer** una pieza entre el rey y el atacante: el caballo puede ponerse en e3.',sencillo:'La tercera salida: poner una pieza en medio, como un escudo.'},
+    {jugada:'d1e3',di:'Ce3 tapa la línea de la torre y el peón de f2 defiende al caballo. El jaque quedó bloqueado.',sencillo:'El caballo hace de escudo y el rey está protegido.'}
   ],
   comprende:{di:'Mover, capturar o interponer. Antes de elegir, pregúntate cuál de las tres conviene más: capturar suele ganar material.'},
   practica:{fen:'6k1/5ppp/8/8/8/5n2/3Q1PPP/6K1 w - - 0 1',linea:['g2f3'],di:'El caballo negro da jaque y además ataca a tu dama. ¿Cuál es la mejor salida?',
@@ -304,7 +304,7 @@ L['N1-016']={
     {jugada:'c3e4',di:'Ce4: el caballo quedó a salvo.',sencillo:'El caballo saltó a e4 y ya nadie lo ataca.'},
     {fen:'r5k1/5ppp/8/8/1b6/P4N2/5PPP/4R1K1 w - - 0 1',flechas:[['b4','e1','amenaza'],['a3','b4','ataque']],marcas:[['e1','amenazada']],di:'2) **Capturar al atacante**: aquí el peón de a3 puede comerse al alfil que ataca tu torre.',sencillo:'Otra idea: eliminar a quien te ataca.'},
     {jugada:'a3b4',di:'axb4: se acabó la amenaza y ganaste un alfil.',sencillo:'¡Y encima ganaste una pieza!'},
-    {fen:'4r1k1/5ppp/8/8/8/8/3B1PPP/4R1K1 w - - 0 1',flechas:[['e8','e1','amenaza'],['d2','e3','mov']],marcas:[['e1','amenazada']],di:'3) **Defenderla** o 4) **interponer** una pieza: aquí el alfil se coloca en e3 y tapa la línea de la torre.',sencillo:'También puedes tapar el camino del atacante o proteger tu pieza.'}
+    {fen:'r5k1/5ppp/8/8/1b6/8/1PP2PPP/4R1K1 w - - 0 1',flechas:[['b4','e1','amenaza'],['c2','c3','mov']],marcas:[['e1','amenazada']],di:'3) **Defenderla** o 4) **interponer** una pieza: aquí el peón avanza a c3, tapa la diagonal del alfil y además lo ataca.',sencillo:'También puedes tapar el camino del atacante o proteger tu pieza.'}
   ],
   comprende:{di:'Huir, capturar al atacante, defender o interponer. Si puedes capturar al atacante ganando material, suele ser lo mejor.'},
   practica:{fen:'6k1/5ppp/8/8/3p4/2N5/5PPP/6K1 w - - 0 1',linea:['c3e4'],acepta:{0:['c3d5','c3b5','c3a4','c3a2','c3b1','c3d1','c3e2']},di:'Pon a salvo el caballo.',

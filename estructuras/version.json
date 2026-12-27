@@ -1,8 +1,6 @@
 {
-  "v": "2.1.4",
+  "v": "2.1.5",
   "novedades": [
-    "Nueva intro animada en Partidas, Aperturas, Estructuras y Aprende Ajedrez",
-    "Cada sección tiene la suya: duelo de jugadores, primeras jugadas o choque de peones",
-    "Aprende Ajedrez ahora se aprende viendo: sin preguntas y con nuevas animaciones"
+    "Corrección de errores"
   ]
 }

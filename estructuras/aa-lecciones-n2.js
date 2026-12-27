@@ -280,12 +280,12 @@ L['N2-014']={
   tactica:true, motivo:'Ataque descubierto',
   objetivo:'Vas a aprender a mover una pieza para que ataque otra que estaba detrás.',
   idea:'En un **ataque descubierto**, una pieza se aparta de una línea y **destapa** el ataque de otra pieza. Si la que se mueve también amenaza algo (mejor, un jaque), hay dos amenazas.',
-  descubre:{fen:'3q2k1/5ppp/8/3N4/8/8/5PPP/3R2K1 w - - 0 1',di:'El caballo de d5 tapa la columna d. Si se mueve, la torre de d1 atacará a la dama. ¿Adónde conviene llevarlo?'},
+  descubre:{fen:'3q4/pp3pkp/8/8/3N4/8/PP3PPP/3R2K1 w - - 0 1',di:'El caballo de d4 tapa la columna d. Si se mueve, la torre de d1 atacará a la dama. ¿Adónde conviene llevarlo?'},
   observa:[
-    {flechas:[['d1','d8','linea']],marcas:[['d5','clave']],di:'La torre de d1 apunta a la dama de d8, pero el caballo blanco está en medio.',sencillo:'El caballo tapa a la torre.'},
-    {jugada:'d5e7',flechas:[['d1','d8','ataque'],['e7','g8','ataque']],marcas:[['g8','jaque'],['d8','amenazada']],di:'Ce7+: el caballo se aparta **dando jaque**, y la torre ataca a la dama. Es un **ataque descubierto**.',sencillo:'El caballo da jaque y destapa a la torre.'},
-    {jugada:'g8h8',di:'…Rh8: las negras deben atender el jaque.',sencillo:'El rey se aparta.'},
-    {jugada:'d1d8',di:'Txd8: la torre captura la dama y, con el caballo vigilando g8, ¡es mate!',sencillo:'¡La torre se come la dama y es mate!'}
+    {flechas:[['d1','d8','linea']],marcas:[['d4','clave']],di:'La torre de d1 apunta a la dama de d8, pero el caballo blanco está en medio.',sencillo:'El caballo tapa a la torre.'},
+    {jugada:'d4f5',flechas:[['f5','g7','ataque'],['d1','d8','ataque']],marcas:[['g7','jaque'],['d8','amenazada']],di:'Cf5+: el caballo se aparta **dando jaque**, y la torre ataca a la dama. Es un **ataque descubierto**.',sencillo:'El caballo da jaque y destapa a la torre.'},
+    {jugada:'g7g6',di:'…Rg6: las negras tienen que atender el jaque y no pueden salvar la dama.',sencillo:'El rey se aparta.'},
+    {jugada:'d1d8',di:'Txd8: la torre captura la dama. Aunque el rey se coma el caballo, las blancas ganan muchísimo.',sencillo:'¡La torre se come la dama!'}
   ],
   comprende:{di:'Busca tus piezas que estén «tapando» a otra pieza propia. Si la mueves con una amenaza, el rival enfrentará dos problemas.'},
   practica:{fen:'4q1k1/2r2ppp/8/8/4B3/7P/5PP1/4R1K1 w - - 0 1',linea:['e4h7','g8f8','e1e8'],objetivoEquilibrio:true,
@@ -351,7 +351,7 @@ L['N2-017']={
   idea:'Una pieza está **atrapada** cuando todas sus casillas están ocupadas o vigiladas. Basta con atacarla para ganarla.',
   descubre:{fen:'6k1/5ppp/8/8/8/8/bPP2PPP/2K5 w - - 0 1',di:'El alfil negro de a2 se comió un peón. ¿Tiene ahora casillas seguras? ¿Puedes encerrarlo?'},
   observa:[
-    {flechas:[['a2','b1','mov'],['a2','b3','mov']],di:'El alfil de a2 solo tiene dos salidas: b1 y b3. El rey blanco ya vigila b1.',sencillo:'El alfil casi no tiene salidas.'},
+    {flechas:[['a2','b1','mov'],['a2','b3','mov']],di:'El alfil de a2 puede salir por b1 o por b3, hacia el centro. El rey blanco ya vigila b1.',sencillo:'El alfil casi no tiene salidas.'},
     {jugada:'b2b3',marcas:[['b1','bloqueada'],['b3','bloqueada']],di:'b3: el peón le cierra la última salida. El alfil está **atrapado**.',sencillo:'El peón le tapa la salida.'},
     {jugada:'g8f8',di:'…Rf8: las negras no pueden salvarlo.',sencillo:'Las negras no pueden ayudarlo.'},
     {jugada:'c1b2',flechas:[['b2','a2','ataque']],marcas:[['a2','amenazada']],di:'Rb2: el rey ataca al alfil, que no tiene adónde ir.',sencillo:'El rey va por el alfil.'},
