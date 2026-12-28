@@ -29,6 +29,10 @@
 .cine-letrero.oro b{color:#FFD35A;letter-spacing:.02em;text-shadow:0 0 22px rgba(242,182,50,.55)}
 .cine-letrero.verde b{color:#7FF0D2}
 
+/* paso a otra posición: un tablero sale y entra el otro */
+.cine-libro{z-index:40;font-style:normal;background:#12141F}
+.board.cine-pagina{position:absolute;inset:0;width:100%;height:100%;margin:0;border-radius:0!important;pointer-events:none;will-change:transform}
+
 /* remate (la jugada de mate) */
 .cine-noche{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(circle at var(--x) var(--y),rgba(196,38,16,.62) 0,rgba(70,10,14,.86) 17%,rgba(7,5,14,.95) 42%)}
 .cine-tajo,.cine-grieta{position:absolute;inset:0;pointer-events:none}.cine-tajo{z-index:26}.cine-grieta{z-index:1;opacity:0}

@@ -1,6 +1,7 @@
 /* Chess de L · cambios de cada versión, de la más nueva a la más antigua.
    En cada versión nueva se agrega una entrada aquí y se repite en version.json («novedades»). */
 window.C17_CAMBIOS=[
+  {v:'2.1.9',f:'28 dic 2026',c:["PC1 y PC2 con menos botones: lo demás está en «Más»", "Los comentarios se ven igual en todas las secciones", "El tema del tablero se cambia desde el menú, y tu avance ya muestra las seis secciones", "Temario más ordenado, con un círculo que se llena al avanzar"]},
   {v:'2.1.8',f:'28 dic 2026',c:["Corrección de errores"]},
   {v:'2.1.7',f:'27 dic 2026',c:["Nueva animación del jaque mate en todas las secciones", "Nueva animación al resolver un ejercicio en PC1 y PC2, con los que llevas seguidos", "Corrección de errores"]},
   {v:'2.1.6',f:'27 dic 2026',c:["Corrección de errores"]},

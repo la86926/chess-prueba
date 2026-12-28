@@ -139,7 +139,7 @@ function mostrarPosicion(fen,opc){
   opc=opc||{};
   try{detenerSolucion();}catch(e){}
   try{detenerMotor();}catch(e){}
-  var antes=state.game&&boardEl.children.length?state.game.fen():null,lado=state.orient;
+  var antes=state.game&&boardEl.children.length?state.game.fen():null,lado=state.orient,foto=opc.entrada?null:A.foto||PCCine.foto();A.foto=null;
   var g=new Chess(fen);
   (opc.jugadas||[]).forEach(function(u){g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});});
   state.game=g;state.fen=fen;state.uci=[];state.san=[];state.step=0;
@@ -153,7 +153,22 @@ function mostrarPosicion(fen,opc){
   A.bloqueado=!opc.libre;
   state.sinAnimacion=true;
   try{renderBoard();renderMoves();}finally{state.sinAnimacion=false;}
-  A.cineMs=opc.entrada?PCCine.entrada():PCCine.volar(antes,lado);
+  A.cineMs=opc.entrada?PCCine.entrada():cambiarTablero(antes,lado,foto,opc);
+}
+/* Las piezas solo viajan por el tablero si es la misma línea (o.mismo) o está a una jugada. Si es otra posición, pasa la página:
+   si volaran, parecería que una pieza hizo una jugada imposible. o: rotulo, atras, otra (la lección salta), corte (siempre pasa la página) */
+function cambiarTablero(antes,lado,foto,o){
+  if(!antes)return 0;
+  var ahora=state.game.fen(),igual=antes.split(' ')[0]===ahora.split(' ')[0];
+  if(!o.corte){
+    if(igual&&lado===state.orient)return 0;
+    if(!o.otra&&lado===state.orient&&(o.mismo||aUnaJugada(antes,ahora)||aUnaJugada(ahora,antes)))return PCCine.volar(antes,lado);
+  }
+  return PCCine.corte(foto,{texto:o.atras?'':o.rotulo||'Otra posición',atras:o.atras});
+}
+function aUnaJugada(a,b){
+  var g=new Chess(a),t=b.split(' ')[0];
+  return g.moves({verbose:true}).some(function(m){g.move(m);var si=g.fen().split(' ')[0]===t;g.undo();return si;});
 }
 /* ¿La jugada brilla? Sí la que se enseña: la del bando de la lección y todo jaque mate. No la respuesta del rival ni un error
    (en la lección, «brilla:0» quita el efecto y «brilla:1» lo pone). */
@@ -357,9 +372,18 @@ function marcarEtapa(etapa){
   });
   if(r.estado==='completada'&&antes!=='completada'){
     D.registrarEvento('completada',A.id);
-    PCCine.letrero('¡LECCIÓN COMPLETA!',{ms:2000,clase:'oro remate'});
+    A.festejo=A.id;festejar();
   }
   pintarEtapas();renderHead();renderProgress();
+}
+
+/* el rótulo de lección completa espera al final del último ejemplo: ya se cuenta como vista antes, y no debe tapar las jugadas */
+function festejar(){
+  clearTimeout(A.festejoT);
+  A.festejoT=setTimeout(function(){
+    if(A.festejo!==A.id||A.modo!=='leccion'||(A.ej&&A.paso<A.ej.n))return;
+    A.festejo=null;PCCine.letrero('¡LECCIÓN COMPLETA!',{ms:2000,clase:'oro remate'});
+  },Math.max(tiempoLectura(plano(tutorTexto.textContent)),A.escenaMs||0)*.85);
 }
 
 /* ---- Pasos numerados ----
@@ -390,16 +414,17 @@ function irAPaso(i){
   if(p.etapa==='observa'&&A.etapa==='observa'&&A.demo){irPasoDemo(p.paso,p.paso===A.paso+1);guardarUltimo();pintarControles();return;}
   irAEtapa(p.etapa,p.etapa==='observa'?{paso:p.paso}:{});
 }
-/* Un paso de Teoría (exploración, demostración, resumen) queda en verde cuando se miró el tiempo
-   suficiente para leerlo; pasar por él con un clic no cuenta. Los ejercicios, solo al resolverlos. */
+/* Un número queda en verde al ver la cuarta parte de su paso (VISTO): en la Teoría y en los ejemplos cuenta el tiempo
+   que dura entero, y en los ejemplos también las jugadas. Pasar por él con un clic no cuenta. */
+var VISTO=.25;
 function programarVisto(clave,ms){
   clearTimeout(A.vistoT);
   var id=A.id,etapa=A.etapa,paso=A.paso;
   A.vistoT=setTimeout(function mirar(){
-    if(A.modo!=='leccion'||A.id!==id||A.etapa!==etapa||A.paso!==paso)return;
+    if(A.modo!=='leccion'||A.id!==id||A.etapa!==etapa||(A.paso!==paso&&!A.ej))return;
     if(!leccionALaVista()){A.vistoT=setTimeout(mirar,700);return;}
     marcarEtapa(clave);
-  },Math.round(Math.max(1500,ms*0.85)));
+  },Math.round(Math.max(500,ms*VISTO)));
 }
 function pintarEtapas(){
   var nav=el('aa-etapas'),hechas=A.modo==='leccion'?etapasHechas(A.id):[];
@@ -572,8 +597,9 @@ function irAEtapa(etapa,opc){
   if(!ETAPAS.some(function(e){return e.k===etapa;})&&extrasDe(A.lec).indexOf(etapa)<0)etapa='descubre';
   /* si la lección ya no tiene esa etapa (p. ej. se quitó un ejercicio), va a la siguiente que tenga */
   if(etapasDe(A.lec).indexOf(etapa)<0){var orden=ETAPAS.map(function(e){return e.k;}).concat(extrasDe(A.lec)),i0=Math.max(0,orden.indexOf(etapa));etapa=orden.slice(i0).filter(function(k){return etapasDe(A.lec).indexOf(k)>=0;})[0]||'descubre';}
+  var desde=indicePaso();A.foto=PCCine.foto();
   pararDemo();PCCine.limpiar();el('aa-reintentar').hidden=true;
-  A.etapa=etapa;A.ej=null;A.paso=0;A.resuelta=false;A.sencillo=!!opc.sencillo;
+  A.etapa=etapa;A.ej=null;A.paso=opc.paso||0;A.resuelta=false;A.sencillo=!!opc.sencillo;A.atras=A.idAntes===A.id&&indicePaso()<desde;A.idAntes=A.id;
   el('aa-opciones').hidden=true;el('aa-opciones').innerHTML='';
   if(etapa==='descubre')etapaDescubre();
   else if(etapa==='observa')etapaObserva(opc.paso||0,opc);
@@ -607,11 +633,11 @@ function etapaDescubre(){
 
 /* ---- 2. Observa (demostración paso a paso) ---- */
 function posicionesDemo(){
-  var pasos=A.lec.observa,fenBase=A.lec.descubre.fen,jug=[],out=[];
+  var pasos=A.lec.observa,fenBase=A.lec.descubre.fen,jug=[],out=[],tramo=0;
   pasos.forEach(function(p){
-    if(p.fen){fenBase=p.fen;jug=[];}
+    if(p.fen){fenBase=p.fen;jug=[];tramo++;} /* tramo: cada posición nueva desde la que se juega */
     if(p.jugada)jug=jug.concat([p.jugada]);
-    out.push({fen:fenBase,jugadas:jug.slice(),paso:p});
+    out.push({fen:fenBase,jugadas:jug.slice(),paso:p,tramo:tramo});
   });
   return out;
 }
@@ -621,7 +647,7 @@ function etapaObserva(paso,opc){
   A.paso=Math.max(0,Math.min(paso||0,A.demo.length-1));
   var o=A.lec.observa[0].orient||A.lec.descubre.orient||ladoDe(A.lec.descubre.fen);
   var p=A.demo[A.paso];
-  mostrarPosicion(p.fen,{jugadas:p.jugadas,orient:o});A.esperaCine=A.cineMs;
+  mostrarPosicion(p.fen,{jugadas:p.jugadas,orient:o,atras:A.atras,rotulo:rotuloDemo(p)});A.esperaCine=A.cineMs;
   ejercicioActual=comoEjercicio({fen:state.game.fen(),orient:o},A.id);
   mostrarPasoDemo(null);
   if(A.sencillo)reproducirDemo();
@@ -644,23 +670,38 @@ function mostrarPasoDemo(animarJugada){
   guardarUltimo();
   pintarControles();planificarAuto();
 }
+function rotuloDemo(p){
+  if(/^Varias jugadas después/.test(p.paso.di||''))return 'Varias jugadas después';
+  var t=p.fen.split(' ')[0],g=new Chess(A.lec.descubre.fen); /* ¿ya se vio esta posición? */
+  return g.fen().split(' ')[0]===t||A.demo.slice(0,A.demo.indexOf(p)).some(function(x){return x.fen.split(' ')[0]===t;})?'Volvemos atrás':'Otra posición';
+}
 function irPasoDemo(n,animado){
   if(!A.demo)return;
   quitarMascota();
   n=Math.max(0,Math.min(n,A.demo.length-1));
   if(n===A.paso&&!animado)return;
-  var adelante=n===A.paso+1,p=A.demo[n],mv=null;
+  var de=A.demo[A.paso],adelante=n===A.paso+1,p=A.demo[n],mv=null,u=p.paso.jugada;
+  clearTimeout(A.revelar);
   A.paso=n;
-  if(adelante&&p.paso.jugada){
-    if(p.paso.fen)state.game=new Chess(p.paso.fen); /* otra posición y, desde ella, la jugada */
-    var u=p.paso.jugada;mv=state.game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});
-    A.esperaCine=verJugada(mv,p.paso);
-  }else{
-    var antes=state.game.fen(),lado=state.orient;
-    var g=new Chess(p.fen);p.jugadas.forEach(function(x){g.move({from:x.slice(0,2),to:x.slice(2,4),promotion:x[4]||'q'});});
+  function hasta(jugadas){var g=new Chess(p.fen);jugadas.forEach(function(x){g.move({from:x.slice(0,2),to:x.slice(2,4),promotion:x[4]||'q'});});return g;}
+  function poner(g,o){
+    var antes=state.game.fen(),lado=state.orient,foto=PCCine.foto();
     A.capa={flechas:[],marcas:[]};state.game=g;state.sinAnimacion=true;try{renderBoard();renderMoves();}finally{state.sinAnimacion=false;}
-    A.esperaCine=PCCine.volar(antes,lado);
+    return cambiarTablero(antes,lado,foto,o);
   }
+  function jugar(){
+    state.game=hasta(p.jugadas.slice(0,-1));mv=state.game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});
+    A.esperaCine=verJugada(mv,p.paso);
+  }
+  if(adelante&&u){
+    var corte=p.paso.fen&&poner(new Chess(p.fen),{otra:true,rotulo:rotuloDemo(p)});
+    if(corte){ /* otra posición: primero se ve entera y luego, desde ella, la jugada */
+      cancelarAuto();pintarEtapas();pintarControles();
+      A.revelar=setTimeout(function(){if(A.etapa!=='observa'||A.paso!==n)return;jugar();ejercicioActual=comoEjercicio({fen:state.game.fen(),orient:state.orient},A.id);mostrarPasoDemo(mv);},corte+350);
+      return;
+    }
+    jugar();
+  }else A.esperaCine=poner(hasta(p.jugadas),{mismo:de.tramo===p.tramo,otra:de.tramo!==p.tramo,atras:n<A.demo.indexOf(de),rotulo:rotuloDemo(p)});
   ejercicioActual=comoEjercicio({fen:state.game.fen(),orient:state.orient},A.id);
   mostrarPasoDemo(mv);
 }
@@ -777,7 +818,7 @@ function etapaComprende(){
   modoControles('demo');
   var demo=posicionesDemo(),ult=demo[demo.length-1];
   var fen=c.fen||ult.fen,jug=c.fen?[]:ult.jugadas;
-  mostrarPosicion(fen,{jugadas:jug,orient:A.lec.descubre.orient||ladoDe(A.lec.descubre.fen)});
+  mostrarPosicion(fen,{jugadas:jug,orient:A.lec.descubre.orient||ladoDe(A.lec.descubre.fen),atras:A.atras});
   fijarCapa(c.flechas||[],c.marcas||[],true,{completar:true,espera:A.cineMs});
   ejercicioActual=comoEjercicio({fen:state.game.fen(),orient:state.orient},A.id);
   /* cierre de la Teoría: tu tutor resume la idea sobre la última posición (sin preguntas) */
@@ -807,6 +848,8 @@ function empezarEjemplo(etapa,t,textos,motivo){
   A.ej={def:t,etapa:etapa,lado:t.orient||ladoDe(t.fen),n:casi?1:lin.length,casillas:casi,linea:casi?[]:lineaSan(t.fen,lin),texto:textos[0],fin:textos[1],motivo:motivo||''};
   modoControles('demo');
   ejercicioActual=comoEjercicio(t,A.id);
+  var ts=A.modo==='leccion'?tareasDe(A.lec):[],i=ts.indexOf(etapa);
+  A.entra={corte:true,atras:A.modo==='leccion'&&A.atras,rotulo:i<0?'Otra posición':ts.length>1?'Ejemplo '+(i+1):'Ejemplo'};
   irEjemplo(0);
 }
 /* las jugadas vistas hasta aquí, con la última en negrita */
@@ -824,7 +867,10 @@ function irEjemplo(k){
   if(sigue&&E.casillas)A.capa={flechas:[],marcas:[]};
   else if(sigue){
     var u=t.linea[k-1];mv=state.game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});espera=verJugada(mv);
-  }else{mostrarPosicion(t.fen,{jugadas:E.casillas?[]:t.linea.slice(0,k),orient:E.lado});espera=A.cineMs;}
+  }else{
+    var como=A.entra||{mismo:true};A.entra=null;como.jugadas=E.casillas?[]:t.linea.slice(0,k);como.orient=E.lado;
+    mostrarPosicion(t.fen,como);espera=A.cineMs;
+  }
   var texto=!k?E.texto:fin&&E.fin?E.fin:lineaVista(k);
   if(fin&&E.casillas)fijarCapa(t.tipo==='diagonal'?[[t.de,t.a,'cuadrado']]:[],t.tipo==='diagonal'?[]:t.casillas.map(function(q){return [q,'clave'];}),true,{espera:espera});
   else fijarCapa([],[],true,{completar:true,amenazas:true,jugada:mv,sinFoco:!!mv&&!A.brillo,espera:espera,nombradas:casillasDelTexto(texto),texto:texto});
@@ -832,7 +878,11 @@ function irEjemplo(k){
   if(fin){
     A.resuelta=true;
     if(E.motivo&&!state.game.in_checkmate())PCCine.letrero(E.motivo,{t:espera+300,ms:1800,clase:'verde',y:mv&&boardEl.querySelector('[data-sq="'+mv.to+'"]').offsetTop<boardEl.offsetHeight/2?86:14});
-    if(A.modo==='leccion')programarVisto(E.etapa,Math.max(tiempoLectura(plano(texto)),A.escenaMs||0));else descubreVisto();
+    if(A.modo==='leccion')festejar();else descubreVisto();
+  }
+  if(A.modo==='leccion'){
+    if(k&&k>=E.n*VISTO){clearTimeout(A.vistoT);marcarEtapa(E.etapa);}
+    else if(!sigue)programarVisto(E.etapa,(A.cineMs||0)+tiempoLectura(plano(E.texto))+E.n*2500/A.velocidad+tiempoLectura(plano(E.fin)));
   }
   if(A.modo==='leccion'){pintarEtapas();renderHead();}
   guardarUltimo();pintarControles();planificarAuto();
@@ -1299,6 +1349,26 @@ function migrarAlias(){
   }catch(e){}
   try{var u=D.leer(K.ultimo);if(u&&al[u.leccion]){u.leccion=al[u.leccion];u.etapa='descubre';u.paso=0;u.jugadas=0;D.guardar(K.ultimo,u);}}catch(e){}
 }
+/* Hasta la 2.1.9 un ejemplo solo se marcaba al verlo entero, y muchos de los últimos quedaron sin marca aunque se vieron.
+   En el avance anterior a esta versión se dan por vistos los ejemplos hasta el último que se abrió en esa lección, y el que falta si
+   es el único. Los que nunca se abrieron siguen pendientes. Se repite con lo que llegue de otro dispositivo sin actualizar. */
+function completarVistos(){
+  try{
+    var desde=Number(localStorage.getItem('aa_visto25_v1'));
+    if(!desde)localStorage.setItem('aa_visto25_v1',String(desde=Date.now()));
+    var p=D.leer(K.progreso),cambio=false;
+    Object.keys(p.lecciones).forEach(function(id){
+      var r=p.lecciones[id],l=LEC[id];if(!tieneContenido(id)||r.estado==='completada'||r.t>=desde)return;
+      var ts=tareasDe(l),i=ts.indexOf(r.etapa),faltan=pasosDe(l).filter(function(x){return !pasoHecho(x,r.etapasHechas);});
+      var nuevas=ts.slice(0,i+1).concat(faltan.length===1&&ts.indexOf(faltan[0].clave)>=0?[faltan[0].clave]:[]).filter(function(k){return r.etapasHechas.indexOf(k)<0;});
+      if(!nuevas.length)return;
+      nuevas.forEach(function(k){if(r.etapasHechas.indexOf(k)<0)r.etapasHechas.push(k);});
+      if(ts.every(function(k){return r.etapasHechas.indexOf(k)>=0;})){r.estado='completada';r.completadaEn=r.t;}
+      cambio=true;
+    });
+    if(cambio)D.guardar(K.progreso,p);
+  }catch(e){}
+}
 function migrarFavoritosAItems(){
   try{
     var f=D.favoritos(),t=Date.now(),cambio=false;
@@ -1699,6 +1769,7 @@ window.addEventListener('storage',function(e){
   if(!e||!e.key||e.key.indexOf('aa_')!==0)return;
   /* Mismo código en otro dispositivo: si allí se avanzó después, se continúa donde se quedó
      (como en los métodos PC1 y PC2). Este marco nunca recibe sus propias escrituras. */
+  if(e.key===D.CLAVES.progreso)completarVistos();
   if(e.key===D.CLAVES.ultimo){clearTimeout(window.__aaSeguir);window.__aaSeguir=setTimeout(seguirUltimoRemoto,120);}
   clearTimeout(window.__aaRepintar);
   window.__aaRepintar=setTimeout(function(){
@@ -1715,7 +1786,7 @@ window.addEventListener('storage',function(e){
    ===================================================================== */
 var TOUR=[
   {t:'Tu lección',x:'Así se ve una lección. Te muestro en un momento qué tocar.',sel:null},
-  {t:'Los pasos',x:'Cada número a la derecha del tablero es un paso de la lección. Se pone verde cuando lo terminas. Toca cualquiera para ir a él.',sel:'#aa-etapas'},
+  {t:'Los pasos',x:'Cada número a la derecha del tablero es un paso de la lección. Se pone verde cuando ya lo viste. Toca cualquiera para ir a él.',sel:'#aa-etapas'},
   {t:'Solo mira',x:'Aquí se aprende viendo: las piezas se mueven solas. Toca el lado derecho del tablero para avanzar y el izquierdo para volver.',sel:'#board'},
   {t:'Tu tutor',x:'La mascota te explica cada paso y la lección avanza sola. Con el botón de su carita, arriba a la derecha, eliges otra mascota.',sel:'#aa-tutor'},
   {t:'Pausa y avanza',x:'«Pausar» detiene la lección, y las demás también, hasta que toques «Reproducir». Con ‹ y › pasas al número anterior o al siguiente. Al terminar la lección, el botón de la lección siguiente se ilumina.',sel:'#aa-controles'},
@@ -1787,6 +1858,7 @@ function arrancar(){
   carpetasEnRomanos();
   migrarFavoritosAItems();
   migrarAlias();
+  completarVistos();
   renderProgress();
   var u=D.leer(K.ultimo);
   A.sinGuardarUltimo=true;

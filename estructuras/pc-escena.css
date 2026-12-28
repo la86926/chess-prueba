@@ -18,6 +18,11 @@
 .es-fantasma svg,.es-silueta svg{width:92%;height:92%;display:block}
 .es-fantasma{z-index:9;filter:drop-shadow(0 5px 6px rgba(0,0,0,.38))}
 .es-silueta{z-index:1;opacity:.42}
+/* la barrera: la tabla que un rey le pone al otro */
+.es-barrera{--b:#FF7A1A}
+.es-barrera .t{fill:var(--b);fill-opacity:.42;stroke:var(--b);stroke-width:.05;stroke-opacity:.9}
+.es-barrera .f{fill:none;stroke:var(--b);stroke-width:.1;stroke-linecap:round}
+.es-barrera .u{opacity:.75}
 /* regla del cuadrado: la diagonal manda y de ella salen los lados */
 .es-paso{fill-opacity:.3}
 .es-diagonal{fill:none;stroke-width:.13;stroke-linecap:round}

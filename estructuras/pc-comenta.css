@@ -6,7 +6,7 @@
 [data-seccion="es"] .ap-texto{--k:#4FE0EE;--k2:#4C7DFF}
 .ap-texto:is(.c-f,.c-k){--k:#4BE8AC;--k2:#1FA6C8}[data-seccion="ap"] .ap-texto:is(.c-c,.c-x){--k:#FF6A7D;--k2:#C23BFF}
 .pt-porque{padding:.95rem 1.15rem 1.05rem}
-:is(.pt-porque,.ap-texto,.comenta)::before{content:"";position:absolute;inset:-45%;z-index:-2;background:radial-gradient(34% 40% at 74% 28%,color-mix(in srgb,var(--k) 46%,transparent),transparent 72%),radial-gradient(38% 44% at 88% 62%,color-mix(in srgb,var(--k2) 52%,transparent),transparent 72%);transition:opacity .35s;animation:k-luz 14s ease-in-out infinite alternate}
+:is(.pt-porque,.ap-texto,.comenta)::before{content:"";position:absolute;inset:-45%;z-index:-2;background:radial-gradient(34% 40% at 74% 28%,color-mix(in srgb,var(--k) 46%,transparent),transparent 72%),radial-gradient(38% 44% at 88% 62%,color-mix(in srgb,var(--k2) 52%,transparent),transparent 72%);transition:opacity .35s} /* la luz va fija: una capa tan grande moviéndose sin fin puede hacer parpadear Safari */
 :is(.pt-porque,.ap-texto,.comenta).vacio{background:transparent;box-shadow:none}:is(.pt-porque,.ap-texto,.comenta).vacio::before{opacity:0}
 .pt-porque[hidden]{display:none}
 .k-jug{display:flex;align-items:baseline;flex-wrap:wrap;gap:.1rem .5rem;overflow:hidden;font-size:1.72rem;font-weight:740;line-height:1.16;letter-spacing:-.045em;color:var(--k);font-variant-numeric:tabular-nums}
@@ -16,10 +16,9 @@
 .k-fondo{position:absolute;z-index:-1;right:-7%;bottom:-34%;width:clamp(150px,44%,190px);aspect-ratio:1;opacity:.13;pointer-events:none;animation:k-entra .7s cubic-bezier(.16,1,.3,1) both}
 .k-fondo svg{display:block;width:100%;height:100%}
 .k-dice{margin:.3rem 0 0;font-size:1.08rem;font-weight:500;line-height:1.4;letter-spacing:-.012em;color:rgba(255,255,255,.93);text-wrap:pretty}
-@keyframes k-luz{to{transform:translate(-9%,8%) rotate(14deg) scale(1.12)}}
 @keyframes k-sube{from{transform:translateY(105%) rotate(5deg)}}
 @keyframes k-entra{from{opacity:0;transform:translateX(26%) rotate(16deg)}}
-@media(prefers-reduced-motion:reduce){:is(.pt-porque,.ap-texto,.comenta)::before,.k-jug>span,.k-fondo{animation:none}}
+@media(prefers-reduced-motion:reduce){.k-jug>span,.k-fondo{animation:none}}
 
 [data-seccion="pc1"] .comenta{--k:#79B4FF;--k2:#5A5BFF}
 [data-seccion="pc2"] .comenta{--k:#BCA2FF;--k2:#FF6FC4}

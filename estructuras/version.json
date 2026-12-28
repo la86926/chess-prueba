@@ -1,6 +1,9 @@
 {
-  "v": "2.1.8",
+  "v": "2.1.9",
   "novedades": [
-    "Corrección de errores"
+    "PC1 y PC2 con menos botones: lo demás está en «Más»",
+    "Los comentarios se ven igual en todas las secciones",
+    "El tema del tablero se cambia desde el menú, y tu avance ya muestra las seis secciones",
+    "Temario más ordenado, con un círculo que se llena al avanzar"
   ]
 }

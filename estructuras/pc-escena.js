@@ -6,6 +6,8 @@
      linea    la luz recorre las casillas una por una; si hay una pieza en medio, queda sujeta (clavada)
      oposicion, camino y cuadrado: reyes frente a frente, ruta de una pieza y regla del cuadrado
    Marcas: clave, amenazada, defendida, indefensa, jaque, escape, bloqueada (el rey lo intenta y rebota).
+     barrera  sola, sin escribirla: cuando el rey (o una torre, en la escalera) le cierra al otro rey la fila o columna de al lado,
+              se pinta esa tabla con transparencia; el rey rival choca con ella y queda en un pasillo contra el borde (función «barrera»)
    El color dice de quién es: verde lo tuyo, rojo lo del rival; azul defiende y violeta señala.
    Usa «state», «boardEl», «cellOf» y «PIECES» del tablero común. */
 window.PCEscena=(function(){
@@ -13,7 +15,7 @@ window.PCEscena=(function(){
   const NS='http://www.w3.org/2000/svg',L8='abcdefgh';
   const CALMA=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
   const VERDE='var(--es-tuya)',ROJO='var(--es-rival)',AZUL='var(--es-def)',VIOLETA='var(--es-clave)',GRIS='var(--es-gris)';
-  let vivas=[],relojes=[],bajo=null,alto=null,tocadas=new Set();
+  let vivas=[],relojes=[],bajo=null,alto=null,tocadas=new Set(),muroVisto='';
 
   /* ---------- geometría ---------- */
   const xy=q=>{const f=L8.indexOf(q[0]),n=+q[1];return state.orient==='w'?[f,8-n]:[7-f,n-1];};
@@ -237,6 +239,79 @@ window.PCEscena=(function(){
     }
   }
 
+  /* ---------- la barrera ----------
+     La tabla de un rey: las tres casillas que cuida delante de él y que el otro rey no puede pisar. Aparece sola:
+       tunel     k está en el borde y la tabla es la línea vecina (o toda la línea de una torre o dama, en la escalera)
+       frente    los reyes quedan a dos líneas: oposición, finales de peones y mates con el rey solo
+       escolta   el rey va al lado de su peón y cuida las casillas por donde va a pasar
+     Una vez puesta sigue a su rey, jugada a jugada, hasta que cambia el problema o los reyes se alejan. */
+  const nq=q=>[L8.indexOf(q[0]),q[1]-1],cq=(x,y)=>x<0||x>7||y<0||y>7?'':L8[x]+(y+1);
+  /* la tabla del rey r hacia el eje e (0 columnas, 1 filas) y el lado s */
+  function tablaDe(r,e,s){const R=nq(r),v=R[e]+s,o=1-e;return v<0||v>7?[]:[-1,0,1].map(i=>R[o]+i).map(i=>e?cq(i,v):cq(v,i)).filter(Boolean);}
+  function unaBarrera(heroe,antes){
+    const g=state.game,fin=g.in_checkmate()||g.in_stalemate(),de=c=>TODAS.filter(q=>{const p=pieza(q);return p&&p.color===c&&p.type!=='k';}),tipos=l=>l.map(q=>pieza(q).type);
+    const todas=tipos(de('w').concat(de('b'))),peones=todas.length>0&&todas.every(t=>t==='p');let vale=null;
+    for(const d of fin?[g.turn()]:peones?[otro(heroe||'w')]:['w','b']){
+      const c=otro(d),k=rey(d),r=rey(c);if(!k||!r)continue;
+      const mias=de(c),suyas=de(d),t=tipos(mias),fuertes=t.filter(x=>'qr'.includes(x)).length,K=nq(k),R=nq(r),op=[];
+      const pon=(o)=>op.push(Object.assign({k:k,c:c,de:r,fin:fin,junto:o.q.filter(q=>vecinas(k).includes(q))},o));
+      if(fin||(suyas.length<2&&!suyas.some(q=>pieza(q).type==='p')&&(fuertes||t.filter(x=>'bn'.includes(x)).length>1)))[0,1].forEach(e=>{
+        if(K[e]%7)return;const s=K[e]?1:-1,v=K[e]-s,o=1-e,cas=i=>i<0||i>7?'':e?cq(i,v):cq(v,i),junto=[-1,0,1].map(i=>cas(K[o]+i)).filter(Boolean);
+        if(junto.some(q=>pieza(q)&&pieza(q).color===d)||junto.filter(pieza).length>1)return;
+        if(R[e]===K[e]-2*s){const q=tablaDe(r,e,s),n=q.filter(x=>junto.includes(x)).length;if(n>1)pon({n:10+n,q:q,e:e,s:s,tunel:true});}
+        if(fin||(!suyas.length&&fuertes>1))for(let i=0;i<8;i++){
+          const p=pieza(cas(i));if(!p||p.color!==c||!'rq'.includes(p.type)||ataca(cas(i),k))continue;
+          let a=i,b=i;while(a>0&&!pieza(cas(a-1)))a--;while(b<7&&!pieza(cas(b+1)))b++;
+          const q=[];for(let j=a;j<=b;j++)q.push(cas(j));if(junto.every(x=>q.includes(x)))pon({n:9,q:q,de:cas(i),e:e,s:s,tunel:true,linea:true});
+        }
+      });
+      const solo=!suyas.length&&(fuertes||t.filter(x=>'bn'.includes(x)).length>1),cerca=q=>TODAS.some(z=>{const p=pieza(z);return p&&p.type==='p'&&q.some(x=>Math.abs(nq(x)[0]-nq(z)[0])<3);});
+      if(peones||(solo&&(antes||!g.in_check()))){
+        [0,1].forEach(e=>{
+          const o=1-e,l=K[e]-R[e],u=Math.abs(K[o]-R[o]),s=Math.sign(l),q=tablaDe(r,e,s);
+          /* oposición distante: en la misma línea, con tres casillas en medio, y le toca al rival */
+          if(peones&&!u&&Math.abs(l)===4&&g.turn()===d&&cerca(q)){pon({n:2,q:q,e:e,s:s,frente:true});return;}
+          if(Math.abs(l)!==2||u>1||(peones&&!cerca(q)))return;
+          if(peones&&!e&&u&&K[0]%7&&!q.some(x=>mias.some(z=>z[0]===x[0])))return; /* de lado, solo si por ahí pasa su peón */
+          const j=q.filter(x=>vecinas(k).includes(x)&&!(pieza(x)&&pieza(x).color===d));if(j.length>1&&j.some(x=>!pieza(x)))pon({n:4+j.length,q:q,e:e,s:s,frente:!u});
+        });
+        /* escolta: la columna de su peón, por delante de él */
+        if(peones)mias.forEach(z=>{const P=nq(z),s=P[0]-R[0],m=c==='w'?1:-1;if(Math.abs(s)!==1)return;const q=tablaDe(r,0,s),libre=q.filter(x=>(nq(x)[1]-P[1])*m>0&&!pieza(x));if(libre.length>1&&Math.max(Math.abs(K[0]-R[0]),Math.abs(K[1]-R[1]))<3)pon({n:3,q:q,e:0,s:s});});
+      }
+      op.sort((a,b)=>b.n-a.n);
+      /* ya estaba puesta: acompaña a su rey, y mientras siga tapándole el paso al otro no cambia de lado */
+      if((!op[0]||(op[0].n===3&&tablaDe(r,(antes||op[0]).e,(antes||op[0]).s).some(q=>vecinas(k).includes(q))))&&antes&&!antes.linea&&antes.c===c&&(peones||solo||fin)&&Math.max(Math.abs(K[0]-R[0]),Math.abs(K[1]-R[1]))<4){
+        const q=tablaDe(r,antes.e,antes.s),j=q.filter(x=>vecinas(k).includes(x));if(q.length&&(!fin||j.length))op[0]={n:1,q:q,de:r,k:k,c:c,fin:fin,junto:j,e:antes.e,s:antes.s,sigue:true};
+      }
+      if(op[0]&&(!vale||op[0].n>vale.n))vale=op[0];
+    }
+    return vale;
+  }
+  /* se recorre la línea desde su primera posición: así la tabla no depende de cómo se llegó a ella (‹, ›, número o enlace) */
+  let hecha={};
+  function barrera(heroe){
+    const g=state.game,h=[],clave=g.history().join(' ')+'|'+g.fen()+'|'+heroe;if(hecha.clave===clave)return hecha.b;
+    let m,b;while((m=g.undo()))h.push(m);
+    b=unaBarrera(heroe,null);while((m=h.pop())){g.move({from:m.from,to:m.to,promotion:m.promotion});b=unaBarrera(heroe,b);}
+    hecha={clave:clave,b:b};return b;
+  }
+  function sBarrera(b,o){
+    const A=xy(b.q[0]),B=xy(b.q[b.q.length-1]),K=xy(b.k),x=Math.min(A[0],B[0]),y=Math.min(A[1],B[1]),w=Math.abs(A[0]-B[0])+1,h=Math.abs(A[1]-B[1])+1,hor=b.e===1,D=centro(b.de);
+    const g=nodo(bajo,'g',{class:'es-barrera'}),t=nodo(g,'rect',{x:x+.04,y:y+.04,width:w-.08,height:h-.08,rx:.16,class:'t'});
+    /* el filo de la tabla, del lado del otro rey; y si está en el borde, el otro lado del pasillo */
+    const M=xy(b.de),z=b.linea?K:[2*x+w-1-M[0],2*y+h-1-M[1]],cerca=hor?(z[1]<y?y+.04:y+h-.04):(z[0]<x?x+.04:x+w-.04),borde=hor?(K[1]?7.95:.05):(K[0]?7.95:.05),filo=v=>hor?'M'+num(x+.12)+' '+num(v)+'H'+num(x+w-.12):'M'+num(v)+' '+num(y+.12)+'V'+num(y+h-.12);
+    const f=nodo(g,'path',{d:filo(cerca),class:'f'}),u=b.tunel?nodo(g,'path',{d:filo(borde),class:'f u'}):null;
+    if(!o.anima)return 0;
+    /* nace en quien la sostiene y se abre hacia los lados */
+    const org=((D[0]-x)/w*100).toFixed(1)+'% '+((D[1]-y)/h*100).toFixed(1)+'%',ms=480*o.k;
+    [t,f,u].filter(Boolean).forEach((e,i)=>{e.style.transformBox=i?'view-box':'fill-box';e.style.transformOrigin=i?D[0]*12.5+'% '+D[1]*12.5+'%':org;const s=hor?'scaleX':'scaleY';anima(e,[{opacity:0,transform:s+'(.02)'},{opacity:1,transform:s+'(1.04)',offset:.75},{opacity:1,transform:'none'}],{delay:o.t+(i===2?160*o.k:0),duration:ms,easing:'cubic-bezier(.3,.8,.3,1)'});});
+    if(b.fin||!o.rebote||!b.junto.length)return ms;
+    /* el rey rival intenta pasar y rebota */
+    const c=centro(b.k),q=b.junto.slice().sort((m,n)=>Math.hypot(centro(m)[0]-c[0],centro(m)[1]-c[1])-Math.hypot(centro(n)[0]-c[0],centro(n)[1]-c[1]))[0],t1=o.t+ms+60*o.k,v=860*o.k;
+    if(q){fantasma(b.k,[b.k,q],{anima:true,t:t1,ms:v,rebota:true});anima(t,[{fillOpacity:.42},{fillOpacity:.85,offset:.3},{fillOpacity:.42}],{delay:t1+v*.44,duration:420*o.k,fill:'none'});anima(f,[{strokeWidth:.1},{strokeWidth:.24,offset:.3},{strokeWidth:.1}],{delay:t1+v*.44,duration:420*o.k,fill:'none'});}
+    return ms+v;
+  }
+
   /* ---------- foco: al empezar se apaga lo que no participa ---------- */
   function foco(casillas,ms,t){
     const id='esf'+(++serie),s=capaSvg('es-foco');
@@ -286,12 +361,16 @@ window.PCEscena=(function(){
     const d=o.completar&&!o.muerto?deducir(o):{F:o.flechas||[],M:o.marcas||[]};let F=d.F,M=d.M;
     /* tras el remate del mate (pc-cine.js) al rey no se le hace nada más: solo quedan las señales de otras casillas */
     if(o.muerto){const k=rey(state.game.turn());F=F.filter(f=>f[0]!==k&&f[1]!==k);M=M.filter(m=>m[0]!==k&&m[1]!=='bloqueada');}
-    const an=!!o.anima&&!CALMA.matches;if(!F.length&&!M.length)return 0;
+    const an=!!o.anima&&!CALMA.matches,muro=o.completar?barrera(o.heroe||state.orient):null,clave=muro?muro.q.join()+state.orient:'',nace=an&&!!muro&&(clave!==muroVisto||!o.jugada),rebote=nace&&!muro.sigue&&(!muroVisto||muro.tunel||muro.frente);
+    if(o.anima)muroVisto=clave;
+    if(muro)M=M.filter(m=>m[1]!=='bloqueada'||!muro.q.includes(m[0])); /* la tabla ya lo dice */
+    if(!F.length&&!M.length&&!muro)return 0;
     bajo=capaSvg('es-bajo');alto=capaSvg('es-alto');
     const k=1/(o.velocidad||1),B={anima:an,k:k,heroe:o.heroe||state.orient,rey:state.game.turn()};let t=an?(o.espera||60):0;
     const en=(m,f)=>f(Object.assign({},B,{t:t}));
     const involucradas=tocadas=new Set();
     if(o.jugada)involucradas.add(o.jugada.to);
+    if(muro){muro.q.concat(nace?[muro.de,muro.k]:[]).forEach(q=>involucradas.add(q));const ms=sBarrera(muro,Object.assign({},B,{t:t,anima:nace,rebote:rebote}));if(nace)t+=ms+120*k;}
     F.forEach(f=>{if(f[2]==='cuadrado')TODAS.forEach(q=>{const e=esquinas(f[0],f[1]),c=xy(q);if(c[0]>=e.x&&c[1]>=e.y&&c[0]<e.x+e.n&&c[1]<e.y+e.n)involucradas.add(q);});else entre(f[0],f[1]).concat(f[2]==='camino'?f[3]||[]:[]).forEach(q=>involucradas.add(q));});M.forEach(m=>involucradas.add(m[0]));
     /* 1 · casillas y piezas de las que se habla · 2 · flechas, una tras otra, con lo que provocan · 3 · el resto */
     const usadas=new Set(),deFlecha=q=>M.filter(m=>m[0]===q&&['jaque','amenazada','defendida','indefensa'].includes(m[1])&&!usadas.has(m));
@@ -310,8 +389,8 @@ window.PCEscena=(function(){
       if(an)t+=pausa;
     });
     M.filter(m=>!usadas.has(m)).forEach(m=>{const ms=marca(m,Object.assign({},B,{t:t}));if(an)t+=ms*(m[1]==='bloqueada'?.75:.9);});
-    if(an&&F.length+M.length&&!F.some(f=>f[2]==='cuadrado')&&involucradas.size<34&&o.sinFoco!==true&&!o.muerto)foco([...involucradas],t+900*k-(o.espera||0),Math.max(0,(o.espera||0)-150));
+    if(an&&(F.length+M.length||nace)&&!F.some(f=>f[2]==='cuadrado')&&involucradas.size<34&&o.sinFoco!==true&&!o.muerto)foco([...involucradas],t+900*k-(o.espera||0),Math.max(0,(o.espera||0)-150));
     return an?t+300:0;
   }
-  return {atacantes:atacantes,tocadas:()=>tocadas,pintar:pintar,limpiar:limpiar,cuadrado:cuadrado,capaSvg:capaSvg,cancelar(){vivas.forEach(a=>{try{a.finish();}catch(e){}});},CALMA:CALMA};
+  return {barrera:barrera,atacantes:atacantes,tocadas:()=>tocadas,pintar:pintar,limpiar:limpiar,cuadrado:cuadrado,capaSvg:capaSvg,cancelar(){vivas.forEach(a=>{try{a.finish();}catch(e){}});},CALMA:CALMA};
 })();

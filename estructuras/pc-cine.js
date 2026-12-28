@@ -1,9 +1,11 @@
 /* Chess de L · cine: el movimiento de las piezas en Aprende Ajedrez, donde se aprende viendo, y el remate del mate en todas las secciones.
      entrada(o)       las piezas caen al tablero en oleada, con la luz que lo barre
-     volar(fen,o)     de una posición a otra: cada pieza vuela a su sitio, las nuevas caen y las que sobran se van
+     volar(fen,o)     adelante o atrás en la misma línea: cada pieza vuela a su sitio, las nuevas caen y las que sobran se van
+     foto() y corte(foto,o)  a otra posición distinta: el tablero anterior sale por un lado y entra el nuevo, con su rótulo.
+                      Ninguna pieza viaja de un tablero al otro, para que no parezca una jugada
      mover(mv,o)      una jugada. La que se enseña brilla: se apaga el tablero, la pieza se levanta, viaja con estela y sombra, y golpea;
                       lo capturado se rompe. La respuesta del rival (o.brilla===false) solo se desliza hasta su casilla
-     remate(mv,o)     la jugada de mate, en todas las secciones: la pieza hace su recorrido y, mientras, la corriente y la X tumban al rey
+     remate(mv,o)     la jugada de mate, en todas las secciones: la pieza hace su recorrido y, mientras, el fuego y la corriente se le meten al rey; al caer, la X lo tumba
      mate(rey,t)      la cámara se acerca, salen rayos y el rótulo JAQUE MATE
      victoria(mv,o)   ejercicio resuelto en PC1 y PC2: golpe de juego de pelea, rótulo y racha
      letrero(texto,o) rótulo sobre el tablero · camara(casillas,o) acerca el tablero a esas casillas
@@ -81,6 +83,30 @@ window.PCCine=(function(){
     nuevas.forEach((q,i)=>{const e=pieza(q);if(e)anima(e,[{opacity:0,transform:'translateY(-120%) scale(1.4)',easing:'cubic-bezier(.5,0,.9,.6)'},{opacity:1,transform:'scale(1.07,.9)',offset:.7,easing:'ease-out'},{opacity:1,transform:'none'}],{delay:260+Math.min(i*26,320),duration:420});});
     libres.forEach((q,i)=>{const e=pon('cine-trozo',figura(v[q][0],v[q][1])),A=xyDe(q,oAntes);e.style.left=A[0]*12.5+'%';e.style.top=A[1]*12.5+'%';anima(e,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-45%) scale(.55)'}],{delay:Math.min(i*14,180),duration:330,easing:'ease-in',fill:'both'});});
     return 1000;
+  }
+
+  /* ---------- a otra posición: pasa la página ---------- */
+  function foto(){
+    if(quieto()||!mesa.el.querySelector('.sq'))return null;
+    const v=[...mesa.el.querySelectorAll('.pc')].map(e=>getComputedStyle(e).transform),c=mesa.el.cloneNode(true);
+    c.querySelectorAll('.pc').forEach((e,i)=>{if(v[i]&&v[i]!=='none')e.style.transform=v[i];}); /* el rey caído sigue caído */
+    return copia(c);
+  }
+  function copia(c){
+    c.removeAttribute('id');c.classList.remove('cine-vuela');c.removeAttribute('style');c.classList.add('cine-pagina');
+    [...c.children].forEach(e=>{if(!e.matches('.sq,.roto'))e.remove();}); /* solo las casillas, y el vidrio roto si lo hay */
+    c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));return c;
+  }
+  /* o: texto (rótulo), sub, atras (se vuelve: entra por la izquierda) */
+  function corte(vieja,o){
+    o=o||{};if(quieto()||!vieja)return 0;
+    limpiar();const m=marco(),nueva=copia(mesa.el.cloneNode(true)),s=o.atras?-1:1,ms=660,op={duration:ms,easing:'cubic-bezier(.6,0,.14,1)',fill:'both'};
+    m.classList.add('cine-libro');m.style.borderRadius=getComputedStyle(mesa.el).borderRadius;m.append(vieja,nueva);
+    anima(vieja,[{transform:'none',filter:'brightness(1)'},{transform:'translateX('+-104*s+'%)',filter:'brightness(.6)'}],op);
+    anima(nueva,[{transform:'translateX('+104*s+'%)'},{transform:'none'}],op);
+    luego(ms+20,()=>m.remove(),true);
+    if(!o.texto)return ms;
+    letrero(o.texto,{t:ms*.55,ms:1350,sub:o.sub});return ms*.55+1350;
   }
 
   /* ---------- la jugada ---------- */
@@ -249,6 +275,7 @@ window.PCCine=(function(){
       rk(S,'rotate('+fin+'deg)'));
     r.style.zIndex=23;r.classList.add('cine-herido');const sana=()=>r.classList.remove('cine-herido');alCortar.push(sana);luego(S,sana,true);anima(r,ck,{duration:G});
     const dib=r.querySelector('svg');if(dib)anima(dib,[0,1,0,1,0,.6,0].map(v=>({filter:'invert('+v+') brightness('+(1+v*.5)+')'})),{delay:RM.carga+60,duration:D-RM.carga-60,easing:'steps(2,end)',fill:'none'});
+    const queman=quien.filter(q=>'qrb'.includes(mesa.game.get(q).type));if(queman.length)fuego(hora,r,queman,W); /* el fuego es de la dama, la torre y el alfil; caballo y peón, solo corriente */
     corriente(hora,e,r,mv.to,quien,W);
     /* todo en el instante en que cae la pieza: la X sobre el rey, el destello, las grietas y el temblor */
     const X=K[0]+.5,Y=K[1]+.5;
@@ -299,6 +326,37 @@ window.PCCine=(function(){
         if(p.asti){c.globalCompositeOperation='source-over';c.save();c.translate(q[0],q[1]);c.rotate(p.gi+p.vg*e/1000);c.globalAlpha=Math.min(1,f*2.2)*queda;c.beginPath();p.f.forEach((v,i)=>{const a=i*2.09+v,l=p.n*(.7+v);i?c.lineTo(Math.cos(a)*l,Math.sin(a)*l):c.moveTo(Math.cos(a)*l,Math.sin(a)*l);});c.closePath();c.fillStyle=claro?'#fff':'#0B0A10';c.strokeStyle=claro?'#1A1712':'#FF9A5C';c.lineWidth=W*.014;c.fill();c.stroke();c.restore();}
         else{const a=pos(p,e-26);c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,f*1.6)*queda;c.strokeStyle=f>.72?'#FFF3D6':f>.4?'#FFB04A':'#FF4A1C';c.lineWidth=p.n*(.5+f);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(q[0],q[1]);c.stroke();}
       });c.globalAlpha=1;
+    })();
+  }
+  /* fuego que se le mete al rey: una lengua sale de quien da el mate, junto con la corriente, y un remolino se cierra sobre él.
+     Termina cuando cae la pieza: después solo queda la explosión */
+  let brasa=null;
+  function fuego(hora,r,quien,W){
+    const m=marco(),cv=document.createElement('canvas'),c=cv.getContext&&cv.getContext('2d');if(!c)return;
+    const z=Math.min(2,window.devicePixelRatio||1),w=m.offsetWidth,h=m.offsetHeight,D=RM.cae,I=RM.carga,al=Math.random,de=quien.map(q=>pieza(q)).filter(Boolean),L=[],caja=mesa.el.parentNode;
+    cv.width=w*z;cv.height=h*z;cv.className='cine-corriente';m.appendChild(cv);c.scale(z,z);c.globalCompositeOperation='lighter';
+    if(!brasa)brasa=[['255,246,206','255,205,96'],['255,196,84','255,112,24'],['255,120,36','214,36,8']].map(k=>{const s=document.createElement('canvas');s.width=s.height=48;const x=s.getContext('2d'),g=x.createRadialGradient(24,24,0,24,24,24);g.addColorStop(0,'rgba('+k[0]+',.95)');g.addColorStop(.38,'rgba('+k[1]+',.55)');g.addColorStop(1,'rgba('+k[1]+',0)');x.fillStyle=g;x.fillRect(0,0,48,48);return s;});
+    for(let i=0;i<190;i++)L.push({t0:I+30+(D-I-250)*al(),vida:300+al()*170,x:de[i%Math.max(1,de.length)],lado:(al()-.5)*1.5,fase:al()*6.3,n:.4+al()*.4});   /* la lengua */
+    for(let i=0;i<210;i++)L.push({t0:I+60+(D-I-330)*Math.pow(al(),.6),vida:320+al()*160,a:al()*6.3,l:.95+al()*1.25,gira:1.7+al()*1.5,n:.36+al()*.42});   /* el remolino */
+    for(let i=0;i<90;i++)L.push({t0:I+220+(D-I-260)*Math.pow(al(),.5),vida:190+al()*190,sube:.55+al()*1.05,x0:(al()-.5)*.7,n:.32+al()*.36});   /* el rey arde */
+    const centro=x=>{const a=x.getBoundingClientRect(),b=m.getBoundingClientRect(),g=b.width/w||1;return [(a.left-b.left+a.width/2)/g,(a.top-b.top+a.height/2)/g];};
+    /* dónde está cada llama en el tramo k (0 nace, 1 se mete al rey) */
+    const donde=(p,k,R)=>{
+      if(p.o){const j=.35*k+.65*k*k,dx=R[0]-p.o[0],dy=R[1]-p.o[1],l=Math.hypot(dx,dy)||1,s=Math.min(.45*W/l,.4),q=s+(1-s)*j,f=(p.lado*Math.sin(Math.PI*k)+Math.sin(k*8+p.fase)*.16*(1-k))*W*.42;return [p.o[0]+dx*q-dy/l*f,p.o[1]+dy*q+dx/l*f];}
+      if(p.l){const j=1-Math.pow(k,1.7),b=p.a+p.gira*k*(1+k);return [R[0]+Math.cos(b)*p.l*W*j,R[1]+Math.sin(b)*p.l*W*j];}
+      return [R[0]+(p.x0*(1-k*.7)+Math.sin(k*7+p.x0*9)*.05)*W,R[1]+W*(.34-p.sube*k)];
+    };
+    (function cuadro(){
+      if(!cv.isConnected)return;const t=hora.currentTime||0;c.setTransform(z,0,0,z,0,0);c.clearRect(0,0,w,h);if(t>D+140)return;requestAnimationFrame(cuadro);if(t<I)return;
+      const R=centro(r),fin=t>D?1-(t-D)/140:1,poco=caja.classList.contains('cine-ligera'),v=new Map();
+      const q=Math.min(1,(t-I)/(D-I)),g=c.createRadialGradient(R[0],R[1],0,R[0],R[1],W*(.9+q*.8));g.addColorStop(0,'rgba(255,140,40,'+(.42*q*fin)+')');g.addColorStop(1,'rgba(220,50,10,0)');c.globalAlpha=1;c.fillStyle=g;c.fillRect(0,0,w,h);
+      L.forEach((p,i)=>{
+        if(poco&&i%2)return;const e=t-p.t0;if(e<0||e>p.vida)return;const k=e/p.vida;
+        if(p.x&&!p.o){if(!v.has(p.x))v.set(p.x,centro(p.x));p.o=v.get(p.x);}
+        const A=donde(p,k,R),B=donde(p,k+.05,R),s=p.o?(k<.18?0:k<.6?1:2):p.l?(k<.3?2:k<.82?1:0):(k<.22?0:k<.6?1:2),n=p.n*W*(p.sube?1-.55*k:p.l?.75+.35*Math.sin(Math.PI*k):1-.35*k);
+        c.globalAlpha=Math.min(1,k*6)*(p.sube?1-k:Math.min(1,(1-k)*5))*fin*(p.sube?.42:.62);
+        const T=Math.atan2(B[1]-A[1],B[0]-A[0]),x=Math.cos(T),y=Math.sin(T);c.setTransform(z*x,z*y,-z*y,z*x,z*A[0],z*A[1]);c.drawImage(brasa[s],-n*1.15,-n*.42,n*1.75,n*.84); /* alargada hacia donde va */
+      });
     })();
   }
   /* corriente eléctrica en vivo: sale de quien da el mate, sigue a la pieza en su viaje y envuelve al rey */
@@ -392,5 +450,5 @@ window.PCCine=(function(){
     const fuera=nodos.slice();luego(T+ms+60,()=>fuera.forEach(x=>x.remove()));
     return T+ms;
   }
-  return {entrada:entrada,volar:volar,mover:mover,mate:mate,remate:remate,victoria:victoria,quedar:quedar,murio:()=>!!resto,get RM(){return state.remateCorto?CORTO:RM;},LARGO:RM,vivo:()=>nodos.some(n=>n.isConnected&&n.className==='cine-noche'),puede:()=>!quieto(),letrero:letrero,camara:camara,limpiar:limpiar,rey:rey,jaques:jaques};
+  return {entrada:entrada,volar:volar,foto:foto,corte:corte,mover:mover,mate:mate,remate:remate,victoria:victoria,quedar:quedar,murio:()=>!!resto,get RM(){return state.remateCorto?CORTO:RM;},LARGO:RM,vivo:()=>nodos.some(n=>n.isConnected&&n.className==='cine-noche'),puede:()=>!quieto(),letrero:letrero,camara:camara,limpiar:limpiar,rey:rey,jaques:jaques};
 })();
