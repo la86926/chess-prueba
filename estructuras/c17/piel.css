@@ -368,3 +368,9 @@ html[data-piel]{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action
 html[data-piel],html[data-piel] body{overscroll-behavior:none}
 /* Aprende en móvil: la zona táctil de «Ocultar / Mostrar» llega a 44 px de alto */
 @media(max-width:480px){html[data-piel] .aa-app .engine-banner-toggle::after{top:-13px;bottom:-13px}}
+
+/* la flechita que muestra o esconde el encabezado */
+html[data-piel] .engine-banner-toggle#b-banner{position:relative;display:grid;place-items:center;width:40px;height:24px;padding:0!important;border:0!important;border-radius:99px!important;background:var(--c-relleno)!important;color:var(--c-tinta2)!important;box-shadow:none!important}
+html[data-piel] #b-banner::after{content:"";position:absolute;inset:-10px -4px}
+html[data-piel] #b-banner svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--c-mov)}
+html[data-piel] #b-banner[aria-pressed="false"] svg{transform:rotate(180deg)}

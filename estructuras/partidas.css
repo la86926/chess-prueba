@@ -1,5 +1,5 @@
 /* Chess de L · Partidas */
-html[data-piel][data-seccion="pt"]{--ap-mia:#12A07F;--ap-rival:#E2502F;--ap-floja:#E5304F;--c-sec:var(--c-pt);--c-sec-t:var(--c-melon);--c-sec-txt:var(--c-pt-t)}
+html[data-piel][data-seccion="pt"]{--ap-mia:#12A07F;--ap-rival:#E2502F;--ap-floja:#E5304F;--c-sec:var(--c-pt);--c-sec-t:var(--c-lima);--c-sec-txt:var(--c-pt-t)}
 [hidden]{display:none!important}
 .pt-lista{max-width:1180px;margin:0 auto;padding:1.1rem clamp(.8rem,3vw,1.6rem) 3rem}
 .pt-cab{display:flex;align-items:flex-end;flex-wrap:wrap;gap:.6rem 1rem;margin:0 0 1rem}
@@ -58,16 +58,16 @@ html[data-modo="oscuro"] .pt-fav[aria-pressed="true"]{color:#FF6B8F}
 /* sello */
 .pt-sello{display:block;width:100%;height:auto;overflow:visible}
 .pt-sello .papel{fill:var(--c-sec-t)}
-.pt-sello .aro{fill:none;stroke:#5E2E12;stroke-width:1.6;opacity:.75}
+.pt-sello .aro{fill:none;stroke:#26340A;stroke-width:1.6;opacity:.75}
 .pt-sello .fino{stroke-width:.8;opacity:.5}
-.pt-sello text{fill:#5E2E12;font-family:var(--c-ft)}
+.pt-sello text{fill:#26340A;font-family:var(--c-ft)}
 .pt-sello .anio{font-size:29px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .pt-sello .rot{font-size:11px;font-weight:680;letter-spacing:.14em;opacity:.82}
 .pt-sello .borde{font-size:9.400px;font-weight:650;letter-spacing:.06em}
-.pt-sello .onda{fill:none;stroke:#5E2E12;stroke-width:1.500;opacity:.6;stroke-linecap:round}
-html[data-modo="oscuro"] .pt-sello .papel{fill:#3A2A22}
-html[data-modo="oscuro"] .pt-sello .aro,html[data-modo="oscuro"] .pt-sello .onda{stroke:#FFC9AB}
-html[data-modo="oscuro"] .pt-sello text{fill:#FFDCC7}
+.pt-sello .onda{fill:none;stroke:#26340A;stroke-width:1.500;opacity:.6;stroke-linecap:round}
+html[data-modo="oscuro"] .pt-sello .papel{fill:#28310F}
+html[data-modo="oscuro"] .pt-sello .aro,html[data-modo="oscuro"] .pt-sello .onda{stroke:#C8F250}
+html[data-modo="oscuro"] .pt-sello text{fill:#E9FBB4}
 
 /* jugadores */
 .pt-gente h2{margin:1.2rem 0 .6rem;font-size:1.05rem;font-weight:650;letter-spacing:-.015em;color:var(--c-tinta)}
@@ -94,8 +94,7 @@ html[data-modo="oscuro"] .pt-ini.campeon{background:color-mix(in srgb,var(--c-id
 .pt-jug>i{width:13px;height:13px}
 .pt-jug button{min-width:0;border:0;background:none;padding:0;min-height:44px;font-size:1.05rem;font-weight:640;letter-spacing:-.015em;color:var(--c-tinta);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pt-jug span{flex:0 0 auto;color:var(--c-tinta3);font-size:.86rem}
-.pt-jug b{flex:0 0 auto;white-space:nowrap;display:inline-flex;align-items:center;gap:.25rem;margin-left:auto;padding:.25rem .65rem .25rem .5rem;border-radius:999px;background:var(--c-mant);color:#6B5000;font-size:.84rem;font-weight:640}
-html[data-modo="oscuro"] .pt-jug b{background:color-mix(in srgb,var(--c-id) 20%,transparent);color:var(--c-id)}
+.pt-jug b{flex:0 0 auto;white-space:nowrap;display:inline-flex;align-items:center;gap:.25rem;margin-left:auto;padding:.25rem .65rem .25rem .5rem;border-radius:999px;background:var(--c-tinta);color:var(--c-papel);font-size:.84rem;font-weight:640}
 .pt-jug b svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
 /* dibujos sobre el tablero */
 .ap-capa{position:absolute;pointer-events:none}
@@ -129,12 +128,6 @@ html{--ap-libre:#7C6CF0}
 .pt-letras b{display:inline-block;font:inherit;color:inherit;letter-spacing:inherit}
 .pt-letras i{font-style:normal;opacity:0}.pt-letras i.ya{opacity:1}.pt-letras i.ult{box-shadow:.12em 0 0 currentColor}
 
-/* el porqué de la jugada */
-.pt-porque{padding:.7rem 1rem .8rem;border-radius:20px;background:color-mix(in srgb,var(--c-pt) 8%,var(--c-sup));box-shadow:0 0 0 .5px var(--c-linea)}
-.pt-porque[hidden]{display:none}
-.pt-porque b:not(.pt-letras b){font-size:1.1rem;font-weight:660;color:var(--c-pt-t);font-variant-numeric:tabular-nums}
-.pt-porque p{margin:.15rem 0 0;font-size:1.06rem;font-weight:520;line-height:1.36;letter-spacing:-.01em;color:var(--c-tinta);text-wrap:pretty}
-
 /* arriba, las jugadas (‹ y › ocupan el doble); abajo, Stockfish, girar, silencio y jugada brillante */
 .pt-ctrl,.pt-fila,.pt-vec{display:flex;gap:.4rem .35rem;margin-top:.4rem}
 .pt-ctrl{margin-top:.2rem}
@@ -144,7 +137,7 @@ html{--ap-libre:#7C6CF0}
 :is(.pt-ctrl button,.pt-mini):active{transform:scale(.94)}
 :is(.pt-ctrl,.pt-mini) svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 /* las flechas que funcionan llevan el color del tema; las apagadas, un gris tenue */
-.pt-ctrl button:not(.play){background:color-mix(in srgb,var(--c-tinta) 9%,color-mix(in srgb,var(--dark,#7AA4BB) 56%,var(--c-papel)));color:var(--c-tinta)}
+.pt-ctrl button:not(.play){background:var(--c-avanza);color:var(--c-tinta)}
 .pt-ctrl button:not(.play) svg{stroke-width:2.4}
 .pt-ctrl button:not(.play):disabled{background:color-mix(in srgb,var(--c-tinta) 5%,transparent);color:color-mix(in srgb,var(--c-tinta) 26%,transparent)}
 .pt-ctrl .play{flex:0 0 50px;background:var(--c-tinta);color:var(--c-papel)}
@@ -245,8 +238,9 @@ html{--ap-libre:#7C6CF0}
   .pt-lista{padding:.7rem .7rem 2.500rem}
   .pt-partida{padding:0 .35rem 2.500rem;gap:.9rem}
   .pt-partida .pt-volver{margin-left:.1rem}
-  .en-partida .topbar .tabs,.en-partida .topbar .hdr-centro{display:none!important}
+  .en-partida .topbar .tabs{display:none!important}
   .pt-ctrl,.pt-fila{padding:0 .15rem}
+  .k-jug{font-size:1.5rem;line-height:1.1}.k-dice{margin-top:.2rem;font-size:1.05rem;line-height:1.35}.pt-porque{padding:.75rem 1rem .85rem;border-radius:22px}
   .pt-ficha{grid-template-columns:98px minmax(0,1fr)}
 }
 /* en computadora, Anterior y Siguiente van en la misma fila que Stockfish */
@@ -260,3 +254,7 @@ html{--ap-libre:#7C6CF0}
 @media(min-width:881px){.pt-partida:not(.ap-leccion) .boardcol{max-width:max(540px,min(620px,calc(100dvh - 354px)))}.pt-partida:not(.ap-leccion) .frame{width:100%;max-width:max(400px,calc(100dvh - 354px))!important;margin-inline:auto}}
 @media(max-width:480px){#pt-orden{width:100%}#pt-orden button{flex:1 1 auto;padding:0 .3rem}}
 @media(max-width:374px){.pt-ir{font-size:.84rem;padding:0 .5rem 0 .3rem}.pt-ir:last-child{padding:0 .3rem 0 .5rem}.pt-sf{font-size:.88rem;gap:.3rem;padding:0 .3rem}.pt-enlace{font-size:.82rem;gap:.3rem;padding:0 .35rem}.pt-enlace svg{width:19px;height:19px}[data-seccion="pt"] .tabs{gap:0;padding:2px}[data-seccion="pt"] .tabs .tab{padding-left:.1rem;padding-right:.1rem;font-size:.68rem;letter-spacing:-.03em}}
+
+/* claro, oscuro y el tema del tablero están en el menú: arriba queda sitio para lo demás */
+.topbar .hdr-centro{display:none!important}
+@media(min-width:881px){.topbar{grid-template-columns:minmax(150px,1fr) minmax(0,560px) minmax(150px,1fr);grid-template-areas:"marca nav extra"}.topbar .tabs{max-width:560px}}

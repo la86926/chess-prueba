@@ -907,3 +907,23 @@ html[data-android] body.aa-app{min-height:calc(100% + 2px)!important;box-sizing:
 
 /* se aprende viendo: sin pista, solución ni respuestas */
 #b-hint,#b-sol,#aa-opciones,#aa-reintentar,#aa-otra-vez{display:none!important}
+
+/* =====================================================================
+   El comentario del tutor: la tarjeta de tinta de toda la app (pc-comenta.css)
+   ===================================================================== */
+.aa-app .aa-tutor-globo{border:0;border-radius:22px;overflow:hidden;--b8-fondo:rgba(255,255,255,.13);--b8-tx:#fff;--b8-sombra:none}
+.aa-app .aa-tutor-globo:before{inset:-45%;width:auto;height:auto;border:0;transform:none}
+.aa-app .aa-tutor-cara::after{content:"";position:absolute;z-index:-1;left:calc(100% + .7rem - 6px);top:22px;width:14px;height:14px;border-radius:3px;background:#121118;transform:rotate(45deg)}
+.aa-app .aa-tutor-texto{font-size:1rem;letter-spacing:-.01em;color:rgba(255,255,255,.93)}
+.aa-app .aa-tutor-texto b{color:var(--k)}
+.aa-app :is(#aa-atras,#aa-adelante):not(:disabled){background:color-mix(in srgb,var(--dark,#7AA4BB) 45%,#fff);color:#121118}
+@media(min-width:881px){.aa-app .aa-tutor-cara::after{top:42px;left:calc(100% + .9rem - 6px)}}
+/* temario: el estado es un circulito que se llena */
+.aa-app .aa-lista-lecciones{gap:0}
+.aa-app .aa-fila-leccion,.aa-app .aa-fila-leccion:has(.aa-fl-fav){grid-template-columns:2em 1fr auto 22px;padding-block:.35rem;min-height:44px}
+.aa-app .aa-fila-leccion .aa-fl-est{grid-column:4;grid-row:1;font-size:0;gap:0;justify-self:end}
+.aa-app .aa-fila-leccion .aa-fl-fav{grid-column:3;grid-row:1}
+.aa-app .aa-fl-est i{width:20px;height:20px;box-sizing:border-box;border:2px solid color-mix(in srgb,var(--c-tinta) 17%,transparent);font-size:0}
+.aa-app .aa-fl-est i svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.aa-app .e-iniciada .aa-fl-est i{border-color:var(--c-sec);background:conic-gradient(var(--c-sec) 50%,transparent 0) content-box;padding:2px}
+.aa-app .e-completada .aa-fl-est i{border-color:var(--c-sec);background:var(--c-sec);color:var(--c-papel)}

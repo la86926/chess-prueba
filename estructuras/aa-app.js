@@ -1119,7 +1119,7 @@ function pintarNiveles(){
       nv.ids.map(function(id,j){var c=catalogoDe(id),e=estadoVisible(id);
         return '<li style="--i:'+Math.min(j,24)+'"><button type="button" class="aa-fila-leccion e-'+e+(id===marca?' aa-ultima':'')+'" data-leccion="'+id+'"'+(id===marca?' aria-current="true"':'')+'><span class="aa-fl-num">'+c.num+'</span><span class="aa-fl-tit">'+esc(c.titulo)+'</span>'+
           (favs[id]?'<span class="aa-fl-fav" title="En favoritos" aria-label="En favoritos">♥</span>':'')+
-          '<span class="aa-fl-est" title="'+TEXTO_ESTADO[e]+'"><i aria-hidden="true">'+ICONO_ESTADO[e]+'</i>'+TEXTO_ESTADO[e]+'</span></button></li>';}).join('')+
+          '<span class="aa-fl-est" title="'+TEXTO_ESTADO[e]+'"><i aria-hidden="true">'+(e==='completada'?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>':'')+'</i>'+TEXTO_ESTADO[e]+'</span></button></li>';}).join('')+
       '</ol></div></div></section>';
   }).join('');
 }

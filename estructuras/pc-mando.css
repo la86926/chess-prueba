@@ -1,0 +1,25 @@
+/* Botones bajo el tablero de PC1 y PC2 (ver pc-mando.js) */
+.mando{position:relative;display:grid;gap:8px;width:100%;max-width:620px;margin:12px auto 0}
+.mando-fila{display:flex;gap:8px}
+html[data-piel] .mando .btn{display:flex;align-items:center;justify-content:center;gap:.42rem;flex:1 1 0;min-width:0;height:50px;min-height:0;padding:0 .5rem!important;border-radius:15px!important;font-size:.95rem!important;font-weight:620!important;line-height:1;white-space:nowrap;touch-action:manipulation}
+.mando .btn svg{flex:none;width:20px!important;height:20px!important}
+html[data-piel] .mando #b-sol{flex:1.25 1 0;background:var(--c-tinta)!important;color:var(--c-papel)!important}
+html[data-piel] .mando #b-sol:disabled{background:var(--c-relleno)!important;color:var(--c-tinta2)!important}
+/* recorrer las jugadas: el color del tablero, como en las demás secciones */
+html[data-piel] .mando #b-ana-prev,html[data-piel] .mando #b-ana-next{flex:1 1 0;background:var(--c-avanza)!important;color:var(--c-tinta)!important}
+html[data-piel] .mando :is(#b-ana-prev,#b-ana-next):is(:disabled,[aria-disabled="true"]){background:color-mix(in srgb,var(--c-tinta) 5%,transparent)!important;opacity:1!important;color:color-mix(in srgb,var(--c-tinta) 26%,transparent)!important}
+html[data-piel] .mando #b-mas{flex:0 0 auto;padding:0 .85rem!important}
+.mando #b-mas svg{fill:currentColor;stroke:none}
+html[data-piel] .mando #b-mas.on{background:var(--c-tinta)!important;color:var(--c-papel)!important}
+.mas-panel{position:absolute;z-index:40;right:0;bottom:58px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:min(100%,430px);box-sizing:border-box;padding:10px;border-radius:24px;background:var(--c-sup);box-shadow:0 0 0 .5px var(--c-linea2),0 24px 60px -14px rgba(10,8,30,.42);transform-origin:calc(100% - 40px) 100%;animation:mas-sale .28s cubic-bezier(.16,1,.3,1)}
+.mas-panel[hidden]{display:none}
+html[data-modo="oscuro"] .mas-panel{background:var(--c-sup2)}
+html[data-piel] .mas-panel .btn{flex-direction:column;gap:8px;height:78px;padding:0 .1rem!important;border-radius:16px!important;background:transparent!important;color:var(--c-tinta)!important;font-size:.8rem!important;font-weight:560!important;white-space:normal;text-align:center;line-height:1.15}
+html[data-piel] .mas-panel .btn:hover{background:var(--c-relleno)!important}
+.mas-panel .btn svg{width:23px!important;height:23px!important}
+.mas-panel #txt-sound{position:static!important;width:auto!important;height:auto!important;clip-path:none!important;clip:auto!important;margin:0!important;overflow:visible!important;opacity:1!important}
+@media(min-width:881px){html[data-piel] .mando-fila .btn{height:46px}.mas-panel{bottom:54px}}
+@keyframes mas-sale{from{opacity:0;transform:translateY(10px) scale(.94)}}
+@media(max-width:430px){.mando,.mando-fila{gap:6px}.mando{margin-top:10px}html[data-piel] .mando .btn{font-size:.89rem!important;padding:0 .3rem!important}html[data-piel] .mando #b-mas{padding:0 .75rem!important}.mando #b-mas span{display:none}.mas-panel{bottom:56px}html[data-piel] .con-util .btn svg{display:none}}
+@media(max-width:350px){html[data-piel] .mando-fila:first-child .btn svg{display:none}}
+@media(prefers-reduced-motion:reduce){.mas-panel{animation:none}}

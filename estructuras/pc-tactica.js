@@ -812,11 +812,11 @@ document.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
 
   if(e.key==='ArrowRight'){
-    if(flechaVista(1))e.preventDefault();else go(1);
+    e.preventDefault();flechaVista(1);
   }
 
   else if(e.key==='ArrowLeft'){
-    if(flechaVista(-1))e.preventDefault();else go(-1);
+    e.preventDefault();flechaVista(-1);
   }
 
   else if(k==='h'){$('b-hint').click();}

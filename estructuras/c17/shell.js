@@ -12,7 +12,7 @@
   /* dirección pública de esta web (cada repositorio la declara en su index.html) */
   var WEB=document.documentElement.getAttribute('data-web')||'https://la86926.github.io/chess17/';
   var backdrop=document.getElementById('drawer-backdrop');
-  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var CALMA=window.matchMedia('(prefers-reduced-motion: reduce)');
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
   function json(k){try{return JSON.parse(ls(k)||'null');}catch(e){return null;}}
   var LOGO=(document.querySelector('.marca .c17-logo')||{}).outerHTML||'';
@@ -22,14 +22,14 @@
     '3':{t:'Aprende Ajedrez',s:'Desde la primera jugada',c1:'--c-menta',c2:'--c-cielo'},
     '1':{t:'Método PC1',s:'Táctica hasta que salga sola',c1:'--c-cielo',c2:'--c-lila'},
     '2':{t:'Método PC2',s:'Pensar como un maestro',c1:'--c-lila',c2:'--c-rosa'},
-    '4':{t:'Partidas',s:'Las que hicieron historia',c1:'--c-melon',c2:'--c-rosa'},
-    '5':{t:'Aperturas',s:'Cómo empezar cada partida',c1:'--c-rosa',c2:'--c-melon'},
+    '4':{t:'Partidas',s:'Las que hicieron historia',c1:'--c-lima',c2:'--c-menta'},
+    '5':{t:'Aperturas',s:'Cómo empezar cada partida',c1:'--c-rosa',c2:'--c-lila'},
     '6':{t:'Estructuras de peones',s:'Un plan para cada posición',c1:'--c-agua',c2:'--c-menta'},
     'id':{t:'Mi ID',s:'Tu avance, en todos tus dispositivos',c1:'--c-mant',c2:'--c-lila'}
   };
   var pasando=false,ultimoCambio=0;
   function cambio(destino,x,y,hecho){
-    if(reduce){hecho();return;}
+    if(CALMA.matches){hecho();return;}
     var d=SEC[destino]||SEC['1'],v=document.createElement('div');
     var osc=document.documentElement.getAttribute('data-modo')==='oscuro';
     v.className='c-cambio';v.setAttribute('aria-hidden','true');
@@ -91,7 +91,7 @@
     if(!arco)return;
     var l=parseFloat(arco.style.getPropertyValue('--l'))||0;
     /* si ya hay avance, el anillo siempre lo muestra aunque sea poco */
-    var f=frac>0?Math.max(frac,.025):0;
+    var f=frac>0?Math.max(frac,arco.style.getPropertyValue('--v')?.1:.025):0;
     arco.style.setProperty('--o',(l*(1-Math.min(1,f))).toFixed(2));
   }
   function pintarAvance(){
@@ -210,7 +210,7 @@
       completarMiId();
     }).observe(cuenta,{childList:true});
     /* el pase responde al puntero con un brillo sutil */
-    if(!reduce)cuenta.addEventListener('pointermove',function(e){
+    if(!CALMA.matches)cuenta.addEventListener('pointermove',function(e){
       var p=e.target.closest&&e.target.closest('.mi-id-usuario');if(!p)return;
       var r=p.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height;
       p.style.setProperty('--bx',(fx*100).toFixed(1)+'%');p.style.setProperty('--by',(fy*100).toFixed(1)+'%');
@@ -269,7 +269,54 @@
     new MutationObserver(function(){if(backdrop.classList.contains('open')){cargarMinis();var a=fila.querySelector('[aria-checked="true"]');/* centra el fondo elegido solo de lado: scrollIntoView también movía el menú hacia abajo y el logo quedaba bajo el botón */if(a)try{var ra=a.getBoundingClientRect(),rf=fila.getBoundingClientRect();fila.scrollLeft+=(ra.left-rf.left)-(rf.width-ra.width)/2;}catch(e){}}}).observe(backdrop,{attributes:true,attributeFilter:['class']});
   })();
 
-  /* ---------- teclado: Escape cierra el menú; al abrirlo, el foco va a la sección activa ---------- */
+  /* ---------- teclado de la computadora ----------
+     Las teclas llegan a la sección que se ve sin hacer clic antes: se le da el foco al abrirla y,
+     si el foco quedó aquí (el menú, la barra), la tecla se le pasa. */
+  function seccion(){var f=document.querySelector('iframe.app-frame.active');try{return f&&f.contentDocument&&f.contentDocument.body?f:null;}catch(e){return null;}}
+  function tapada(){return backdrop.classList.contains('open')||!!document.querySelector('.c-hoja.open,.c-cambio')||!!(window.PCTutorial&&PCTutorial.abierto&&PCTutorial.abierto());}
+  function foco(){
+    if(tapada())return;var a=document.activeElement,f=seccion();
+    if(!f||a===f||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.offsetParent))return;
+    try{f.contentWindow.focus();}catch(e){}
+  }
+  window.C17_FOCO=function(){setTimeout(foco,60);};
+  var marcos=document.querySelectorAll('iframe.app-frame');
+  for(var m=0;m<marcos.length;m++)marcos[m].addEventListener('load',window.C17_FOCO);
+  window.C17_FOCO();window.addEventListener('focus',window.C17_FOCO);
+  document.addEventListener('keydown',function(e){
+    if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||!/^(Arrow(Left|Right)| |[a-z])$/i.test(e.key))return;
+    var t=e.target;if(tapada()||(t.closest&&t.closest('input,textarea,select,[contenteditable]')))return;
+    if(e.key===' '&&t.closest&&t.closest('button,a'))return;
+    var f=seccion();if(!f)return;
+    e.preventDefault();foco();
+    var w=f.contentWindow;w.document.body.dispatchEvent(new w.KeyboardEvent('keydown',{key:e.key,code:e.code,bubbles:true,cancelable:true}));
+  });
+
+  /* ---------- tema del tablero: abre el selector de la sección que se ve ---------- */
+  var tablero=document.getElementById('c-tablero');
+  function pintarTablero(){
+    var f=seccion(),d=f&&f.contentDocument,n=d&&d.getElementById('pc-tablero-nombre');tablero.hidden=!n;if(!n)return;
+    var c=f.contentWindow.getComputedStyle(d.documentElement);
+    document.getElementById('c-tablero-nombre').textContent=n.textContent;
+    tablero.style.setProperty('--os',c.getPropertyValue('--dark'));tablero.style.setProperty('--cl',c.getPropertyValue('--light'));
+  }
+  if(tablero){
+    tablero.onclick=function(){var f=seccion();document.getElementById('menu-button').click();setTimeout(function(){try{f.contentDocument.getElementById('pc-tablero-btn').click();}catch(e){}},260);};
+    new MutationObserver(function(){if(backdrop.classList.contains('open'))pintarTablero();}).observe(backdrop,{attributes:true,attributeFilter:['class']});
+  }
+
+  /* ---------- animaciones: sí o no ---------- */
+  (function(){
+    var b=document.getElementById('c-mov-btn'),M=window.C17Movimiento;if(!b||!M)return;
+    function pintar(){b.setAttribute('aria-checked',String(!M.reducido()));}
+    b.onclick=function(){
+      M.guardar(M.reducido());pintar();
+      for(var i=0;i<marcos.length;i++)try{marcos[i].contentWindow.C17Movimiento.aplicar();}catch(e){}
+    };
+    pintar();
+  })();
+
+  /* ---------- Escape cierra el menú; al abrirlo, el foco va a la sección activa ---------- */
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'&&backdrop.classList.contains('open')){var mb=document.getElementById('menu-button');mb.click();mb.focus();}
   });

@@ -180,7 +180,8 @@
   const D=PT_DIBUJO(()=>abierta?abierta.r:'w');
   function pintarTexto(k){
     const t=textoDe(k);
-    $('pt-porque').innerHTML=t?'<b>'+(k?PT.numero('',k)+figurina(abierta.s[k-1]):'Qué mirar')+'</b><p>'+PT.escribir(t)+'</p>':'';
+    $('pt-porque').classList.toggle('vacio',!t);
+    $('pt-porque').innerHTML=t?(k?PT.cabeza(PT.numero('',k),abierta.s[k-1]):PT.cabeza('','','Qué mirar'))+'<p class="k-dice">'+PT.escribir(t)+'</p>':'';
   }
   /* el alto se reserva para el texto más largo: los botones no se mueven bajo el dedo */
   function prepararTexto(){

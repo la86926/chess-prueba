@@ -20,17 +20,17 @@
 </script>
 <link rel="preload" href="pc-base.css?v=1" as="style">
 <link rel="preload" href="pc-tactica.css?v=2" as="style">
-<link rel="preload" href="pc-diseno.css?v=6" as="style">
+<link rel="preload" href="pc-diseno.css?v=7" as="style">
 <link rel="preload" href="pc-ajedrez.js?v=1" as="script">
-<link rel="preload" href="pc-tablero.js?v=17" as="script">
-<link rel="preload" href="pc-tactica.js?v=7" as="script">
-<link rel="preload" href="pc-sistema.js?v=2" as="script">
-<link rel="preload" href="c17/tokens.css?v=11" as="style">
-<link rel="preload" href="c17/piel.css?v=16" as="style">
+<link rel="preload" href="pc-tablero.js?v=19" as="script">
+<link rel="preload" href="pc-tactica.js?v=8" as="script">
+<link rel="preload" href="pc-sistema.js?v=3" as="script">
+<link rel="preload" href="c17/tokens.css?v=12" as="style">
+<link rel="preload" href="c17/piel.css?v=17" as="style">
 <link rel="preload" href="c17/piel.js?v=9" as="script">
 <link rel="preload" href="c17/fondos.js?v=5" as="script">
 <!-- las lecciones y la app se piden desde el principio, junto con la página -->
-<link rel="preload" href="aa-app.css?v=20261226-aa74" as="style">
+<link rel="preload" href="aa-app.css?v=20261226-aa75" as="style">
 <link rel="preload" href="aa-catalogo.js?v=20261021-aa69" as="script">
 <link rel="preload" href="aa-datos.js?v=20261224-estructuras" as="script">
 <link rel="preload" href="aa-lecciones-n1.js?v=20261227-aa76" as="script">
@@ -39,7 +39,7 @@
 <link rel="preload" href="aa-lecciones-n4.js?v=20261224-aa72" as="script">
 <link rel="preload" href="aa-lecciones-n5.js?v=20261226-aa75" as="script">
 <link rel="preload" href="aa-lecciones-n6.js?v=20261226-aa75" as="script">
-<link rel="preload" href="aa-app.js?v=20261227-aa80" as="script">
+<link rel="preload" href="aa-app.js?v=20261227-aa81" as="script">
 <link rel="preload" href="pc-compartir.js?v=3" as="script">
 <link rel="preload" href="pc-mascota.js?v=24" as="script">
 <meta charset="UTF-8">
@@ -48,6 +48,7 @@
 <meta name="theme-color" content="#0F1411">
 <title>Aprende Ajedrez</title>
 <script>window.PC_SECCION='3';window.PC_CLAVE='aa_';window.PC_CLAVE_PESTANA='aa_tab_ultimo';</script>
+<script src="c17/movimiento.js?v=1"></script>
 <script src="pc-inicio.js?v=1"></script>
 <link rel="icon" type="image/png" sizes="16x16" href="c17/fav-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="c17/fav-32.png">
@@ -59,14 +60,15 @@
      lo propio de Aprende Ajedrez está aquí y en aa-*.js / aa-app.css. -->
 <link rel="stylesheet" href="pc-base.css?v=1">
 <link rel="stylesheet" href="pc-tactica.css?v=2">
-<link rel="stylesheet" href="pc-diseno.css?v=6">
+<link rel="stylesheet" href="pc-diseno.css?v=7">
 
 <link rel="stylesheet" href="pc-escena.css?v=2">
 <link rel="stylesheet" href="pc-cine.css?v=6">
-<link rel="stylesheet" href="aa-app.css?v=20261226-aa74">
+<link rel="stylesheet" href="aa-app.css?v=20261226-aa75">
 <link rel="stylesheet" href="c17/fuentes.css?v=3">
-<link rel="stylesheet" href="c17/tokens.css?v=11">
-<link rel="stylesheet" href="c17/piel.css?v=16">
+<link rel="stylesheet" href="c17/tokens.css?v=12">
+<link rel="stylesheet" href="c17/piel.css?v=17">
+<link rel="stylesheet" href="pc-comenta.css?v=1">
 <script src="c17/piel.js?v=9" defer></script>
 <script src="c17/fondos.js?v=5"></script>
 </head>
@@ -140,7 +142,7 @@
         <span class="aa-cara-baile"><img fetchpriority="low" class="p0" src="mascota-cara.png" alt=""><img fetchpriority="low" class="p1" src="mascota-cara.png" alt=""><img fetchpriority="low" class="p2" src="mascota-cara.png" alt=""><img fetchpriority="low" class="p3" src="mascota-cara.png" alt=""></span>
         <span class="aa-cara-notas"></span>
       </div>
-      <div class="aa-tutor-globo">
+      <div class="aa-tutor-globo comenta">
         <p class="aa-tutor-texto" id="aa-dice">¡Hola! Elige una lección para empezar.</p>
         <div class="aa-opciones" id="aa-opciones" role="group" hidden></div>
         <div class="aa-tutor-acciones" id="aa-tutor-acciones">
@@ -610,13 +612,13 @@
 >
 
 <script src="pc-ajedrez.js?v=1"></script>
-<script src="pc-tablero.js?v=17"></script>
+<script src="pc-tablero.js?v=19"></script>
 <script src="pc-motor.js?v=1"></script>
 <script>/* Aprende no usa el libro de ejercicios: posición neutra; las lecciones están en aa-lecciones-*.js */
 window.PC_EJERCICIOS=[{"n":0,"lv":"F","fen":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","o":"w","ln":[],"u":[],"w":"","b":"","ev":"","tg":[],"v":0,"full":""}];</script>
-<script src="pc-tactica.js?v=7"></script>
+<script src="pc-tactica.js?v=8"></script>
 
-<script src="pc-sistema.js?v=2"></script>
+<script src="pc-sistema.js?v=3"></script>
 
 <script src="pc-compartir.js?v=3"></script>
 <script src="aa-catalogo.js?v=20261021-aa69"></script>
@@ -630,7 +632,7 @@ window.PC_EJERCICIOS=[{"n":0,"lv":"F","fen":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/
 <script src="pc-escena.js?v=9"></script>
 <script src="pc-cine.js?v=8"></script>
 <script src="aa-vistas.js?v=2"></script>
-<script src="aa-app.js?v=20261227-aa80"></script>
+<script src="aa-app.js?v=20261227-aa81"></script>
 <script src="pc-mascota.js?v=24"></script>
 </body>
 </html>

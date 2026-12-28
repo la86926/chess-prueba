@@ -274,10 +274,10 @@
   function pintarTexto(p){
     [...$('ap-pasos').children].forEach((e,i)=>e.className=i<k?'ya':i===k?'ya aqui':'');
     const n=p.h.length,san=p.h[n-1],idea='ofc'.includes(ap.c),esJugada=k>0&&!p.nota&&!idea,final=k===lista.length-1,s=SIGNO[p.s];
-    $('ap-texto').className='ap-texto c-'+ap.c;
-    const cab=esJugada?'<b class="ap-san">'+PT.numero(p.F,n)+figurina(san)+'</b>'+(s?'<em class="s-'+s[0]+'">'+s[1]+'</em>':''):'<b>'+(p.ctx?'La misma posición':idea?'Idea '+(k+(lista[0].ctx?0:1)):p.nota?'Recuerda':'Inicio')+'</b>'+(ap.ctx&&!p.ctx&&(idea||k===0)?'<em class="ap-misma">'+svg('<path d="M5 5h14v14H5zM12 5v14M5 12h14"/>')+ap.ctx+'</em>':'');
+    $('ap-texto').className='ap-texto c-'+ap.c+(p.t||final?'':' vacio');
+    const cab=esJugada?PT.cabeza(PT.numero(p.F,n),san)+(s?'<em class="s-'+s[0]+'">'+s[1]+'</em>':''):PT.cabeza('','',p.ctx?'La misma posición':idea?'Idea '+(k+(lista[0].ctx?0:1)):p.nota?'Recuerda':'Inicio')+(ap.ctx&&!p.ctx&&(idea||k===0)?'<em class="ap-misma">'+svg('<path d="M5 5h14v14H5zM12 5v14M5 12h14"/>')+ap.ctx+'</em>':'');
     const sola=!p.t; /* sin explicación el recuadro queda en blanco (solo avisa el final); lo que ya muestra el tablero se dice al lector de pantalla */
-    $('ap-dicho').innerHTML='<div class="ap-cab-t">'+(sola?'':cab)+(final?'<strong>'+svg(IC.bien)+ap.fin+'</strong>':sola||p.ctx?'':'<small>'+(k+(lista[0].ctx?0:1))+' de '+(lista.length-(lista[0].ctx?1:0))+'</small>')+'</div>'+(sola?'<p class="pt-oculto">'+esc(decir(san))+'</p>':'<p>'+PT.escribir(p.t)+'</p>');
+    $('ap-dicho').innerHTML='<div class="ap-cab-t">'+(sola?'':cab)+(final?'<strong>'+svg(IC.bien)+ap.fin+'</strong>':sola||p.ctx?'':'<small>'+(k+(lista[0].ctx?0:1))+' de '+(lista.length-(lista[0].ctx?1:0))+'</small>')+'</div>'+(sola?'<p class="pt-oculto">'+esc(decir(san))+'</p>':'<p class="k-dice">'+PT.escribir(p.t)+'</p>');
     $('pt-partida').classList.toggle('acabo',final);
   }
   /* reserva el alto del texto más largo del apartado: así los controles no se mueven bajo el dedo */

@@ -21,7 +21,7 @@ const FILES=['a','b','c','d','e','f','g','h'];
 function aplicarBanner(oculto,animar){
   const encabezado=document.querySelector('header.topbar'),boton=$('b-banner');
   if(!encabezado||!boton)return;
-  boton.textContent=oculto?'Mostrar':'Ocultar';
+  boton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></svg>';boton.setAttribute('aria-label',oculto?'Mostrar encabezado superior':'Ocultar encabezado superior');
   boton.setAttribute('aria-pressed',oculto?'true':'false');
   /* Android: persiana sin transform ni desenfoque de fondo. El encabezado conserva su tamaño y su diseño
      (nada se reacomoda por dentro); solo su margen inferior se recoge, así el contenido sube o baja de verdad,
@@ -56,7 +56,6 @@ function aplicarBanner(oculto,animar){
     };
     return;
   }
-  boton.setAttribute('aria-label',oculto?'Mostrar encabezado superior':'Ocultar encabezado superior');
   const raizB=document.documentElement;
   const mover=[];
   for(let e=encabezado.nextElementSibling;e;e=e.nextElementSibling){
@@ -385,10 +384,9 @@ function pasoVista(d){
   if(d>0&&m)try{if(m.captured)sndCapture();else sndMove();}catch(e){}
   return true;
 }
-/* flechas del teclado en PC1 y PC2: recorren las jugadas; si no hay ninguna, cambian de ejercicio */
+/* flechas del teclado en PC1 y PC2: recorren las jugadas, como los botones; nunca cambian de ejercicio */
 function flechaVista(d){
-  if(state.freemode||LADOS.vale()||state.step>0){if(!state.busy||reproduciendoSolucion)pasoVista(d);return true;}
-  return false;
+  if((state.freemode||LADOS.vale()||state.step>0)&&(!state.busy||reproduciendoSolucion))pasoVista(d);
 }
 /* pone los toques en un tablero · o: vale() y paso(±1), como LADOS */
 function ladosTablero(caja,o){

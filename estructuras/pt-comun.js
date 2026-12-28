@@ -235,5 +235,11 @@ const PT=(function(){
     };
     paso(t0);
   }
-  return {escribir:escribir,pintarPlay:pintarPlay,numero:numero,esc:esc,svg:svg,IC:IC,BRILLANTE:BRILLANTE,CALMA:CALMA,guardado:guardado,llano:llano,lugar:lugar,capa:capa,ultima:ultima,marcarClave:marcarClave,brillar:brillar,apagar:apagar,visor:visor,video:video,atras:atras};
+  /* encabezado del comentario: la jugada (o un rótulo) en grande y, al fondo, la pieza que se movió */
+  function cabeza(num,san,rotulo){
+    if(!san)return '<b class="k-jug"><span>'+esc(rotulo)+'</span></b>';
+    const f=/^O/.test(san)?'K':/^[KQRBN]/.test(san)?san[0]:'P';
+    return '<b class="k-jug"><span><u>'+num+'</u>'+figurina(san)+'</span></b><i class="k-fondo" aria-hidden="true">'+PIECES['w'+f]+'</i>';
+  }
+  return {cabeza:cabeza,escribir:escribir,pintarPlay:pintarPlay,numero:numero,esc:esc,svg:svg,IC:IC,BRILLANTE:BRILLANTE,CALMA:CALMA,guardado:guardado,llano:llano,lugar:lugar,capa:capa,ultima:ultima,marcarClave:marcarClave,brillar:brillar,apagar:apagar,visor:visor,video:video,atras:atras};
 })();

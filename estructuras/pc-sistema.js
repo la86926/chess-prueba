@@ -915,6 +915,7 @@ document.currentScript.insertAdjacentHTML('beforebegin',`
     var siguiente=document.getElementById('b-next-top');
     var filaSuperior=anterior&&anterior.parentElement;
     /* Aprende tiene su propia fila de navegación */
+    if(document.getElementById('pc-mando'))return; /* PC1 y PC2: pc-mando.js */
     var reiniciar=window.PC_SECCION==='3'?null:document.getElementById('b-reset');
     var filaInferior=reiniciar&&reiniciar.parentElement;
     if(!anterior||!siguiente||!filaInferior)return;

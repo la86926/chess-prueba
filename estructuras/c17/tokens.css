@@ -9,9 +9,9 @@
   --c-fd:var(--c-ft);
 
   /* pasteles de marca */
-  --c-lila:#D9D0FF;  --c-menta:#CBF1DF; --c-cielo:#CFE3FF; --c-mant:#FFF1BF; --c-rosa:#FFD9E6; --c-melon:#FFDCC7; --c-agua:#C9EEF3;
+  --c-lila:#D9D0FF;  --c-menta:#CBF1DF; --c-cielo:#CFE3FF; --c-mant:#FFF1BF; --c-rosa:#FFD9E6; --c-lima:#E2F6A8; --c-agua:#C9EEF3;
   /* tintas de cada sección (texto y anillos) */
-  --c-aa:#2E9E74; --c-pc1:#3B78E0; --c-pc2:#7458E8; --c-pt:#C2662F; --c-ap:#C9427C; --c-es:#15899B; --c-id:#C99A12;
+  --c-aa:#2E9E74; --c-pc1:#3B78E0; --c-pc2:#7458E8; --c-pt:#6C9A00; --c-ap:#C9427C; --c-es:#15899B; --c-id:#C99A12;
 
   --c-r-s:10px; --c-r-m:14px; --c-r-l:22px; --c-r-xl:28px;
   --c-mov:cubic-bezier(.22,1,.36,1);
@@ -26,7 +26,7 @@ html[data-modo="claro"]{
   --c-vidrio:rgba(250,250,252,.72);
   --c-acento:#5B47D6;
   --c-bien:#16704C; --c-mal:#B02A50; --c-aviso:#7E5D00;
-  --c-aa-t:#1E7D59; --c-pc1-t:#2A62C9; --c-pc2-t:#5B3FD0; --c-pt-t:#9A4A1C; --c-ap-t:#A12A5F; --c-es-t:#0D6675; --c-id-t:#7E5D00; --c-acento-t:#4B38C4;
+  --c-aa-t:#1E7D59; --c-pc1-t:#2A62C9; --c-pc2-t:#5B3FD0; --c-pt-t:#476400; --c-ap-t:#A12A5F; --c-es-t:#0D6675; --c-id-t:#7E5D00; --c-acento-t:#4B38C4;
   --c-velo:rgba(28,27,34,.22);
   --c-s1:0 1px 1px rgba(30,25,70,.04),0 1px 3px rgba(30,25,70,.06);
   --c-s2:0 1px 2px rgba(30,25,70,.05),0 8px 24px -10px rgba(40,30,100,.16);
@@ -40,9 +40,9 @@ html[data-modo="oscuro"]{
   --c-linea:rgba(255,255,255,.08); --c-linea2:rgba(255,255,255,.14);
   --c-vidrio:rgba(25,24,31,.72);
   --c-acento:#B4A6FF;
-  --c-aa:#7FDDB6; --c-pc1:#8DB8FF; --c-pc2:#B9A8FF; --c-pt:#FFB791; --c-ap:#FF9CC4; --c-es:#7ADCEB; --c-id:#F2D27A;
+  --c-aa:#7FDDB6; --c-pc1:#8DB8FF; --c-pc2:#B9A8FF; --c-pt:#C8F250; --c-ap:#FF9CC4; --c-es:#7ADCEB; --c-id:#F2D27A;
   --c-bien:#7FDDB6; --c-mal:#FF8EAE; --c-aviso:#F2D27A;
-  --c-aa-t:#7FDDB6; --c-pc1-t:#8DB8FF; --c-pc2-t:#B9A8FF; --c-pt-t:#FFB791; --c-ap-t:#FF9CC4; --c-es-t:#7ADCEB; --c-id-t:#F2D27A; --c-acento-t:#B4A6FF;
+  --c-aa-t:#7FDDB6; --c-pc1-t:#8DB8FF; --c-pc2-t:#B9A8FF; --c-pt-t:#C8F250; --c-ap-t:#FF9CC4; --c-es-t:#7ADCEB; --c-id-t:#F2D27A; --c-acento-t:#B4A6FF;
   --c-velo:rgba(0,0,0,.5);
   --c-s1:0 1px 2px rgba(0,0,0,.4);
   --c-s2:0 1px 2px rgba(0,0,0,.4),0 10px 28px -12px rgba(0,0,0,.7);
