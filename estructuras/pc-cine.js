@@ -5,7 +5,7 @@
                       Ninguna pieza viaja de un tablero al otro, para que no parezca una jugada
      mover(mv,o)      una jugada. La que se enseña brilla: se apaga el tablero, la pieza se levanta, viaja con estela y sombra, y golpea;
                       lo capturado se rompe. La respuesta del rival (o.brilla===false) solo se desliza hasta su casilla
-     remate(mv,o)     la jugada de mate, en todas las secciones: la pieza hace su recorrido y, mientras, el fuego y la corriente se le meten al rey; al caer, la X lo tumba
+     remate(mv,o)     la jugada de mate, en todas las secciones: la pieza hace su recorrido y, mientras, la corriente sacude al rey; al caer, el fuego sale recto por su línea y la X lo tumba
      mate(rey,t)      la cámara se acerca, salen rayos y el rótulo JAQUE MATE
      victoria(mv,o)   ejercicio resuelto en PC1 y PC2: golpe de juego de pelea, rótulo y racha
      letrero(texto,o) rótulo sobre el tablero · camara(casillas,o) acerca el tablero a esas casillas
@@ -275,12 +275,12 @@ window.PCCine=(function(){
       rk(S,'rotate('+fin+'deg)'));
     r.style.zIndex=23;r.classList.add('cine-herido');const sana=()=>r.classList.remove('cine-herido');alCortar.push(sana);luego(S,sana,true);anima(r,ck,{duration:G});
     const dib=r.querySelector('svg');if(dib)anima(dib,[0,1,0,1,0,.6,0].map(v=>({filter:'invert('+v+') brightness('+(1+v*.5)+')'})),{delay:RM.carga+60,duration:D-RM.carga-60,easing:'steps(2,end)',fill:'none'});
-    const queman=quien.filter(q=>'qrb'.includes(mesa.game.get(q).type));if(queman.length)fuego(hora,r,queman,W); /* el fuego es de la dama, la torre y el alfil; caballo y peón, solo corriente */
     corriente(hora,e,r,mv.to,quien,W);
     /* todo en el instante en que cae la pieza: la X sobre el rey, el destello, las grietas y el temblor */
     const X=K[0]+.5,Y=K[1]+.5;
     [[-1.9,1.5,1.9,-1.5],[-1.75,-1.6,1.75,1.6]].forEach((v,i)=>{const d='M'+(X+v[0])+' '+(Y+v[1])+'L'+(X+v[2])+' '+(Y+v[3]),t=pon('cine-tajo','<svg viewBox="0 0 8 8"><path class="a" pathLength="1" d="'+d+'"/><path class="b" pathLength="1" d="'+d+'"/></svg>');t.querySelectorAll('path').forEach(q=>anima(q,[{strokeDashoffset:1,opacity:0},{strokeDashoffset:.98,opacity:1,offset:.01},{strokeDashoffset:0,opacity:1,offset:.1},{strokeDashoffset:0,opacity:1,offset:.55},{strokeDashoffset:0,opacity:0}],{delay:D-10+i*50,duration:780,easing:'ease-out',fill:'both'}));});
     const m=marco(),fl=pon('cine-destello','',m);fl.style.setProperty('--x',X*12.5+'%');fl.style.setProperty('--y',Y*12.5+'%');anima(fl,[{opacity:0},{opacity:.9,offset:.12},{opacity:0}],{delay:D-10,duration:220,easing:'ease-out',fill:'both'});
+    const queman=quien.filter(q=>'qrb'.includes(mesa.game.get(q).type));if(queman.length)fuego(hora,k,queman,W); /* el fuego es de la dama, la torre y el alfil; caballo y peón, solo corriente */
     onda(k,'#FF5A36',D,3.6);polvo(k,'#FF5A36',D,22,2.1);grietas(mv.to,D);onda(mv.to,'#5CC8FF',D,4.4);onda(mv.to,'#DDF3FF',D+90,3);polvo(mv.to,'#BFEAFF',D,18,1.5);temblor(D,13);
     destruir(k,r,[x,y],s,fin,D,S,W);
     /* la onda del golpe recorre el tablero y hace saltar las demás piezas */
@@ -328,34 +328,33 @@ window.PCCine=(function(){
       });c.globalAlpha=1;
     })();
   }
-  /* fuego que se le mete al rey: una lengua sale de quien da el mate, junto con la corriente, y un remolino se cierra sobre él.
-     Termina cuando cae la pieza: después solo queda la explosión */
+  /* fuego: en el instante en que cae la pieza, una llamarada recta sale de quien da el mate, por su misma fila, columna o diagonal, y se le
+     mete al rey junto con la corriente. Antes de caer no hay fuego, y se apaga antes de que el rey quede en el suelo */
   let brasa=null;
-  function fuego(hora,r,quien,W){
+  function fuego(hora,k,quien,W){
     const m=marco(),cv=document.createElement('canvas'),c=cv.getContext&&cv.getContext('2d');if(!c)return;
-    const z=Math.min(2,window.devicePixelRatio||1),w=m.offsetWidth,h=m.offsetHeight,D=RM.cae,I=RM.carga,al=Math.random,de=quien.map(q=>pieza(q)).filter(Boolean),L=[],caja=mesa.el.parentNode;
-    cv.width=w*z;cv.height=h*z;cv.className='cine-corriente';m.appendChild(cv);c.scale(z,z);c.globalCompositeOperation='lighter';
+    const z=Math.min(2,window.devicePixelRatio||1),w=m.offsetWidth,h=m.offsetHeight,D=RM.cae,F=RM.suelo-40,al=Math.random,L=[],caja=mesa.el.parentNode,en=mesa;
+    cv.width=w*z;cv.height=h*z;cv.className='cine-corriente cine-llama';m.appendChild(cv);
     if(!brasa)brasa=[['255,246,206','255,205,96'],['255,196,84','255,112,24'],['255,120,36','214,36,8']].map(k=>{const s=document.createElement('canvas');s.width=s.height=48;const x=s.getContext('2d'),g=x.createRadialGradient(24,24,0,24,24,24);g.addColorStop(0,'rgba('+k[0]+',.95)');g.addColorStop(.38,'rgba('+k[1]+',.55)');g.addColorStop(1,'rgba('+k[1]+',0)');x.fillStyle=g;x.fillRect(0,0,48,48);return s;});
-    for(let i=0;i<190;i++)L.push({t0:I+30+(D-I-250)*al(),vida:300+al()*170,x:de[i%Math.max(1,de.length)],lado:(al()-.5)*1.5,fase:al()*6.3,n:.4+al()*.4});   /* la lengua */
-    for(let i=0;i<210;i++)L.push({t0:I+60+(D-I-330)*Math.pow(al(),.6),vida:320+al()*160,a:al()*6.3,l:.95+al()*1.25,gira:1.7+al()*1.5,n:.36+al()*.42});   /* el remolino */
-    for(let i=0;i<90;i++)L.push({t0:I+220+(D-I-260)*Math.pow(al(),.5),vida:190+al()*190,sube:.55+al()*1.05,x0:(al()-.5)*.7,n:.32+al()*.36});   /* el rey arde */
-    const centro=x=>{const a=x.getBoundingClientRect(),b=m.getBoundingClientRect(),g=b.width/w||1;return [(a.left-b.left+a.width/2)/g,(a.top-b.top+a.height/2)/g];};
-    /* dónde está cada llama en el tramo k (0 nace, 1 se mete al rey) */
-    const donde=(p,k,R)=>{
-      if(p.o){const j=.35*k+.65*k*k,dx=R[0]-p.o[0],dy=R[1]-p.o[1],l=Math.hypot(dx,dy)||1,s=Math.min(.45*W/l,.4),q=s+(1-s)*j,f=(p.lado*Math.sin(Math.PI*k)+Math.sin(k*8+p.fase)*.16*(1-k))*W*.42;return [p.o[0]+dx*q-dy/l*f,p.o[1]+dy*q+dx/l*f];}
-      if(p.l){const j=1-Math.pow(k,1.7),b=p.a+p.gira*k*(1+k);return [R[0]+Math.cos(b)*p.l*W*j,R[1]+Math.sin(b)*p.l*W*j];}
-      return [R[0]+(p.x0*(1-k*.7)+Math.sin(k*7+p.x0*9)*.05)*W,R[1]+W*(.34-p.sube*k)];
-    };
+    quien.forEach((q,i)=>{
+      for(let n=0;n<150;n++)L.push({de:i,t0:D-20+al()*(F-D-190),vida:120+al()*90,lado:(al()-.5)*2,n:.5+al()*.5});              /* la llamarada */
+    });
+    for(let n=0;n<120;n++)L.push({t0:D+60+al()*(F-D-230),vida:130+al()*110,a:al()*6.3,l:.45+al()*.85,n:.4+al()*.45});           /* el rey, envuelto */
+    const centro=q=>{const a=en.cel(q).getBoundingClientRect(),b=m.getBoundingClientRect(),g=b.width/w||1;return [(a.left-b.left+a.width/2)/g,(a.top-b.top+a.height/2)/g];};
     (function cuadro(){
-      if(!cv.isConnected)return;const t=hora.currentTime||0;c.setTransform(z,0,0,z,0,0);c.clearRect(0,0,w,h);if(t>D+140)return;requestAnimationFrame(cuadro);if(t<I)return;
-      const R=centro(r),fin=t>D?1-(t-D)/140:1,poco=caja.classList.contains('cine-ligera'),v=new Map();
-      const q=Math.min(1,(t-I)/(D-I)),g=c.createRadialGradient(R[0],R[1],0,R[0],R[1],W*(.9+q*.8));g.addColorStop(0,'rgba(255,140,40,'+(.42*q*fin)+')');g.addColorStop(1,'rgba(220,50,10,0)');c.globalAlpha=1;c.fillStyle=g;c.fillRect(0,0,w,h);
+      if(!cv.isConnected)return;const t=hora.currentTime||0;c.setTransform(z,0,0,z,0,0);c.clearRect(0,0,w,h);if(t>F)return;requestAnimationFrame(cuadro);if(t<D-20)return;
+      c.globalCompositeOperation='lighter';c.lineCap='round';
+      const R=centro(k),fin=Math.min(1,(F-t)/130),poco=caja.classList.contains('cine-ligera'),llega=Math.min(1,(t-D+20)/85);
+      const V=quien.map(q=>{const P=centro(q),dx=R[0]-P[0],dy=R[1]-P[1],l=Math.hypot(dx,dy)||1;return {P:P,u:[dx/l,dy/l],l:l};});
+      /* el corazón de la llamarada: recto, de la pieza al rey */
+      V.forEach(v=>{const i=Math.min(W*.36,v.l*.36),f=i+(v.l-i)*llega,late=1+.16*Math.sin(t/11);
+        [[.62,'rgba(226,44,8,.34)'],[.4,'rgba(255,122,24,.5)'],[.19,'rgba(255,224,130,.85)']].forEach(x=>{c.globalAlpha=fin;c.strokeStyle=x[1];c.lineWidth=W*x[0]*late*fin;c.beginPath();c.moveTo(v.P[0]+v.u[0]*i,v.P[1]+v.u[1]*i);c.lineTo(v.P[0]+v.u[0]*f,v.P[1]+v.u[1]*f);c.stroke();});});
       L.forEach((p,i)=>{
-        if(poco&&i%2)return;const e=t-p.t0;if(e<0||e>p.vida)return;const k=e/p.vida;
-        if(p.x&&!p.o){if(!v.has(p.x))v.set(p.x,centro(p.x));p.o=v.get(p.x);}
-        const A=donde(p,k,R),B=donde(p,k+.05,R),s=p.o?(k<.18?0:k<.6?1:2):p.l?(k<.3?2:k<.82?1:0):(k<.22?0:k<.6?1:2),n=p.n*W*(p.sube?1-.55*k:p.l?.75+.35*Math.sin(Math.PI*k):1-.35*k);
-        c.globalAlpha=Math.min(1,k*6)*(p.sube?1-k:Math.min(1,(1-k)*5))*fin*(p.sube?.42:.62);
-        const T=Math.atan2(B[1]-A[1],B[0]-A[0]),x=Math.cos(T),y=Math.sin(T);c.setTransform(z*x,z*y,-z*y,z*x,z*A[0],z*A[1]);c.drawImage(brasa[s],-n*1.15,-n*.42,n*1.75,n*.84); /* alargada hacia donde va */
+        if(poco&&i%2)return;const e=t-p.t0;if(e<0||e>p.vida)return;const j=e/p.vida;let x,y,T,n=p.n*W,s;
+        if(p.l){const r=p.l*W*Math.pow(1-j,.7);x=R[0]+Math.cos(p.a+j*1.6)*r;y=R[1]+Math.sin(p.a+j*1.6)*r;T=p.a+j*1.6+Math.PI;s=j<.35?2:j<.75?1:0;}
+        else{const v=V[p.de],i0=W*.34,d=i0+(v.l+W*.12-i0)*j,o=p.lado*W*(.08+.2*Math.sin(Math.PI*Math.min(1,j*1.15)));x=v.P[0]+v.u[0]*d-v.u[1]*o;y=v.P[1]+v.u[1]*d+v.u[0]*o;T=Math.atan2(v.u[1],v.u[0]);s=Math.abs(p.lado)<.35?0:Math.abs(p.lado)<.72?1:2;}
+        const X=Math.cos(T),Y=Math.sin(T);c.globalAlpha=Math.min(1,j*7)*Math.min(1,(1-j)*4)*fin*.7;
+        c.setTransform(z*X,z*Y,-z*Y,z*X,z*x,z*y);c.drawImage(brasa[s],-n*1.2,-n*.36,n*1.8,n*.72); /* tumbada en la dirección del fuego */
       });
     })();
   }
