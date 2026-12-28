@@ -330,7 +330,7 @@ window.PCCine=(function(){
   }
   /* fuego: cuando cae la pieza se prende su línea (fila, columna o diagonal), casilla tras casilla, hasta metérsele al rey.
      Son llamas calculadas punto por punto: un combustible (la línea y el rey) que el ruido deforma, empuja hacia el rey y levanta, y que al
-     final se deshace en jirones. El color sale de la intensidad: humo, rojo, naranja, amarillo y casi blanco. Antes de caer no hay fuego */
+     final se deshace en jirones. El color sale de la intensidad: humo, rojo, naranja, amarillo y casi blanco. Antes de caer no hay fuego, y no se apaga hasta quemar al rey: él cae dentro de las llamas */
   let ruido=null,tizne=null;
   function prepararFuego(){
     const N=256,al=Math.random;ruido=new Float32Array(N*N);let suma=0;
@@ -345,7 +345,7 @@ window.PCCine=(function(){
   }
   function fuego(hora,k,quien,W){
     const m=marco(),cv=document.createElement('canvas'),c=cv.getContext&&cv.getContext('2d');if(!c)return;if(!ruido)prepararFuego();
-    const z=Math.min(2,window.devicePixelRatio||1),w=m.offsetWidth,h=m.offsetHeight,D=RM.cae,S=RM.suelo,F=S+230,al=Math.random,caja=mesa.el.parentNode,tab=mesa.el;
+    const z=Math.min(2,window.devicePixelRatio||1),w=m.offsetWidth,h=m.offsetHeight,D=RM.cae,S=RM.suelo,F=S+420,al=Math.random,caja=mesa.el.parentNode,tab=mesa.el;
     cv.width=w*z;cv.height=h*z;cv.className='cine-corriente cine-llama';m.appendChild(cv);
     const K=xy(k).map(v=>v+.5),V=quien.map(q=>{const P=xy(q).map(v=>v+.5),dx=K[0]-P[0],dy=K[1]-P[1],l=Math.hypot(dx,dy)||1;return {P:P,x:dx/l,y:dy/l,l:l,va:95+l*15};}),llega=D+Math.min(...V.map(v=>v.va))*.7;
     /* se calcula en pequeño, solo alrededor de la línea, y se amplía con suavidad */
@@ -355,7 +355,7 @@ window.PCCine=(function(){
       semilla=al()*256,sube=(t,a,b)=>{const v=Math.max(0,Math.min(1,(t-a)/(b-a)));return v*v*(3-2*v);};
     const chispas=[];for(let i=0;i<70;i++){const v=V[i%V.length],d=al()*v.l;chispas.push({t0:D+30+d/v.l*90+al()*380,vida:260+al()*420,x:v.P[0]+v.x*d+(al()-.5)*.4,y:v.P[1]+v.y*d+(al()-.5)*.4,vx:v.x*(1+al()*2.6)+(al()-.5)*2,vy:v.y*(1+al()*2.6)-1.2-al()*2.4,n:.007+al()*.013,f:al()*6.3});}
     function llamas(t){
-      const T=(t-D)/1000,px=im.data,n=ruido,fin=sube(t,S-190,F),finRey=sube(t,S-210,S-30),crece=sube(t,llega,llega+130),prende=1-sube(t,llega-20,llega+60);
+      const T=(t-D)/1000,px=im.data,n=ruido,fin=sube(t,S+20,F),finRey=sube(t,S+60,F),crece=sube(t,llega,llega+130),prende=1-sube(t,llega-20,llega+60);
       V.forEach(v=>{v.f=(v.l+.4)*Math.max(0,Math.min(1,(t-D+10)/v.va));}); /* avanza a paso parejo hasta el rey */
       /* el ruido corre hacia el rey y hacia arriba */
       const u0=V[0],ax=u0.x*7.5*T*30,ay=u0.y*7.5*T*30-(-2.4)*T*30,bx=u0.x*10*T*58,by=u0.y*10*T*58+4.6*T*58;
