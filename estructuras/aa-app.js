@@ -164,7 +164,7 @@ function cambiarTablero(antes,lado,foto,o){
     if(igual&&lado===state.orient)return 0;
     if(!o.otra&&lado===state.orient&&(o.mismo||aUnaJugada(antes,ahora)||aUnaJugada(ahora,antes)))return PCCine.volar(antes,lado);
   }
-  return PCCine.corte(foto,{texto:o.atras?'':o.rotulo||'Otra posición',atras:o.atras});
+  return PCCine.corte(foto,{texto:o.atras?'':o.rotulo===undefined?'Otra posición':o.rotulo,atras:o.atras});
 }
 function aUnaJugada(a,b){
   var g=new Chess(a),t=b.split(' ')[0];
@@ -599,7 +599,7 @@ function irAEtapa(etapa,opc){
   if(etapasDe(A.lec).indexOf(etapa)<0){var orden=ETAPAS.map(function(e){return e.k;}).concat(extrasDe(A.lec)),i0=Math.max(0,orden.indexOf(etapa));etapa=orden.slice(i0).filter(function(k){return etapasDe(A.lec).indexOf(k)>=0;})[0]||'descubre';}
   var desde=indicePaso();A.foto=PCCine.foto();
   pararDemo();PCCine.limpiar();el('aa-reintentar').hidden=true;
-  A.etapa=etapa;A.ej=null;A.paso=opc.paso||0;A.resuelta=false;A.sencillo=!!opc.sencillo;A.atras=A.idAntes===A.id&&indicePaso()<desde;A.idAntes=A.id;
+  A.etapa=etapa;A.ej=null;A.paso=opc.paso||0;A.resuelta=false;A.sencillo=!!opc.sencillo;A.atras=A.idAntes===A.id&&indicePaso()<desde;A.seguido=A.idAntes===A.id&&indicePaso()===desde+1;A.idAntes=A.id;
   el('aa-opciones').hidden=true;el('aa-opciones').innerHTML='';
   if(etapa==='descubre')etapaDescubre();
   else if(etapa==='observa')etapaObserva(opc.paso||0,opc);
@@ -647,7 +647,7 @@ function etapaObserva(paso,opc){
   A.paso=Math.max(0,Math.min(paso||0,A.demo.length-1));
   var o=A.lec.observa[0].orient||A.lec.descubre.orient||ladoDe(A.lec.descubre.fen);
   var p=A.demo[A.paso];
-  mostrarPosicion(p.fen,{jugadas:p.jugadas,orient:o,atras:A.atras,rotulo:rotuloDemo(p)});A.esperaCine=A.cineMs;
+  mostrarPosicion(p.fen,{jugadas:p.jugadas,orient:o,atras:A.atras,rotulo:A.seguido?rotuloDemo(p):''});A.esperaCine=A.cineMs;
   ejercicioActual=comoEjercicio({fen:state.game.fen(),orient:o},A.id);
   mostrarPasoDemo(null);
   if(A.sencillo)reproducirDemo();
@@ -701,7 +701,7 @@ function irPasoDemo(n,animado){
       return;
     }
     jugar();
-  }else A.esperaCine=poner(hasta(p.jugadas),{mismo:de.tramo===p.tramo,otra:de.tramo!==p.tramo,atras:n<A.demo.indexOf(de),rotulo:rotuloDemo(p)});
+  }else A.esperaCine=poner(hasta(p.jugadas),{mismo:de.tramo===p.tramo,otra:de.tramo!==p.tramo,atras:n<A.demo.indexOf(de),rotulo:adelante?rotuloDemo(p):''});
   ejercicioActual=comoEjercicio({fen:state.game.fen(),orient:state.orient},A.id);
   mostrarPasoDemo(mv);
 }
@@ -818,7 +818,7 @@ function etapaComprende(){
   modoControles('demo');
   var demo=posicionesDemo(),ult=demo[demo.length-1];
   var fen=c.fen||ult.fen,jug=c.fen?[]:ult.jugadas;
-  mostrarPosicion(fen,{jugadas:jug,orient:A.lec.descubre.orient||ladoDe(A.lec.descubre.fen),atras:A.atras});
+  mostrarPosicion(fen,{jugadas:jug,orient:A.lec.descubre.orient||ladoDe(A.lec.descubre.fen),atras:A.atras,rotulo:A.seguido?undefined:''});
   fijarCapa(c.flechas||[],c.marcas||[],true,{completar:true,espera:A.cineMs});
   ejercicioActual=comoEjercicio({fen:state.game.fen(),orient:state.orient},A.id);
   /* cierre de la Teoría: tu tutor resume la idea sobre la última posición (sin preguntas) */
