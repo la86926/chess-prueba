@@ -456,182 +456,68 @@ L['N3-027']={
     bien:'¡Excelente! e8=C+: tenedor al rey y a la dama.'}
 };
 
-/* N3-028 · Casillas clave */
+/* N3-028 · Casillas clave, con la oposición. Todo el tema en una sola lección. «claves:true» pinta solas las casillas clave del peón y «oposicion:true»,
+   los puntos entre los reyes (aa-app.js). Las jugadas están comprobadas con la tabla completa de rey y peón contra rey. */
 L['N3-028']={
-  tactica:false,claves:true,
-  objetivo:'Vas a aprender las casillas clave de un peón en los finales de rey y peón.',
-  idea:'Las **casillas clave** de un peón son las que, si tu rey llega a ellas, **coronas seguro**. Para un peón en la cuarta fila, son las tres casillas **dos filas por delante**.',
-  descubre:{fen:'8/8/8/8/4P3/8/4K3/7k w - - 0 1',di:'¿Adónde tiene que llegar tu rey para que el peón de e4 corone seguro?'},
+  tactica:false,claves:true,oposicion:true,
+  objetivo:'Vas a aprender a coronar con rey y peón: a qué casillas va el rey y cómo entra en ellas con la oposición.',
+  idea:'El **peón le señala el camino** a su rey: las casillas **clave**, o críticas. La **oposición** es la forma de entrar en ellas.',
+  descubre:{fen:'8/3k4/8/8/3KP3/8/8/8 w - - 0 1',di:'¿Cómo llega el rey a una casilla clave?'},
   observa:[
-    {marcas:[['d6','clave'],['e6','clave'],['f6','clave']],di:'Las casillas clave del peón de e4 son d6, e6 y f6.',sencillo:'Si tu rey llega a una de ellas, ganas.'},
-    {flechas:[['e2','d6','camino',['d3','d4','d5']]],di:'Tu rey sube primero hasta d6; el peón lo espera en e4.',sencillo:'Primero camina el rey. El peón espera.'}
+    {fen:'7k/8/8/8/8/8/4P3/4K3 w - - 0 1',titulo:'Las casillas clave',senala:true,di:'Desde la segunda fila, el peón señala d4, e4 y f4, dos filas más arriba.',sencillo:'Cuenta dos filas por delante del peón.'},
+    {fen:'7k/8/8/8/8/4P3/8/4K3 w - - 0 1',titulo:'Tercera fila',senala:true,di:'Desde la tercera señala d5, e5 y f5.',sencillo:'El peón subió una fila y ellas también.'},
+    {fen:'7k/8/8/8/4P3/8/8/4K3 w - - 0 1',titulo:'Cuarta fila',senala:true,di:'Desde la cuarta señala d6, e6 y f6.',sencillo:'Otra vez, dos filas por delante.'},
+    {fen:'7k/8/8/4P3/8/8/8/4K3 w - - 0 1',titulo:'Quinta fila',senala:true,di:'Desde la quinta señala seis: d6, e6 y f6, y también d7, e7 y f7.',sencillo:'Desde la quinta también vale la fila de adelante.'},
+    {fen:'7k/8/4P3/8/8/8/8/4K3 w - - 0 1',titulo:'Sexta fila',senala:true,di:'Desde la sexta señala d7, e7 y f7, y las de la última fila, d8, e8 y f8.',sencillo:'Las dos filas que le quedan por delante.'},
+    {fen:'8/8/8/7k/P7/8/8/4K3 w - - 0 1',titulo:'Peón de torre',senala:true,di:'El peón de torre es distinto. Esté donde esté, solo señala dos: b7 y b8.',sencillo:'Desde b7 o b8, el rey cuida la esquina a8.'},
+    {fen:'8/3k4/8/8/3KP3/8/8/8 w - - 0 1',titulo:'Clave y oposición',di:'Las casillas clave dicen **adónde** va el rey. Pero el rey negro también se acerca, y hay que saber entrar.',sencillo:'Falta saber cómo entrar.'},
+    {jugada:'d4d5',flechas:[['d5','d7','oposicion']],di:'La **oposición** dice **cómo** entrar. Los reyes quedan frente a frente, con una casilla en medio, y le toca al negro.',sencillo:'Frente a frente, y mueve el rival.'},
+    {jugada:'d7e7',di:'El rey negro está obligado a moverse. Se pone delante del peón.',sencillo:'El rey negro tiene que moverse.'},
+    {jugada:'d5e5',flechas:[['e5','e7','oposicion']],di:'El rey blanco lo sigue y toma otra vez la oposición.',sencillo:'Otra vez frente a frente.'},
+    {jugada:'e7f7',di:'El rey negro se va hacia un lado y deja libre el otro.',sencillo:'El rey negro cede el paso.'},
+    {jugada:'e5d6',di:'El rey blanco entra por el lado libre. Ya está en d6, casilla clave, y el peón va a coronar.',sencillo:'El rey entra en la casilla clave.'}
   ],
-  comprende:{di:'No hace falta correr con el peón: lleva tu rey a una casilla clave y el peón coronará.'},
-  practica:{tipo:'casilla',fen:'8/8/8/8/4P3/8/4K3/7k w - - 0 1',casillas:['d6','e6','f6'],
-    di:'Toca las tres casillas clave del peón de e4.',pista:'Están dos filas por delante del peón.',
-    bien:'¡Correcto! d6, e6 y f6.'},
-  hazlo:{fen:'8/8/3k4/5K2/4P3/8/8/8 w - - 0 1',linea:['f5f6'],
-    di:'Lleva tu rey a una casilla clave.',pistas:['Una de ellas está muy cerca de tu rey.'],
-    mal:{'e4e5':'El peón avanzó solo y el rey negro se pone delante. Primero, el rey.'},
-    bien:'¡Bien! Tu rey está en f6: el peón coronará.'},
-  comprueba:{fen:'8/8/2k5/4K3/3P4/8/8/8 w - - 0 1',linea:['e5e6'],
-    di:'El peón está en d4. Lleva tu rey a una casilla clave.',pistas:['Las casillas clave de d4 son c6, d6 y e6.'],
-    mal:{'d4d5':'El peón avanzó solo y el rey negro lo frena. Primero, el rey.'},
-    bien:'¡Excelente! Re6: casilla clave alcanzada.'}
-};
-
-/* N3-041 a N3-045 · Casillas clave a fondo. «claves:true»: el tablero pinta solo las casillas clave del peón y las sube con él (clavesDelPeon, en aa-app.js).
-   Todas las jugadas están comprobadas con la tabla completa de rey y peón contra rey. */
-/* N3-041 · Claves fila por fila */
-L['N3-041']={
-  tactica:false,claves:true,
-  objetivo:'Vas a aprender a qué casillas debe llegar el rey para asegurar la coronación, y qué jugadas la echan a perder.',
-  idea:'El **peón le señala el camino** a su rey. Las casillas **clave**, o críticas, son las que debe pisar para **asegurar la coronación**.',
-  descubre:{fen:'7k/8/8/8/8/8/4P3/4K3 w - - 0 1',di:'¿Cuáles son las casillas clave de este peón?'},
-  observa:[
-    {senala:true,di:'El peón le señala el camino a su rey. Desde la segunda fila apunta a d4, e4 y f4, dos filas más arriba.',sencillo:'Cuenta dos filas por delante del peón.'},
-    {fen:'7k/8/8/8/8/4P3/8/4K3 w - - 0 1',senala:true,di:'Desde la tercera, el peón señala d5, e5 y f5.',sencillo:'El peón subió una fila y ellas también.'},
-    {fen:'7k/8/8/8/4P3/8/8/4K3 w - - 0 1',senala:true,di:'Desde la cuarta señala d6, e6 y f6.',sencillo:'Otra vez, dos filas por delante.'},
-    {fen:'7k/8/8/4P3/8/8/8/4K3 w - - 0 1',senala:true,di:'Desde la quinta señala seis: d6, e6 y f6, y también d7, e7 y f7.',sencillo:'Desde la quinta también vale la fila de adelante.'},
-    {fen:'7k/8/4P3/8/8/8/8/4K3 w - - 0 1',senala:true,di:'Desde la sexta señala d7, e7 y f7, y las de la última fila, d8, e8 y f8.',sencillo:'Las dos filas que le quedan por delante.'},
-    {fen:'8/8/8/7k/P7/8/8/4K3 w - - 0 1',senala:true,di:'El peón de torre es distinto. Esté donde esté, solo señala dos: b7 y b8.',sencillo:'Desde b7 o b8, el rey cuida la esquina a8.'}
-  ],
-  comprende:{di:'El peón señala y el rey obedece. Si tu rey llega a una casilla clave, coronas; si se desvía o el peón se adelanta, puede ser tablas. Ahora verás las dos cosas.'},
-  practica:{fen:'8/8/2k5/8/8/8/3KP3/8 w - - 0 1',linea:['d2e3','c6d5','e3d3','d5e5','d3e3','e5d5','e3f4'],final:'corona',concepto:true,di:'Lleva el rey a una casilla clave.',pistas:['Mira la fila del peón.'],bien:'El rey llegó a f4.'},
-  hazlo:{fen:'8/8/2k5/8/8/8/3KP3/8 w - - 0 1',linea:['d2d3','c6d5','d3e3','d5e5','e3f3','e5f5','e2e3'],final:'tablas',error:1,objetivoEquilibrio:true,notas:{1:'**Rd3** es un error. El rey negro llega a d5 y toma la oposición.'},concepto:true,di:'Lleva el rey a una casilla clave.',pistas:['Mira la fila del peón.'],bien:'Tablas.'},
-  comprueba:{fen:'8/4k3/8/8/3K4/4P3/8/8 w - - 0 1',linea:['d4e5','e7d7','e5f6','d7d6','e3e4'],final:'corona',concepto:true,di:'Lleva el rey a una casilla clave.',pistas:['Mira la fila del peón.'],bien:'El rey llegó a f6.'},
+  comprende:{di:'Son tres pasos. Mira las casillas que señala el peón. Toma la oposición. Entra por el lado que deje libre el rey rival. El peón sube después.'},
+  practica:{titulo:'Segunda fila',fen:'8/8/2k5/8/8/8/3KP3/8 w - - 0 1',linea:['d2e3','c6d5','e3d3','d5e5','d3e3','e5d5','e3f4'],final:'corona',concepto:true,di:'Casillas clave y oposición.',pistas:['Mira la fila del peón.'],bien:'El peón corona.',
+      notas:{3:'**Rd3** toma la oposición: hay una casilla en medio y le toca mover al negro.',5:'**Re3** mantiene la oposición. El rey negro tiene que ceder.'}},
+  hazlo:{titulo:'Mala jugada',fen:'8/8/2k5/8/8/8/3KP3/8 w - - 0 1',linea:['d2d3','c6d5','d3e3','d5e5','e3f3','e5f5','e2e3'],final:'tablas',error:1,objetivoEquilibrio:true,concepto:true,di:'Casillas clave y oposición.',pistas:['Mira la fila del peón.'],bien:'Tablas.',
+      notas:{1:'**Rd3** es un error: no puede impedir que el rey negro se ponga enfrente.',2:'**Rd5**: ahora la oposición es del rey negro, que ya no deja pasar.'}},
+  comprueba:{titulo:'Tercera fila',fen:'8/8/2k5/8/8/1K2P3/8/8 w - - 0 1',linea:['b3c4','c6d6','c4d4','d6e6','d4e4','e6d6','e4f5'],final:'corona',concepto:true,di:'Casillas clave y oposición.',pistas:['Mira la fila del peón.'],bien:'El peón corona.',
+      notas:{1:'**Rc4** toma la oposición: hay una casilla en medio y le toca mover al negro.',3:'**Rd4** mantiene la oposición. El rey negro tiene que ceder.',5:'**Re4** mantiene la oposición. El rey negro tiene que ceder.'}},
   extra:[
-    {fen:'8/4k3/8/8/3K4/4P3/8/8 w - - 0 1',linea:['d4e4','e7e6','e4f4','e6f6','e3e4'],final:'tablas',error:1,objetivoEquilibrio:true,notas:{1:'**Re4** es un error. El rey negro va a e6 y le cierra el paso.'},concepto:true,di:'Lleva el rey a una casilla clave.',pistas:['Mira la fila del peón.'],bien:'Tablas.'},
-    {fen:'8/3k4/8/8/3KP3/8/8/8 w - - 0 1',linea:['d4d5','d7e7','d5e5','e7f7','e5d6','f7f6','e4e5','f6f7','d6d7','f7f8','e5e6','f8g7','e6e7','g7f7','e7e8q'],final:'corona',concepto:true,di:'Lleva el rey a una casilla clave.',pistas:['Mira la fila del peón.'],bien:'El peón coronó.'},
-    {fen:'8/3k4/8/8/3KP3/8/8/8 w - - 0 1',linea:['d4e5','d7e7','e5d5','e7d7','e4e5','d7e7','e5e6','e7e8','d5d6','e8d8','e6e7','d8e8','d6e6'],final:'tablas',error:1,objetivoEquilibrio:true,notas:{1:'**Re5** es un error. El rey negro va a e7 y ahora tiene que ceder el blanco.'},concepto:true,di:'Lleva el rey a una casilla clave.',pistas:['Mira la fila del peón.'],bien:'Tablas.'},
-    {fen:'8/2k5/8/3PK3/8/8/8/8 w - - 0 1',linea:['e5e6','c7d8','e6d6','d8e8','d6c7','e8e7','d5d6','e7e6','d6d7','e6e7','d7d8q'],final:'corona',concepto:true,di:'Lleva el rey a una casilla clave.',pistas:['Mira la fila del peón.'],bien:'El peón coronó.'},
-    {fen:'8/2k5/8/3PK3/8/8/8/8 w - - 0 1',linea:['d5d6','c7d7','e5d5','d7d8','d5c6','d8c8','d6d7','c8d8','c6d6'],final:'tablas',error:1,objetivoEquilibrio:true,notas:{1:'**d6** es un error. El peón se adelanta y el rey negro lo frena en d7.'},concepto:true,di:'Lleva el rey a una casilla clave.',pistas:['Mira la fila del peón.'],bien:'Tablas.'},
-    {fen:'3k4/8/4P3/3K4/8/8/8/8 w - - 0 1',linea:['d5d6','d8e8','e6e7','e8f7','d6d7','f7f6','e7e8q'],final:'corona',concepto:true,di:'Lleva el rey a una casilla clave.',pistas:['Mira la fila del peón.'],bien:'El peón coronó.'},
-    {fen:'8/4k3/8/3K4/P7/8/8/8 w - - 0 1',linea:['d5c6','e7d8','c6b7','d8d7','a4a5','d7d6','a5a6','d6c5','a6a7','c5b5','a7a8q'],final:'corona',concepto:true,di:'Lleva el rey a una casilla clave.',pistas:['Mira la fila del peón.'],bien:'El peón coronó.'},
-    {fen:'8/4k3/8/3K4/P7/8/8/8 w - - 0 1',linea:['d5c5','e7d7','c5b6','d7c8','a4a5','c8b8','a5a6','b8a8','a6a7'],final:'tablas',error:1,objetivoEquilibrio:true,notas:{1:'**Rc5** es un error. El rey negro corre hacia la esquina de a8.'},concepto:true,di:'Lleva el rey a una casilla clave.',pistas:['Mira la fila del peón.'],bien:'Tablas.'},
-    {fen:'8/8/4k3/8/3KP3/8/8/8 w - - 0 1',linea:['e4e5','e6e7','d4d5','e7d7','e5e6','d7e7','d5e5','e7e8','e5d6','e8d8','e6e7','d8e8','d6e6'],final:'tablas',error:0,objetivoEquilibrio:true,concepto:true,di:'Lleva el rey a una casilla clave.',pistas:['Mira la fila del peón.'],bien:'Tablas.'},
-    {fen:'8/4k3/8/4P3/8/4K3/8/8 w - - 0 1',linea:['e3d4','e7e6','d4e4','e6e7','e4d5','e7d7','e5e6'],final:'tablas',error:0,objetivoEquilibrio:true,concepto:true,di:'Lleva el rey a una casilla clave.',pistas:['Mira la fila del peón.'],bien:'Tablas.'}
-  ]
-};
-
-/* N3-046 · Si el rey rival llega. Comprobado con la tabla completa: con el peón en la 2.ª, 3.ª o 4.ª (columnas b a g), si el rey rival pisa la
-   casilla clave del centro y el otro rey no está en ninguna, nunca se corona; en una de los lados quedan unas pocas excepciones. */
-L['N3-046']={
-  tactica:false,claves:true,
-  objetivo:'Vas a aprender qué pasa cuando el rey rival pisa una casilla clave.',
-  idea:'Si el rey rival pisa la **casilla clave del centro** antes que el tuyo, **el peón no corona**. Vale con el peón en la segunda, tercera o cuarta fila.',
-  descubre:{fen:'8/8/4k3/8/3KP3/8/8/8 w - - 0 1',di:'El rey negro está en e6. ¿Puede coronar el peón?'},
-  observa:[
-    {di:'El peón de e4 necesita a su rey en d6, e6 o f6. Pero el rey negro ya pisa e6 y desde ahí cuida las otras dos.',sencillo:'El rey negro llegó primero.'},
-    {jugada:'d4c5',di:'Si el rey blanco intenta entrar por un lado, se aleja de su peón.',sencillo:'El rey blanco deja solo a su peón.'},
-    {jugada:'e6e5',di:'El rey negro ataca al peón.',sencillo:'El peón está en peligro.'},
-    {jugada:'c5c4',di:'El rey blanco regresa, pero ya no llega a defenderlo.',sencillo:'No llega a tiempo.'},
-    {jugada:'e5e4',di:'El rey negro captura el peón y la partida es tablas.',sencillo:'Sin peón no hay coronación.'}
-  ],
-  comprende:{di:'Si el rey rival pisa la casilla clave del centro, no hay coronación. Si pisa una de los lados, casi nunca: solo ganas si tu rey puede entrar en otra.'},
-  practica:{fen:'8/8/8/8/4k3/8/3KP3/8 w - - 0 1',linea:['d2c3','e4e3','c3c4','e3e2','c4d4'],final:'tablas',error:0,objetivoEquilibrio:true,concepto:true,di:'El rey negro pisa e4.',pistas:['Mira la casilla clave del centro.'],bien:'Tablas.'},
-  hazlo:{fen:'8/8/8/4k3/8/3KP3/8/8 w - - 0 1',linea:['e3e4','e5e6','d3d4','e6d6','e4e5','d6e6','d4e4'],final:'tablas',error:0,objetivoEquilibrio:true,concepto:true,di:'El rey negro pisa e5.',pistas:['Mira la casilla clave del centro.'],bien:'Tablas.'},
-  comprueba:{fen:'8/8/8/3k4/8/3KP3/8/8 b - - 0 1',linea:['d5e5','d3d2','e5e4'],final:'tablas',objetivoEquilibrio:true,concepto:true,di:'Juegan las negras. Solo una jugada salva la partida.',pistas:['Pisa la casilla clave del centro.'],bien:'Tablas.'},
-  extra:[
-    {fen:'8/8/3k4/8/4PK2/8/8/8 w - - 0 1',linea:['f4f5','d6e7','f5e5','e7f8','e5e6','f8g8','e6d7','g8h8','e4e5','h8h7','e5e6','h7h8','e6e7','h8h7','e7e8q'],final:'corona',concepto:true,di:'El rey negro pisa una de los lados.',pistas:['Entra por el otro lado.'],bien:'El peón coronó.'},
-    {fen:'8/8/3k4/8/4PK2/8/8/8 w - - 0 1',linea:['e4e5','d6e6','f4e4','e6e7','e4d5','e7d7','e5e6'],final:'tablas',error:1,notas:{1:'**e5** es un error. El peón avanza con jaque, pero el rey negro va a e6 y se pone delante.'},objetivoEquilibrio:true,concepto:true,di:'La mala jugada.',pistas:['Primero el rey.'],bien:'Tablas.'}
-  ]
-};
-
-/* N3-042 · Primero el rey */
-L['N3-042']={
-  tactica:false,claves:true,
-  objetivo:'Vas a aprender cuándo avanza el rey y cuándo tiene que esperar el peón.',
-  idea:'Si tu rey todavía no está en una casilla clave, **mueve el rey**. Cuando el peón avanza, sus casillas clave **se alejan una fila**.',
-  descubre:{fen:'8/4k3/8/8/3K4/4P3/8/8 w - - 0 1',di:'¿Avanza el rey o el peón?'},
-  observa:[
-    {di:'El peón está en e3 y sus casillas clave son d5, e5 y f5. El rey blanco está a un paso.',sencillo:'El rey está a una jugada de llegar.'},
-    {jugada:'e3e4',brilla:0,marcas:[['e4','mala']],di:'Si avanza el peón a e4, las casillas clave suben a d6, e6 y f6. El rey ya no llega.',sencillo:'El peón subió y alejó sus casillas clave.'},
-    {jugada:'e7d6',di:'El rey negro las cierra y la partida es tablas.',sencillo:'El rey negro cierra el paso: tablas.'},
-    {fen:'8/4k3/8/8/3K4/4P3/8/8 w - - 0 1',jugada:'d4d5',di:'La misma posición, pero ahora avanza el rey. En d5 ya está en una casilla clave.',sencillo:'El rey llega a su casilla clave.'},
-    {jugada:'e7d7',di:'El rey negro se pone enfrente para no dejarlo subir.',sencillo:'El rey negro se pone enfrente.'},
-    {jugada:'e3e4',di:'Ahora sí avanza el peón. Los reyes quedan frente a frente y les toca a las negras.',sencillo:'El peón avanza y le deja el turno al rey negro.'},
-    {jugada:'d7e7',di:'El rey negro cede y va delante del peón.',sencillo:'El rey negro se mueve a un lado.'},
-    {jugada:'d5e5',di:'El rey negro se tiene que apartar otra vez.',sencillo:'El rey negro tiene que ceder.'},
-    {jugada:'e7d7',di:'Se aparta hacia d7 y deja libre el otro lado.',sencillo:'El rey negro deja libre el otro lado.'},
-    {jugada:'e5f6',di:'El rey entra en f6, casilla clave del peón de e4, y el peón corona.',sencillo:'El rey llegó a f6. El peón corona.'}
-  ],
-  comprende:{di:'Primero el rey llega a una casilla clave; después sube el peón. Hay dos excepciones: que ataquen al peón o que pueda llegar solo.'},
-  practica:{fen:'8/2k5/8/8/2KP4/8/8/8 w - - 0 1',linea:['c4c5','c7d7','c5d5','d7e7','d5c6'],concepto:true,di:'Lleva el rey a una casilla clave.',pistas:['Toma la oposición.'],bien:'El rey llegó a c6.'},
-  hazlo:{fen:'8/8/8/6k1/8/8/4P1K1/8 w - - 0 1',linea:['g2g3','g5f5','g3f3','f5e5','f3e3','e5d5','e3f4'],concepto:true,di:'Lleva el rey a una casilla clave.',pistas:['Camina frente al rey negro.'],bien:'El rey llegó a f4.'},
-  comprueba:{fen:'8/8/2k5/8/8/1K2P3/8/8 w - - 0 1',linea:['b3c4','c6d6','c4d4','d6e6','d4e4','e6d6','e4f5'],concepto:true,di:'Lleva el rey a una casilla clave.',pistas:['Camina frente al rey negro.'],bien:'El rey llegó a f5.'}
-};
-
-/* N3-043 · Un paso o dos */
-L['N3-043']={
-  tactica:false,claves:true,
-  objetivo:'Vas a aprender cuándo el peón avanza un paso, cuándo dos y cuándo ninguno.',
-  idea:'Desde su casilla inicial el peón puede elegir. **Un paso** le pasa el turno al rey rival; **dos pasos** alejan las casillas clave dos filas.',
-  descubre:{fen:'8/8/3k4/8/3K4/8/4P3/8 w - - 0 1',di:'¿Un paso o dos?'},
-  observa:[
-    {flechas:[['d4','d6','oposicion']],di:'Los reyes están frente a frente y les toca a las blancas. Al rey le conviene que mueva el otro.',sencillo:'Quien mueva su rey cede el paso.'},
-    {jugada:'e2e4',brilla:0,marcas:[['e4','mala']],di:'Con dos pasos, las casillas clave saltan a d6, e6 y f6, demasiado lejos.',sencillo:'El peón corrió de más.'},
-    {jugada:'d6e6',di:'El rey negro se pone delante y la partida es tablas.',sencillo:'El rey negro llega: tablas.'},
-    {fen:'8/8/3k4/8/3K4/8/4P3/8 w - - 0 1',jugada:'e2e3',di:'Con un paso, los reyes siguen frente a frente, pero ahora les toca a las negras.',sencillo:'El peón gastó una jugada y ahora mueve el rey negro.'},
-    {jugada:'d6e6',di:'El rey negro busca ponerse delante del peón.',sencillo:'El rey negro se mueve a un lado.'},
-    {jugada:'d4e4',flechas:[['e4','e6','oposicion']],di:'El rey blanco vuelve a ponerse frente al negro.',sencillo:'Otra vez frente a frente.'},
-    {jugada:'e6d6',di:'El rey negro tiene que volver a ceder.',sencillo:'El rey negro se aparta otra vez.'},
-    {jugada:'e4f5',di:'El rey negro se apartó y el blanco entra en f5, casilla clave del peón de e3.',sencillo:'El rey blanco llegó a f5.'}
-  ],
-  comprende:{di:'Un paso le deja el turno al rey rival. Dos sirven si atacan al peón o si puede llegar solo. Ninguno, si tu rey aún tiene que llegar.'},
-  practica:{fen:'8/8/4k3/8/4K3/8/4P3/8 w - - 0 1',linea:['e2e3','e6d6','e4f5'],concepto:true,di:'Un paso.',pistas:['Pásale el turno.'],bien:'El rey llegó a f5.'},
-  hazlo:{claves:false,fen:'8/8/8/2K5/8/8/3Pk3/8 w - - 0 1',linea:['d2d4','e2e3','d4d5','e3e4','d5d6','e4e5','d6d7'],concepto:true,di:'Dos pasos.',pistas:['El rey negro ataca al peón.'],bien:'El peón ya no se puede detener.'},
-  comprueba:{claves:false,fen:'8/8/8/8/7k/8/1P6/7K w - - 0 1',linea:['b2b4','h4g5','b4b5','g5f6','b5b6','f6e7','b6b7'],concepto:true,di:'Dos pasos.',pistas:['El rey negro está lejos.'],bien:'El peón llega solo.'},
-  extra:[
-    {fen:'4k3/8/4K3/8/8/8/4P3/8 w - - 0 1',linea:['e2e4','e8d8','e6f7','d8d7','e4e5'],concepto:true,di:'Dos pasos.',pistas:['El rey ya está adelante.'],bien:'El rey cuida todo el camino.'},
-    {fen:'8/8/8/4k3/8/3K4/4P3/8 w - - 0 1',linea:['d3e3','e5d5','e3f4'],concepto:true,di:'Ninguno: mueve el rey.',pistas:['Ponte frente al rey negro.'],bien:'El rey llegó a f4.'}
-  ]
-};
-
-/* N3-044 · Quinta y sexta fila */
-L['N3-044']={
-  tactica:false,claves:true,
-  objetivo:'Vas a aprender a llevar el peón de la quinta a la octava sin ahogar al rey rival.',
-  idea:'Con el rey al lado del peón en la sexta, mira cómo llega a la séptima: **sin jaque se gana**; **con jaque, tablas**.',
-  descubre:{fen:'4k3/8/3KP3/8/8/8/8/8 w - - 0 1',di:'¿Avanza el peón?'},
-  observa:[
-    {di:'El peón está en la sexta y d6 ya no es casilla clave. Todo depende de dónde esté el rey negro.',sencillo:'Aquí manda el turno.'},
-    {jugada:'e6e7',di:'El peón llega a la séptima sin dar jaque.',sencillo:'No hay jaque: bien.'},
-    {jugada:'e8f7',di:'Al rey negro solo le queda f7.',sencillo:'Es su única jugada.'},
-    {jugada:'d6d7',di:'El rey blanco cuida e8 y el peón corona.',sencillo:'El peón corona.'},
-    {fen:'3k4/8/3KP3/8/8/8/8/8 w - - 0 1',di:'Casi la misma posición, con el rey negro en d8.',sencillo:'El rey negro está en otra casilla.'},
-    {jugada:'e6e7',brilla:0,marcas:[['e7','mala']],di:'Ahora el peón llega con jaque.',sencillo:'Hay jaque: mala señal.'},
-    {jugada:'d8e8',di:'El rey negro se pone delante.',sencillo:'El rey negro bloquea al peón.'},
-    {jugada:'d6e6',brilla:0,di:'Para no perder el peón, el rey blanco va a e6, y el negro queda ahogado. Tablas.',sencillo:'Ahogado: tablas.'}
-  ],
-  comprende:{di:'Antes de avanzar a la séptima, mira si das jaque. Y si el peón está en la quinta, lo más seguro es poner el rey delante.'},
-  practica:{fen:'4k3/8/3K4/4P3/8/8/8/8 w - - 0 1',linea:['d6e6','e8f8','e6d7'],concepto:true,di:'El rey delante.',pistas:['No avances el peón.'],bien:'El rey cuida todo el camino.'},
-  hazlo:{fen:'3k4/8/3K4/4P3/8/8/8/8 w - - 0 1',linea:['e5e6','d8e8','e6e7','e8f7','d6d7'],concepto:true,di:'Avanza el peón.',pistas:['Llegará a la séptima sin jaque.'],bien:'El peón corona.'},
-  comprueba:{fen:'8/3k4/8/3KP3/8/8/8/8 b - - 0 1',linea:['d7e7','e5e6','e7e8','d5d6','e8d8','e6e7','d8e8'],objetivoEquilibrio:true,concepto:true,di:'Defiende con negras.',pistas:['Retrocede en línea recta.'],bien:'Tablas.'},
-  extra:[
-    {fen:'8/k7/2K5/1P6/8/8/8/8 w - - 0 1',linea:['c6c7','a7a8','c7b6','a8b8','b6a6','b8a8','b5b6','a8b8','b6b7'],concepto:true,di:'Peón de caballo.',pistas:['Cuidado con el ahogado.'],bien:'El peón corona.'},
-    {fen:'k7/8/1KP5/8/8/8/8/8 w - - 0 1',linea:['b6c7','a8a7','c7d7','a7b6','c6c7'],concepto:true,di:'Cuidado con el ahogado.',pistas:['Dale una casilla al rey negro.'],bien:'El peón corona.'}
-  ]
-};
-
-/* N3-045 · Retos: casillas clave */
-L['N3-045']={
-  tactica:false,claves:true,
-  objetivo:'Vas a ver cinco finales difíciles en los que solo una jugada gana.',
-  idea:'En estos cinco finales la primera jugada es la **única que gana**. La jugada natural deja escapar la victoria.',
-  descubre:{fen:'8/8/8/8/6k1/8/1P1K4/8 w - - 0 1',di:'¿Avanza el peón o el rey?'},
-  observa:[
-    {di:'Primero se busca la fila del peón: b2, en la segunda. Sus casillas clave son a4, b4 y c4.',sencillo:'El peón de b2 mira a la cuarta fila.'},
-    {flechas:[['d2','c4','camino',['c3']]],di:'Después se cuentan las jugadas: el rey blanco llega a c4 en dos.',sencillo:'El rey blanco necesita dos jugadas.'},
-    {jugada:'d2c3',di:'Rc3: el rey negro está lejos y no alcanza a cerrar el paso.',sencillo:'El rey blanco llega primero.'}
-  ],
-  comprende:{di:'En cada reto: mira la fila del peón, ubica sus casillas clave y busca la jugada de rey que llega frente al rey rival.'},
-  practica:{fen:'8/8/2k5/8/8/8/4P3/4K3 w - - 0 1',linea:['e1f2','c6d6','f2f3','d6e5','f3e3','e5d5','e3f4'],concepto:true,di:'Solo una jugada gana.',pistas:['No es la jugada natural.'],bien:'El rey llegó a f4.'},
-  hazlo:{fen:'8/8/8/2k5/8/8/1P1K4/8 w - - 0 1',linea:['d2c3','c5b5','c3b3','b5c5','b3a4','c5c6','a4a5','c6b7','a5b5','b7a7','b5c6'],concepto:true,di:'Solo una jugada gana.',pistas:['Pelea por la oposición.'],bien:'El rey blanco ya está muy adelante.'},
-  comprueba:{fen:'8/8/8/6k1/8/8/3P4/5K2 w - - 0 1',linea:['f1e2','g5f6','e2d3','f6e5','d3c4','e5d6','c4d4','d6c6','d4e5'],concepto:true,di:'Solo una jugada gana.',pistas:['Mira las casillas clave de d2.'],bien:'El rey blanco ya está muy adelante.'},
-  extra:[
-    {fen:'8/8/3k4/8/8/4K3/2P5/8 w - - 0 1',linea:['e3d4','d6c6','d4c4','c6b6','c4d5'],concepto:true,di:'Solo una jugada gana.',pistas:['Ponte frente al rey negro.'],bien:'El rey blanco pasó.'},
-    {claves:true,fen:'8/8/8/3k4/1K6/8/P7/8 w - - 0 1',linea:['b4b5','d5d6','b5b6','d6d7','b6b7','d7d6','a2a4','d6c5','a4a5','c5b5','a5a6','b5c5','a6a7','c5d6','a7a8q'],concepto:true,di:'Peón de torre.',pistas:['Solo valen b7 y b8.'],bien:'El peón coronó.'}
+    {titulo:'Mala jugada',fen:'8/8/2k5/8/8/1K2P3/8/8 w - - 0 1',linea:['b3c3','c6c5','c3d3','c5d5','e3e4'],final:'tablas',error:1,objetivoEquilibrio:true,concepto:true,di:'Casillas clave y oposición.',pistas:['Mira la fila del peón.'],bien:'Tablas.',
+      notas:{1:'**Rc3** es un error. El rey sube torcido y no queda frente al rey negro.',2:'**Rc5**: ahora la oposición es del rey negro, que ya no deja pasar.'}},
+    {titulo:'Cuarta fila',fen:'8/3k4/8/8/3KP3/8/8/8 w - - 0 1',linea:['d4d5','d7e7','d5e5','e7f7','e5d6','f7f6','e4e5','f6f7','d6d7','f7f8','e5e6','f8g7','e6e7','g7f7','e7e8q'],final:'corona',concepto:true,di:'Casillas clave y oposición.',pistas:['Mira la fila del peón.'],bien:'El peón corona.',
+      notas:{1:'**Rd5** toma la oposición: hay una casilla en medio y le toca mover al negro.',3:'**Re5** mantiene la oposición. El rey negro tiene que ceder.',5:'**Rd6** entra en una casilla clave.'}},
+    {titulo:'Mala jugada',fen:'8/3k4/8/8/3KP3/8/8/8 w - - 0 1',linea:['d4e5','d7e7','e5d5','e7d7','e4e5','d7e7','e5e6','e7e8','d5d6','e8d8','e6e7','d8e8','d6e6'],final:'tablas',error:1,objetivoEquilibrio:true,concepto:true,di:'Casillas clave y oposición.',pistas:['Mira la fila del peón.'],bien:'Tablas.',
+      notas:{1:'**Re5** es un error: el rey negro puede ponerse enfrente.',2:'**Re7**: ahora la oposición es del rey negro, que ya no deja pasar.'}},
+    {titulo:'Quinta fila',fen:'8/2k5/8/3PK3/8/8/8/8 w - - 0 1',linea:['e5e6','c7d8','e6d6','d8e8','d6c7','e8e7','d5d6','e7e6','d6d7','e6e7','d7d8q'],final:'corona',concepto:true,di:'Casillas clave y oposición.',pistas:['Mira la fila del peón.'],bien:'El peón corona.',
+      notas:{1:'**Re6** entra en una casilla clave.',3:'**Rd6** se pone frente al rey negro. Tiene la oposición dentro de una casilla clave.'}},
+    {titulo:'Mala jugada',fen:'8/2k5/8/3PK3/8/8/8/8 w - - 0 1',linea:['d5d6','c7d7','e5d5','d7d8','d5c6','d8c8','d6d7','c8d8','c6d6'],final:'tablas',error:1,objetivoEquilibrio:true,concepto:true,di:'Casillas clave y oposición.',pistas:['Mira la fila del peón.'],bien:'Tablas.',
+      notas:{1:'**d6** es un error. El peón se adelanta y el rey negro lo frena en d7.',4:'**Rd8** baja en línea recta. Así podrá ponerse enfrente vaya donde vaya el blanco.',6:'**Rc8**: ahora la oposición es del rey negro, que ya no deja pasar.'}},
+    {titulo:'Sexta fila',fen:'3k4/8/4P3/3K4/8/8/8/8 w - - 0 1',linea:['d5d6','d8e8','e6e7','e8f7','d6d7','f7f6','e7e8q'],final:'corona',concepto:true,di:'Casillas clave y oposición.',pistas:['Mira la fila del peón.'],bien:'El peón corona.',
+      notas:{1:'**Rd6** toma la oposición: hay una casilla en medio y le toca mover al negro.',3:'**e7** llega a la séptima **sin jaque**. Es la señal de que se gana.'}},
+    {titulo:'Con jaque',fen:'3k4/8/3KP3/8/8/8/8/8 w - - 0 1',linea:['e6e7','d8e8','d6e6'],final:'tablas',error:0,objetivoEquilibrio:true,concepto:true,di:'Casillas clave y oposición.',pistas:['Mira la fila del peón.'],bien:'Tablas.',
+      notas:{1:'**e7** llega a la séptima **con jaque**. Es la señal de que son tablas.'}},
+    {titulo:'Peón de torre',fen:'8/4k3/8/3K4/P7/8/8/8 w - - 0 1',linea:['d5c6','e7d8','c6b7','d8d7','a4a5','d7d6','a5a6','d6c5','a6a7','c5b5','a7a8q'],final:'corona',concepto:true,di:'Casillas clave y oposición.',pistas:['Mira la fila del peón.'],bien:'El peón corona.',
+      notas:{3:'**Rb7** entra en una casilla clave.'}},
+    {titulo:'Mala jugada',fen:'8/4k3/8/3K4/P7/8/8/8 w - - 0 1',linea:['d5c5','e7d7','c5b6','d7c8','a4a5','c8b8','a5a6','b8a8','a6a7'],final:'tablas',error:1,objetivoEquilibrio:true,concepto:true,di:'Casillas clave y oposición.',pistas:['Mira la fila del peón.'],bien:'Tablas.',
+      notas:{1:'**Rc5** es un error. El rey negro corre hacia la esquina de a8.',4:'**Rc8** cuida b7 y b8, las dos casillas clave.',6:'**Rb8**: ahora la oposición es del rey negro, que ya no deja pasar.'}},
+    {titulo:'Un paso',fen:'8/8/3k4/8/3K4/8/4P3/8 w - - 0 1',linea:['e2e3','d6e6','d4e4','e6d6','e4f5'],final:'corona',concepto:true,di:'Casillas clave y oposición.',pistas:['Mira la fila del peón.'],bien:'El peón corona.',
+      notas:{1:'**e3** gasta una jugada. Siguen frente a frente, pero ahora le toca mover al negro.',3:'**Re4** mantiene la oposición. El rey negro tiene que ceder.'}},
+    {titulo:'Mala jugada',fen:'8/8/3k4/8/3K4/8/4P3/8 w - - 0 1',linea:['e2e4','d6e6','e4e5','e6e7','d4d5','e7d7','e5e6'],final:'tablas',error:1,objetivoEquilibrio:true,concepto:true,di:'Casillas clave y oposición.',pistas:['Mira la fila del peón.'],bien:'Tablas.',
+      notas:{1:'**e4** es un error. Las casillas clave saltan a d6, e6 y f6, y el rey ya no llega.',2:'**Re6** pisa la casilla clave del centro antes que el rey blanco.',6:'**Rd7**: ahora la oposición es del rey negro, que ya no deja pasar.'}},
+    {titulo:'Dos pasos',claves:false,fen:'8/8/8/2K5/8/8/3Pk3/8 w - - 0 1',linea:['d2d4','e2e3','d4d5','e3e4','d5d6','e4e5','d6d7'],final:'corona',concepto:true,di:'Casillas clave y oposición.',pistas:['Mira la fila del peón.'],bien:'El peón corona.'},
+    {titulo:'El rey rival llega',fen:'8/8/4k3/8/3KP3/8/8/8 w - - 0 1',linea:['d4c5','e6e5','c5c4','e5e4','c4c3'],final:'tablas',error:0,objetivoEquilibrio:true,concepto:true,di:'Casillas clave y oposición.',pistas:['Mira la fila del peón.'],bien:'Tablas.',
+      notas:{2:'**Re5** ataca al peón.'}},
+    {titulo:'Por el otro lado',fen:'8/8/3k4/8/4PK2/8/8/8 w - - 0 1',linea:['f4f5','d6e7','f5e5','e7f8','e5e6','f8g8','e6d7','g8h8','e4e5','h8h7','e5e6','h7h8','e6e7','h8h7','e7e8q'],final:'corona',concepto:true,di:'Casillas clave y oposición.',pistas:['Mira la fila del peón.'],bien:'El peón corona.',
+      notas:{3:'**Re5** toma la oposición: hay una casilla en medio y le toca mover al negro.',5:'**Re6** entra en una casilla clave.'}},
+    {titulo:'Oposición distante',fen:'8/2k5/8/8/8/8/1K2P3/8 w - - 0 1',linea:['b2c3','c7d7','c3d3','d7e7','d3e3','e7d7','e3f4'],final:'corona',concepto:true,di:'Casillas clave y oposición.',pistas:['Mira la fila del peón.'],bien:'El peón corona.',
+      notas:{1:'**Rc3** toma la oposición distante: hay tres casillas en medio y le toca mover al negro.',3:'**Rd3** vuelve a dejar tres casillas en medio.',5:'**Re3** otra vez deja tres. El rey negro tiene que ceder.'}},
+    {titulo:'Reto 1',fen:'8/8/2k5/8/8/8/4P3/4K3 w - - 0 1',linea:['e1f2','c6d6','f2f3','d6e5','f3e3','e5d5','e3f4'],final:'corona',concepto:true,di:'Casillas clave y oposición.',pistas:['Mira la fila del peón.'],bien:'El peón corona.',
+      notas:{1:'**Rf2** es la única que gana. El rey rodea a su peón para llegar frente al negro.',5:'**Re3** toma la oposición: hay una casilla en medio y le toca mover al negro.'}},
+    {titulo:'Reto 2',fen:'8/8/8/2k5/8/8/1P1K4/8 w - - 0 1',linea:['d2c3','c5b5','c3b3','b5c5','b3a4','c5c6','a4a5','c6b7','a5b5','b7a7','b5c6'],final:'corona',concepto:true,di:'Casillas clave y oposición.',pistas:['Mira la fila del peón.'],bien:'El peón corona.',
+      notas:{1:'**Rc3** toma la oposición: hay una casilla en medio y le toca mover al negro.',3:'**Rb3** mantiene la oposición. El rey negro tiene que ceder.',5:'**Ra4** entra en una casilla clave.'}}
   ]
 };
 

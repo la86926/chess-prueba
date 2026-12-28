@@ -122,6 +122,8 @@ function oposicionDeReyes(){
   if(!(A.modo==='leccion'&&A.lec&&A.lec.oposicion))return [];
   var k={};state.game.board().forEach(function(f,i){f.forEach(function(x,j){if(x&&x.type==='k')k[x.color]=[j,8-i];});});
   var a=k[state.game.turn()==='w'?'b':'w'],b=k[state.game.turn()],n=Math.abs(a[1]-b[1]);
+  /* sin nada entre ellos, y con el peón todavía antes de la séptima */
+  for(var i=Math.min(a[1],b[1])+1;i<Math.max(a[1],b[1]);i++)if(state.game.get('abcdefgh'[a[0]]+i))return [];
   return a[0]===b[0]&&n>1&&n%2===0?[['abcdefgh'[a[0]]+a[1],'abcdefgh'[b[0]]+b[1],'oposicion']]:[];
 }
 function clavesDelPeon(def){
@@ -697,6 +699,7 @@ function mostrarPasoDemo(animarJugada){
   pintarControles();planificarAuto();
 }
 function rotuloDemo(p){
+  if(p.paso.titulo)return p.paso.titulo;
   if(/^Varias jugadas después/.test(p.paso.di||''))return 'Varias jugadas después';
   var t=p.fen.split(' ')[0],g=new Chess(A.lec.descubre.fen); /* ¿ya se vio esta posición? */
   return g.fen().split(' ')[0]===t||A.demo.slice(0,A.demo.indexOf(p)).some(function(x){return x.fen.split(' ')[0]===t;})?'Volvemos atrás':'Otra posición';
@@ -875,7 +878,7 @@ function empezarEjemplo(etapa,t,textos,motivo){
   modoControles('demo');
   ejercicioActual=comoEjercicio(t,A.id);
   var ts=A.modo==='leccion'?tareasDe(A.lec):[],i=ts.indexOf(etapa);
-  A.entra={corte:true,atras:A.modo==='leccion'&&A.atras,rotulo:i<0?'Otra posición':ts.length>1?'Ejemplo '+(i+1):'Ejemplo'};
+  A.entra={corte:true,atras:A.modo==='leccion'&&A.atras,rotulo:t.titulo||(i<0?'Otra posición':ts.length>1?'Ejemplo '+(i+1):'Ejemplo')};
   irEjemplo(0);
 }
 /* las jugadas vistas hasta aquí, con la última en negrita */
@@ -1194,8 +1197,8 @@ function pintarNiveles(){
       '<span class="aa-nivel-barra" aria-label="'+pc+'% completado"><i style="width:'+pc+'%"></i></span></button>'+
       '<div class="aa-nivel-cuerpo" id="aa-nivel-c'+(i+1)+'"><div class="aa-nivel-interior">'+
       '<p class="aa-nivel-proposito">'+esc(nv.proposito)+'</p><ol class="aa-lista-lecciones">'+
-      nv.ids.map(function(id,j){var c=catalogoDe(id),e=estadoVisible(id),gr=(CAT.grupos||[]).filter(function(x){return x.ids.indexOf(id)>=0;})[0];
-        return (gr&&gr.ids[0]===id?'<li class="aa-grupo" style="--i:'+Math.min(j,24)+'">'+esc(gr.titulo)+'</li>':'')+'<li'+(gr?' class="aa-en-grupo"':'')+' style="--i:'+Math.min(j,24)+'"><button type="button" class="aa-fila-leccion e-'+e+(id===marca?' aa-ultima':'')+'" data-leccion="'+id+'"'+(id===marca?' aria-current="true"':'')+'><span class="aa-fl-num">'+c.num+'</span><span class="aa-fl-tit">'+esc(c.titulo)+'</span>'+
+      nv.ids.map(function(id,j){var c=catalogoDe(id),e=estadoVisible(id);
+        return '<li style="--i:'+Math.min(j,24)+'"><button type="button" class="aa-fila-leccion e-'+e+(id===marca?' aa-ultima':'')+'" data-leccion="'+id+'"'+(id===marca?' aria-current="true"':'')+'><span class="aa-fl-num">'+c.num+'</span><span class="aa-fl-tit">'+esc(c.titulo)+'</span>'+
           (favs[id]?'<span class="aa-fl-fav" title="En favoritos" aria-label="En favoritos">♥</span>':'')+
           '<span class="aa-fl-est" title="'+TEXTO_ESTADO[e]+'"><i aria-hidden="true">'+(e==='completada'?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>':'')+'</i>'+TEXTO_ESTADO[e]+'</span></button></li>';}).join('')+
       '</ol></div></div></section>';
