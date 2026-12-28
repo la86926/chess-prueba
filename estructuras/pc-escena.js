@@ -232,8 +232,10 @@ window.PCEscena=(function(){
       case 'bloqueada':return mBloqueada(q,o);
       case 'escape':{const k=[state.game.turn(),otro(state.game.turn())].map(rey).find(s=>s&&vecinas(s).includes(q));casilla(q,VERDE,Object.assign({},o,{t:o.t+(k?260*o.k:0)}));if(k)fantasma(k,[k,q],{anima:o.anima,t:o.t,ms:760*o.k});return 220*o.k;}
       case 'amenazada':{const col=p&&p.color===o.heroe?ROJO:VERDE;mira(q,col,{anima:o.anima,t:o.t,k:o.k,late:true});if(o.anima)tiembla(q,o.t+160);return 260*o.k;}
+      case 'mala':insignia(q,ROJO,'duda',o);if(o.anima)tiembla(q,o.t+80);return 300*o.k; /* la jugada equivocada */
       case 'indefensa':insignia(q,'var(--es-aviso)','duda',o);if(o.anima)tiembla(q,o.t+80);return 300*o.k;
       case 'defendida':insignia(q,AZUL,'escudo',o);return 300*o.k;
+      case 'tomada':casilla(q,ROJO,m[2]==='ya'?Object.assign({},o,{anima:false}):o);return m[2]==='ya'?0:240*o.k; /* casilla clave que pisa el rey rival */
       case 'buena':casilla(q,VERDE,o);return 240*o.k;
       default:casilla(q,VIOLETA,o);return 190*o.k;
     }
@@ -296,19 +298,16 @@ window.PCEscena=(function(){
     hecha={clave:clave,b:b};return b;
   }
   function sBarrera(b,o){
-    const A=xy(b.q[0]),B=xy(b.q[b.q.length-1]),K=xy(b.k),x=Math.min(A[0],B[0]),y=Math.min(A[1],B[1]),w=Math.abs(A[0]-B[0])+1,h=Math.abs(A[1]-B[1])+1,hor=b.e===1,D=centro(b.de);
+    const A=xy(b.q[0]),B=xy(b.q[b.q.length-1]),x=Math.min(A[0],B[0]),y=Math.min(A[1],B[1]),w=Math.abs(A[0]-B[0])+1,h=Math.abs(A[1]-B[1])+1,hor=b.e===1,D=centro(b.de);
     const g=nodo(bajo,'g',{class:'es-barrera'}),t=nodo(g,'rect',{x:x+.04,y:y+.04,width:w-.08,height:h-.08,rx:.16,class:'t'});
-    /* el filo de la tabla, del lado del otro rey */
-    const M=xy(b.de),z=b.linea?K:[2*x+w-1-M[0],2*y+h-1-M[1]],cerca=hor?(z[1]<y?y+.04:y+h-.04):(z[0]<x?x+.04:x+w-.04),filo=v=>hor?'M'+num(x+.12)+' '+num(v)+'H'+num(x+w-.12):'M'+num(v)+' '+num(y+.12)+'V'+num(y+h-.12);
-    const f=nodo(g,'path',{d:filo(cerca),class:'f'});
     if(!o.anima)return 0;
     /* nace en quien la sostiene y se abre hacia los lados */
     const org=((D[0]-x)/w*100).toFixed(1)+'% '+((D[1]-y)/h*100).toFixed(1)+'%',ms=480*o.k;
-    [t,f].forEach((e,i)=>{e.style.transformBox=i?'view-box':'fill-box';e.style.transformOrigin=i?D[0]*12.5+'% '+D[1]*12.5+'%':org;const s=hor?'scaleX':'scaleY';anima(e,[{opacity:0,transform:s+'(.02)'},{opacity:1,transform:s+'(1.04)',offset:.75},{opacity:1,transform:'none'}],{delay:o.t+(i===2?160*o.k:0),duration:ms,easing:'cubic-bezier(.3,.8,.3,1)'});});
+    t.style.transformBox='fill-box';t.style.transformOrigin=org;{const s=hor?'scaleX':'scaleY';anima(t,[{opacity:0,transform:s+'(.02)'},{opacity:1,transform:s+'(1.04)',offset:.75},{opacity:1,transform:'none'}],{delay:o.t,duration:ms,easing:'cubic-bezier(.3,.8,.3,1)'});}
     if(b.fin||!o.rebote||!b.junto.length)return ms;
     /* el rey rival intenta pasar y rebota */
     const c=centro(b.k),q=b.junto.slice().sort((m,n)=>Math.hypot(centro(m)[0]-c[0],centro(m)[1]-c[1])-Math.hypot(centro(n)[0]-c[0],centro(n)[1]-c[1]))[0],t1=o.t+ms+60*o.k,v=860*o.k;
-    if(q){fantasma(b.k,[b.k,q],{anima:true,t:t1,ms:v,rebota:true});anima(t,[{fillOpacity:.42},{fillOpacity:.85,offset:.3},{fillOpacity:.42}],{delay:t1+v*.44,duration:420*o.k,fill:'none'});anima(f,[{strokeWidth:.1},{strokeWidth:.24,offset:.3},{strokeWidth:.1}],{delay:t1+v*.44,duration:420*o.k,fill:'none'});}
+    if(q){fantasma(b.k,[b.k,q],{anima:true,t:t1,ms:v,rebota:true});anima(t,[{fillOpacity:.42},{fillOpacity:.85,offset:.3},{fillOpacity:.42}],{delay:t1+v*.44,duration:420*o.k,fill:'none'});}
     return ms+v;
   }
 
@@ -366,7 +365,7 @@ window.PCEscena=(function(){
     if(muro)M=M.filter(m=>m[1]!=='bloqueada'||!muro.q.includes(m[0])); /* la tabla ya lo dice */
     if(!F.length&&!M.length&&!muro)return 0;
     bajo=capaSvg('es-bajo');alto=capaSvg('es-alto');
-    if(M.some(m=>m[1]==='clave'))bajo.classList.add('con-claves'); /* la tabla del rey se aclara para que manden las casillas clave */
+    if(M.some(m=>m[1]==='clave'||m[1]==='tomada'))bajo.classList.add('con-claves'); /* la tabla del rey se aclara para que manden las casillas clave */
     const k=1/(o.velocidad||1),B={anima:an,k:k,heroe:o.heroe||state.orient,rey:state.game.turn()};let t=an?(o.espera||60):0;
     const en=(m,f)=>f(Object.assign({},B,{t:t}));
     const involucradas=tocadas=new Set();
@@ -375,6 +374,18 @@ window.PCEscena=(function(){
     F.forEach(f=>{if(f[2]==='cuadrado')TODAS.forEach(q=>{const e=esquinas(f[0],f[1]),c=xy(q);if(c[0]>=e.x&&c[1]>=e.y&&c[0]<e.x+e.n&&c[1]<e.y+e.n)involucradas.add(q);});else entre(f[0],f[1]).concat(f[2]==='camino'?f[3]||[]:[]).forEach(q=>involucradas.add(q));});M.forEach(m=>involucradas.add(m[0]));
     /* 1 · casillas y piezas de las que se habla · 2 · flechas, una tras otra, con lo que provocan · 3 · el resto */
     const usadas=new Set(),deFlecha=q=>M.filter(m=>m[0]===q&&['jaque','amenazada','defendida','indefensa'].includes(m[1])&&!usadas.has(m));
+    /* el peón le señala a su rey las casillas clave: de él salen los puntos y después se encienden ellas */
+    if(o.senala&&(an||o.senala.fija)){
+      const K=M.filter(m=>m[1]==='clave'||m[1]==='tomada'),P=centro(o.senala.de),lejos=m=>Math.abs(centro(m[0])[1]-P[1]),cerca=Math.min(...K.map(lejos)),nuevas=K.some(m=>m[2]!=='ya');
+      if(nuevas||o.senala.fija){
+        K.filter(m=>lejos(m)===cerca).forEach(m=>{
+          const Q=centro(m[0]),l=Math.hypot(Q[0]-P[0],Q[1]-P[1]),u=[(Q[0]-P[0])/l,(Q[1]-P[1])/l],e=nodo(bajo,'path',{d:'M'+num(P[0]+u[0]*.42)+' '+num(P[1]+u[1]*.42)+'L'+num(Q[0]-u[0]*.3)+' '+num(Q[1]-u[1]*.3),class:'es-puntos es-senala',style:'stroke:'+VIOLETA});
+          if(an&&nuevas){const n=700*k;e.style.clipPath='none';anima(e,[{opacity:0,strokeDashoffset:l},{opacity:1,strokeDashoffset:0}],{delay:t,duration:n,easing:'ease-out'});}
+          if(!o.senala.fija)anima(e,[{opacity:1},{opacity:1,offset:.6},{opacity:0}],{delay:t+700*k,duration:1500*k,fill:'forwards'});
+        });
+        if(an&&nuevas)t+=520*k;
+      }
+    }
     M.filter(m=>m[1]==='clave').forEach(m=>{usadas.add(m);if(m[2]==='ya'){marca(m,Object.assign({},B,{t:0,anima:false}));return;}t+=marca(m,Object.assign({},B,{t:t}))*(an?.75:0);});
     const pausa=an?(o.pausa||230)*k:0;
     F.forEach(f=>{

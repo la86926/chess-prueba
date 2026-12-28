@@ -179,7 +179,7 @@ L['N4-035']={
     {jugada:'e6d6',flechas:[['d6','d2','oposicion']],di:'Entre los reyes quedan tres casillas: d3, d4 y d5. Es impar y les toca a las blancas: las negras tienen la oposición distante.',sencillo:'Tres casillas en medio: número impar.'},
     {jugada:'d2d3',di:'El rey blanco se acerca y quedan dos, número par. Ahora les toca a las negras.',sencillo:'Dos casillas en medio: número par.'},
     {jugada:'d6d5',flechas:[['d5','d3','oposicion']],di:'Las negras vuelven a dejar un número impar: una sola casilla, d4. Es la oposición directa y la partida es tablas.',sencillo:'Una casilla en medio: impar otra vez.'},
-    {fen:'8/8/4k3/8/8/8/3KP3/8 b - - 0 1',jugada:'e6d5',brilla:0,di:'Desde el inicio, este es el error. El rey negro deja dos casillas en medio, d3 y d4. Es par.',sencillo:'Dos casillas en medio: par. Así pierde.'},
+    {fen:'8/8/4k3/8/8/8/3KP3/8 b - - 0 1',jugada:'e6d5',brilla:0,marcas:[['d5','mala']],di:'Desde el inicio, este es el error. El rey negro deja dos casillas en medio, d3 y d4. Es par.',sencillo:'Dos casillas en medio: par. Así pierde.'},
     {jugada:'d2d3',flechas:[['d3','d5','oposicion']],di:'Ahora el rey blanco deja una sola casilla. La oposición es de las blancas, que ganan.',sencillo:'Las blancas toman la oposición y ganan.'},
     {fen:'4k3/8/8/8/8/8/1P6/5K2 w - - 0 1',jugada:'f1e2',flechas:[['e2','e8','oposicion']],di:'De más lejos es igual. Aquí quedan cinco casillas, de e3 a e7. Es impar y las blancas ganan.',sencillo:'Cinco casillas en medio: impar.'}
   ],

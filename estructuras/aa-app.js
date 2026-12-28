@@ -106,7 +106,7 @@ function heroe(){
 /* dibuja la escena (pc-escena.js); devuelve cuánto dura */
 function pintarCapa(animar){
   var C=A.capa;
-  return PCEscena.pintar({flechas:C.flechas,marcas:C.marcas,completar:C.completar,jugada:C.jugada,nombradas:C.nombradas,texto:C.texto,amenazas:C.amenazas,sinFoco:C.sinFoco,muerto:PCCine.murio(),
+  return PCEscena.pintar({flechas:C.flechas,marcas:C.marcas,completar:C.completar,jugada:C.jugada,nombradas:C.nombradas,texto:C.texto,amenazas:C.amenazas,sinFoco:C.sinFoco,senala:C.marcas.some(function(m){return m[1]==='clave';})&&A.senala,muerto:PCCine.murio(),
     anima:!!animar,heroe:heroe(),espera:C.espera||(C.jugada?430:120),velocidad:A.velocidad*(A.sencillo?.62:1),pausa:A.sencillo?620:230});
 }
 function fijarCapa(flechas,marcas,animar,mas){
@@ -116,7 +116,7 @@ function fijarCapa(flechas,marcas,animar,mas){
 }
 function limpiarCapa(){fijarCapa([],[]);}
 /* Casillas clave del peón que hay en el tablero (rey y peón contra rey). Dependen de su fila y suben con él; solo se animan cuando cambian. */
-var clavesAntes='';
+var clavesAntes='',tomaAntes='';
 /* En la lección de oposición distante se cuentan con puntos las casillas entre los reyes: solo si son impares */
 function oposicionDeReyes(){
   if(!(A.modo==='leccion'&&A.lec&&A.lec.oposicion))return [];
@@ -127,15 +127,19 @@ function oposicionDeReyes(){
 function clavesDelPeon(def){
   var on=A.modo==='leccion'&&A.lec&&A.lec.claves&&!(def&&def.claves===false),p=null,n=0;
   if(on)state.game.board().forEach(function(f,i){f.forEach(function(x,j){if(x&&x.type==='p'){n++;p={c:x.color,f:j,r:x.color==='w'?8-i:i+1};}});});
-  if(n!==1||p.r===7){clavesAntes='';return [];}
+  A.senala=null;if(n!==1||p.r===7){clavesAntes='';return [];}
+  A.senala={de:'abcdefgh'[p.f]+(p.c==='w'?p.r:9-p.r),fija:!!(def&&def.senala)}; /* `senala:true` en un paso deja los puntos a la vista */
   var q=[],id;
   [p.r+1,p.r+2].forEach(function(r){
     if(p.f===0||p.f===7){if(r===p.r+1)q.push([p.f?6:1,7],[p.f?6:1,8]);return;}
     if(r===p.r+1&&p.r<5)return;
     [-1,0,1].forEach(function(d){if(p.r===6&&(p.f===1&&d===1||p.f===6&&d===-1))return;q.push([p.f+d,r]);}); /* con el peón de caballo en la sexta, la columna de alfil deja el ahogado del rincón */
   });
-  id=state.fen+p.f+p.r;var ya=id===clavesAntes;clavesAntes=id;
-  return q.map(function(x){return ['abcdefgh'[x[0]]+(p.c==='w'?x[1]:9-x[1]),'clave'].concat(ya?['ya']:[]);});
+  q=q.map(function(x){return 'abcdefgh'[x[0]]+(p.c==='w'?x[1]:9-x[1]);});
+  /* en la segunda, tercera y cuarta fila, la que pisa el rey rival va en rojo si el otro rey no llegó a ninguna */
+  var toma=p.r<5&&!q.some(function(c){var x=state.game.get(c);return x&&x.type==='k'&&x.color===p.c;})&&q.filter(function(c){var x=state.game.get(c);return x&&x.type==='k';})[0]||'';
+  id=state.fen+p.f+p.r;var ya=id===clavesAntes,yaToma=ya&&toma===tomaAntes;clavesAntes=id;tomaAntes=toma;
+  return q.map(function(c){return c===toma?[c,'tomada'].concat(yaToma?['ya']:[]):[c,'clave'].concat(ya?['ya']:[]);});
 }
 
 /* Cada vez que el entrenador vuelve a dibujar el tablero, se repinta la capa. */
@@ -888,19 +892,21 @@ function irEjemplo(k){
   A.paso=k;clearTimeout(A.revelar);
   if(sigue&&E.casillas)A.capa={flechas:[],marcas:[]};
   else if(sigue){
-    var u=t.linea[k-1];mv=state.game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});espera=verJugada(mv);
+    var u=t.linea[k-1];mv=state.game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});espera=verJugada(mv,t.error===undefined?null:{brilla:0});
   }else{
     var como=A.entra||{mismo:true};A.entra=null;como.jugadas=E.casillas?[]:t.linea.slice(0,k);como.orient=E.lado;
     mostrarPosicion(t.fen,como);espera=A.cineMs;
   }
-  var texto=!k?E.texto:fin&&E.fin?E.fin:lineaVista(k);
+  var nota=t.notas&&t.notas[k],texto=!k?E.texto:fin&&E.fin?E.fin:nota||lineaVista(k),marcas=clavesDelPeon(t);
+  if(t.error&&k===t.error)marcas=marcas.concat([[t.linea[k-1].slice(2,4),'mala']]); /* la jugada que deja escapar la victoria */
   if(fin&&E.casillas)fijarCapa(t.tipo==='diagonal'?[[t.de,t.a,'cuadrado']]:[],t.tipo==='diagonal'?[]:t.casillas.map(function(q){return [q,'clave'];}),true,{espera:espera});
-  else fijarCapa(oposicionDeReyes(),clavesDelPeon(t),true,{completar:true,amenazas:true,jugada:mv,sinFoco:!!mv&&!A.brillo,espera:espera,nombradas:casillasDelTexto(texto),texto:texto});
+  else fijarCapa(oposicionDeReyes(),marcas,true,{completar:true,amenazas:true,jugada:mv,sinFoco:!!mv&&!A.brillo,espera:espera,nombradas:casillasDelTexto(texto),texto:texto});
   tutor(texto,fin?'bien':'');
   if(fin){
     A.resuelta=true;
     if(E.motivo&&!state.game.in_checkmate())PCCine.letrero(E.motivo,{t:espera+300,ms:1800,clase:'verde',y:mv&&boardEl.querySelector('[data-sq="'+mv.to+'"]').offsetTop<boardEl.offsetHeight/2?86:14});
-    if(A.modo==='leccion')festejar();else descubreVisto();
+    if(t.final&&!state.game.in_stalemate())PCCine.letrero(t.final==='corona'?(/8|1/.test(t.linea[E.n-1][3])&&t.linea[E.n-1][4]?'CORONA':'CORONARÁ'):'TABLAS',{t:espera+300,ms:1700,clase:t.final==='corona'?'verde':''});
+    if(A.modo!=='leccion')descubreVisto();else if(t.final!=='tablas')festejar();
   }
   if(A.modo==='leccion'){
     if(k&&k>=E.n*VISTO){clearTimeout(A.vistoT);marcarEtapa(E.etapa);}
