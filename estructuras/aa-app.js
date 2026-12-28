@@ -1391,9 +1391,11 @@ function actualizarCorazon(){
   b.setAttribute('aria-label',n>0?('Ítem '+item+' en favoritos ('+n+' carpeta'+(n===1?'':'s')+'). Cambiar carpetas'):('Guardar el ítem '+item+' en favoritos'));
   b.title=n>0?'Ítem '+item+' · en '+n+' carpeta'+(n===1?'':'s'):'Guardar el ítem '+item;
 }
-var fv={leccion:null,sel:{},inicial:{},volverFoco:null};
+var fv={leccion:null,sel:{},inicial:{},volverFoco:null,seguia:false};
 function abrirModalFavorito(leccion){
   fv.leccion=leccion;fv.volverFoco=document.activeElement;
+  /* la lección se detiene: si siguiera, al guardar ya se vería otro ítem, con su corazón vacío */
+  fv.seguia=!!A.auto;if(A.auto){A.auto=false;pintarPausa();cancelarAuto();}
   var f=D.favoritos();
   fv.inicial={};D.carpetasDeLeccion(leccion,f).forEach(function(c){fv.inicial[c]=1;});
   fv.sel=Object.assign({},fv.inicial);
@@ -1442,6 +1444,7 @@ el('aa-fv-lista').addEventListener('keydown',function(e){
 el('aa-fv-guardar').onclick=function(){
   var elegidas=Object.keys(fv.sel).filter(function(k){return fv.sel[k];});
   var r=D.fijarCarpetasDeLeccion(fv.leccion,elegidas);
+  if(r.agregadas.length||r.quitadas.length)fv.seguia=false; /* se queda en el ítem guardado, con el corazón pintado, hasta «Reproducir» */
   cerrarFondo('aa-fav-modal');
   actualizarCorazon();
   var heart=el('aa-corazon');heart.classList.remove('late');void heart.offsetWidth;heart.classList.add('late');
@@ -1507,6 +1510,7 @@ function abrirFondo(id){
   pilaFondos.push({id:id,foco:document.activeElement});
 }
 function cerrarFondo(id){
+  if(id==='aa-fav-modal'&&fv.seguia){fv.seguia=false;A.auto=true;pintarPausa();planificarAuto();} /* se cerró sin guardar: la lección sigue */
   var f=el(id);if(!f.classList.contains('open'))return;
   f.classList.remove('open');f.setAttribute('aria-hidden','true');
   var i=pilaFondos.map(function(x){return x.id;}).lastIndexOf(id);

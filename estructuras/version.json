@@ -1,9 +1,9 @@
 {
-  "v": "2.1.9",
+  "v": "2.1.10",
   "novedades": [
-    "PC1 y PC2 con menos botones: lo demás está en «Más»",
-    "Los comentarios se ven igual en todas las secciones",
-    "El tema del tablero se cambia desde el menú, y tu avance ya muestra las seis secciones",
-    "Temario más ordenado, con un círculo que se llena al avanzar"
+    "Jaque mate con fuego: prende la fila, la columna o la diagonal hasta quemar al rey",
+    "En Aprende, una tabla naranja muestra las casillas que tu rey le quita al otro",
+    "Al cambiar de posición, el tablero pasa como una página",
+    "Los pasos se marcan como vistos más rápido, y corrección de errores"
   ]
 }
