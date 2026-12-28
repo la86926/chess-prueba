@@ -366,6 +366,7 @@ window.PCEscena=(function(){
     if(muro)M=M.filter(m=>m[1]!=='bloqueada'||!muro.q.includes(m[0])); /* la tabla ya lo dice */
     if(!F.length&&!M.length&&!muro)return 0;
     bajo=capaSvg('es-bajo');alto=capaSvg('es-alto');
+    if(M.some(m=>m[1]==='clave'))bajo.classList.add('con-claves'); /* la tabla del rey se aclara para que manden las casillas clave */
     const k=1/(o.velocidad||1),B={anima:an,k:k,heroe:o.heroe||state.orient,rey:state.game.turn()};let t=an?(o.espera||60):0;
     const en=(m,f)=>f(Object.assign({},B,{t:t}));
     const involucradas=tocadas=new Set();
@@ -374,7 +375,7 @@ window.PCEscena=(function(){
     F.forEach(f=>{if(f[2]==='cuadrado')TODAS.forEach(q=>{const e=esquinas(f[0],f[1]),c=xy(q);if(c[0]>=e.x&&c[1]>=e.y&&c[0]<e.x+e.n&&c[1]<e.y+e.n)involucradas.add(q);});else entre(f[0],f[1]).concat(f[2]==='camino'?f[3]||[]:[]).forEach(q=>involucradas.add(q));});M.forEach(m=>involucradas.add(m[0]));
     /* 1 · casillas y piezas de las que se habla · 2 · flechas, una tras otra, con lo que provocan · 3 · el resto */
     const usadas=new Set(),deFlecha=q=>M.filter(m=>m[0]===q&&['jaque','amenazada','defendida','indefensa'].includes(m[1])&&!usadas.has(m));
-    M.filter(m=>m[1]==='clave').forEach(m=>{usadas.add(m);t+=marca(m,Object.assign({},B,{t:t}))*(an?.75:0);});
+    M.filter(m=>m[1]==='clave').forEach(m=>{usadas.add(m);if(m[2]==='ya'){marca(m,Object.assign({},B,{t:0,anima:false}));return;}t+=marca(m,Object.assign({},B,{t:t}))*(an?.75:0);});
     const pausa=an?(o.pausa||230)*k:0;
     F.forEach(f=>{
       const p=Object.assign({},B,{t:t});let ms;

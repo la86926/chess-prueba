@@ -23,6 +23,8 @@
 .es-barrera .t{fill:var(--b);fill-opacity:.42;stroke:var(--b);stroke-width:.05;stroke-opacity:.9}
 .es-barrera .f{fill:none;stroke:var(--b);stroke-width:.1;stroke-linecap:round}
 .es-barrera .u{opacity:.75}
+.con-claves .es-barrera .t{fill-opacity:.17;stroke-opacity:.25}
+.con-claves .es-casilla{fill-opacity:.36}
 /* regla del cuadrado: la diagonal manda y de ella salen los lados */
 .es-paso{fill-opacity:.3}
 .es-diagonal{fill:none;stroke-width:.13;stroke-linecap:round}

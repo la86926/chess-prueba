@@ -115,6 +115,21 @@ function fijarCapa(flechas,marcas,animar,mas){
   A.escenaMs=pintarCapa(animar)||0;
 }
 function limpiarCapa(){fijarCapa([],[]);}
+/* Casillas clave del peón que hay en el tablero (rey y peón contra rey). Dependen de su fila y suben con él; solo se animan cuando cambian. */
+var clavesAntes='';
+function clavesDelPeon(def){
+  var on=A.modo==='leccion'&&A.lec&&A.lec.claves&&!(def&&def.claves===false),p=null,n=0;
+  if(on)state.game.board().forEach(function(f,i){f.forEach(function(x,j){if(x&&x.type==='p'){n++;p={c:x.color,f:j,r:x.color==='w'?8-i:i+1};}});});
+  if(n!==1||p.r===7){clavesAntes='';return [];}
+  var q=[],id;
+  [p.r+1,p.r+2].forEach(function(r){
+    if(p.f===0||p.f===7){if(r===p.r+1)q.push([p.f?6:1,7],[p.f?6:1,8]);return;}
+    if(r===p.r+1&&p.r<5)return;
+    [-1,0,1].forEach(function(d){if(p.r===6&&(p.f===1&&d===1||p.f===6&&d===-1))return;q.push([p.f+d,r]);}); /* con el peón de caballo en la sexta, la columna de alfil deja el ahogado del rincón */
+  });
+  id=state.fen+p.f+p.r;var ya=id===clavesAntes;clavesAntes=id;
+  return q.map(function(x){return ['abcdefgh'[x[0]]+(p.c==='w'?x[1]:9-x[1]),'clave'].concat(ya?['ya']:[]);});
+}
 
 /* Cada vez que el entrenador vuelve a dibujar el tablero, se repinta la capa. */
 var renderBoardBase=renderBoard;
@@ -657,7 +672,7 @@ function mostrarPasoDemo(animarJugada){
   clearTimeout(A.revelar);
   var texto=(A.sencillo&&S.sencillo)?S.sencillo:S.di;
   /* la escena: lo escrito en la lección más lo que se deduce de la posición; en «Explícame otra vez», más despacio */
-  fijarCapa(S.flechas,S.marcas,true,{completar:true,jugada:animarJugada||null,sinFoco:!!animarJugada&&!A.brillo,espera:A.esperaCine||0,nombradas:casillasDelTexto(texto),texto:texto});A.esperaCine=0;
+  fijarCapa(S.flechas,(S.marcas||[]).some(function(m){return m[1]==='clave';})?S.marcas:(S.marcas||[]).concat(clavesDelPeon(S)),true,{completar:true,jugada:animarJugada||null,sinFoco:!!animarJugada&&!A.brillo,espera:A.esperaCine||0,nombradas:casillasDelTexto(texto),texto:texto});A.esperaCine=0;
   tutor(texto,A.sencillo?'sencillo':'');
   el('aa-paso-n').textContent=(A.paso+1)+' / '+A.demo.length;
   el('aa-paso-ant').disabled=A.paso===0;
@@ -873,7 +888,7 @@ function irEjemplo(k){
   }
   var texto=!k?E.texto:fin&&E.fin?E.fin:lineaVista(k);
   if(fin&&E.casillas)fijarCapa(t.tipo==='diagonal'?[[t.de,t.a,'cuadrado']]:[],t.tipo==='diagonal'?[]:t.casillas.map(function(q){return [q,'clave'];}),true,{espera:espera});
-  else fijarCapa([],[],true,{completar:true,amenazas:true,jugada:mv,sinFoco:!!mv&&!A.brillo,espera:espera,nombradas:casillasDelTexto(texto),texto:texto});
+  else fijarCapa([],clavesDelPeon(t),true,{completar:true,amenazas:true,jugada:mv,sinFoco:!!mv&&!A.brillo,espera:espera,nombradas:casillasDelTexto(texto),texto:texto});
   tutor(texto,fin?'bien':'');
   if(fin){
     A.resuelta=true;
