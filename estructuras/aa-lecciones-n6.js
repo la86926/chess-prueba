@@ -190,25 +190,6 @@ L['N6-008']={
     bien:'¡Bien! La ruptura e4 abre el juego.'}
 };
 
-/* N6-009 · Transformar ventajas */
-L['N6-009']={
-  tactica:false, motivo:'Ruptura de peones',
-  objetivo:'Vas a aprender a transformar una ventaja de espacio en un peón que corona.',
-  idea:'Una ventaja se **transforma** en otra: más espacio puede convertirse en un **peón pasado** con una ruptura. Tres peones contra tres pueden coronar con un sacrificio.',
-  descubre:{fen:'8/ppp5/8/PPP5/8/8/5k2/7K w - - 0 1',di:'Tus peones están más avanzados y el rey negro está lejos. ¿Cómo creas un peón pasado?'},
-  observa:[
-    {jugada:'b5b6',di:'b6!: si …axb6, c6; si …cxb6, a6.',sencillo:'El peón del centro se sacrifica.'},
-    {jugada:'a7b6',di:'…axb6',sencillo:'Las negras capturan.'},
-    {jugada:'c5c6',di:'c6!',sencillo:'Otro sacrificio.'},
-    {jugada:'b7c6',di:'…bxc6',sencillo:'Captura otra vez.'},
-    {jugada:'a5a6',di:'a6: el peón corona sin que nadie lo detenga.',sencillo:'¡Peón pasado!'}
-  ],
-  comprende:{di:'Una ventaja de espacio se transforma en un peón pasado con la ruptura adecuada.'},
-  practica:{fen:'8/ppp5/8/PPP5/8/8/5k2/7K w - - 0 1',linea:['b5b6','a7b6','c5c6','b7c6','a5a6'],
-    di:'Crea un peón pasado con una ruptura.',pistas:['Empieza con el peón del medio.'],
-    bien:'¡Bien! b6, c6 y a6: el peón corona.'}
-};
-
 /* N6-010 · Calidad posicional */
 L['N6-010']={
   tactica:false, motivo:'Sacrificio de calidad',

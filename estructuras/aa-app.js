@@ -117,6 +117,13 @@ function fijarCapa(flechas,marcas,animar,mas){
 function limpiarCapa(){fijarCapa([],[]);}
 /* Casillas clave del peón que hay en el tablero (rey y peón contra rey). Dependen de su fila y suben con él; solo se animan cuando cambian. */
 var clavesAntes='';
+/* En la lección de oposición distante se cuentan con puntos las casillas entre los reyes: solo si son impares */
+function oposicionDeReyes(){
+  if(!(A.modo==='leccion'&&A.lec&&A.lec.oposicion))return [];
+  var k={};state.game.board().forEach(function(f,i){f.forEach(function(x,j){if(x&&x.type==='k')k[x.color]=[j,8-i];});});
+  var a=k[state.game.turn()==='w'?'b':'w'],b=k[state.game.turn()],n=Math.abs(a[1]-b[1]);
+  return a[0]===b[0]&&n>1&&n%2===0?[['abcdefgh'[a[0]]+a[1],'abcdefgh'[b[0]]+b[1],'oposicion']]:[];
+}
 function clavesDelPeon(def){
   var on=A.modo==='leccion'&&A.lec&&A.lec.claves&&!(def&&def.claves===false),p=null,n=0;
   if(on)state.game.board().forEach(function(f,i){f.forEach(function(x,j){if(x&&x.type==='p'){n++;p={c:x.color,f:j,r:x.color==='w'?8-i:i+1};}});});
@@ -497,7 +504,7 @@ window.addEventListener('storage',function(e){
 /* ---- Abrir una lección ---- */
 function abrirLeccion(id,opc){
   opc=opc||{};
-  if(!catalogoDe(id))id=CAT.lista[0].id;
+  if(!catalogoDe(id))id=(CAT.alias||{})[id]||CAT.lista[0].id; /* un enlace a una lección retirada abre la que la reemplaza */
   pararDemo();
   /* cada lección empieza reproduciéndose sola; si solo se sigue a otro dispositivo, queda en pausa
      (así dos pantallas abiertas a la vez no avanzan cada una por su cuenta). Con la pausa permanente,
@@ -888,7 +895,7 @@ function irEjemplo(k){
   }
   var texto=!k?E.texto:fin&&E.fin?E.fin:lineaVista(k);
   if(fin&&E.casillas)fijarCapa(t.tipo==='diagonal'?[[t.de,t.a,'cuadrado']]:[],t.tipo==='diagonal'?[]:t.casillas.map(function(q){return [q,'clave'];}),true,{espera:espera});
-  else fijarCapa([],clavesDelPeon(t),true,{completar:true,amenazas:true,jugada:mv,sinFoco:!!mv&&!A.brillo,espera:espera,nombradas:casillasDelTexto(texto),texto:texto});
+  else fijarCapa(oposicionDeReyes(),clavesDelPeon(t),true,{completar:true,amenazas:true,jugada:mv,sinFoco:!!mv&&!A.brillo,espera:espera,nombradas:casillasDelTexto(texto),texto:texto});
   tutor(texto,fin?'bien':'');
   if(fin){
     A.resuelta=true;
@@ -1181,8 +1188,8 @@ function pintarNiveles(){
       '<span class="aa-nivel-barra" aria-label="'+pc+'% completado"><i style="width:'+pc+'%"></i></span></button>'+
       '<div class="aa-nivel-cuerpo" id="aa-nivel-c'+(i+1)+'"><div class="aa-nivel-interior">'+
       '<p class="aa-nivel-proposito">'+esc(nv.proposito)+'</p><ol class="aa-lista-lecciones">'+
-      nv.ids.map(function(id,j){var c=catalogoDe(id),e=estadoVisible(id);
-        return '<li style="--i:'+Math.min(j,24)+'"><button type="button" class="aa-fila-leccion e-'+e+(id===marca?' aa-ultima':'')+'" data-leccion="'+id+'"'+(id===marca?' aria-current="true"':'')+'><span class="aa-fl-num">'+c.num+'</span><span class="aa-fl-tit">'+esc(c.titulo)+'</span>'+
+      nv.ids.map(function(id,j){var c=catalogoDe(id),e=estadoVisible(id),gr=(CAT.grupos||[]).filter(function(x){return x.ids.indexOf(id)>=0;})[0];
+        return (gr&&gr.ids[0]===id?'<li class="aa-grupo" style="--i:'+Math.min(j,24)+'">'+esc(gr.titulo)+'</li>':'')+'<li'+(gr?' class="aa-en-grupo"':'')+' style="--i:'+Math.min(j,24)+'"><button type="button" class="aa-fila-leccion e-'+e+(id===marca?' aa-ultima':'')+'" data-leccion="'+id+'"'+(id===marca?' aria-current="true"':'')+'><span class="aa-fl-num">'+c.num+'</span><span class="aa-fl-tit">'+esc(c.titulo)+'</span>'+
           (favs[id]?'<span class="aa-fl-fav" title="En favoritos" aria-label="En favoritos">♥</span>':'')+
           '<span class="aa-fl-est" title="'+TEXTO_ESTADO[e]+'"><i aria-hidden="true">'+(e==='completada'?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>':'')+'</i>'+TEXTO_ESTADO[e]+'</span></button></li>';}).join('')+
       '</ol></div></div></section>';

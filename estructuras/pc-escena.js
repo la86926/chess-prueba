@@ -298,13 +298,13 @@ window.PCEscena=(function(){
   function sBarrera(b,o){
     const A=xy(b.q[0]),B=xy(b.q[b.q.length-1]),K=xy(b.k),x=Math.min(A[0],B[0]),y=Math.min(A[1],B[1]),w=Math.abs(A[0]-B[0])+1,h=Math.abs(A[1]-B[1])+1,hor=b.e===1,D=centro(b.de);
     const g=nodo(bajo,'g',{class:'es-barrera'}),t=nodo(g,'rect',{x:x+.04,y:y+.04,width:w-.08,height:h-.08,rx:.16,class:'t'});
-    /* el filo de la tabla, del lado del otro rey; y si está en el borde, el otro lado del pasillo */
-    const M=xy(b.de),z=b.linea?K:[2*x+w-1-M[0],2*y+h-1-M[1]],cerca=hor?(z[1]<y?y+.04:y+h-.04):(z[0]<x?x+.04:x+w-.04),borde=hor?(K[1]?7.95:.05):(K[0]?7.95:.05),filo=v=>hor?'M'+num(x+.12)+' '+num(v)+'H'+num(x+w-.12):'M'+num(v)+' '+num(y+.12)+'V'+num(y+h-.12);
-    const f=nodo(g,'path',{d:filo(cerca),class:'f'}),u=b.tunel?nodo(g,'path',{d:filo(borde),class:'f u'}):null;
+    /* el filo de la tabla, del lado del otro rey */
+    const M=xy(b.de),z=b.linea?K:[2*x+w-1-M[0],2*y+h-1-M[1]],cerca=hor?(z[1]<y?y+.04:y+h-.04):(z[0]<x?x+.04:x+w-.04),filo=v=>hor?'M'+num(x+.12)+' '+num(v)+'H'+num(x+w-.12):'M'+num(v)+' '+num(y+.12)+'V'+num(y+h-.12);
+    const f=nodo(g,'path',{d:filo(cerca),class:'f'});
     if(!o.anima)return 0;
     /* nace en quien la sostiene y se abre hacia los lados */
     const org=((D[0]-x)/w*100).toFixed(1)+'% '+((D[1]-y)/h*100).toFixed(1)+'%',ms=480*o.k;
-    [t,f,u].filter(Boolean).forEach((e,i)=>{e.style.transformBox=i?'view-box':'fill-box';e.style.transformOrigin=i?D[0]*12.5+'% '+D[1]*12.5+'%':org;const s=hor?'scaleX':'scaleY';anima(e,[{opacity:0,transform:s+'(.02)'},{opacity:1,transform:s+'(1.04)',offset:.75},{opacity:1,transform:'none'}],{delay:o.t+(i===2?160*o.k:0),duration:ms,easing:'cubic-bezier(.3,.8,.3,1)'});});
+    [t,f].forEach((e,i)=>{e.style.transformBox=i?'view-box':'fill-box';e.style.transformOrigin=i?D[0]*12.5+'% '+D[1]*12.5+'%':org;const s=hor?'scaleX':'scaleY';anima(e,[{opacity:0,transform:s+'(.02)'},{opacity:1,transform:s+'(1.04)',offset:.75},{opacity:1,transform:'none'}],{delay:o.t+(i===2?160*o.k:0),duration:ms,easing:'cubic-bezier(.3,.8,.3,1)'});});
     if(b.fin||!o.rebote||!b.junto.length)return ms;
     /* el rey rival intenta pasar y rebota */
     const c=centro(b.k),q=b.junto.slice().sort((m,n)=>Math.hypot(centro(m)[0]-c[0],centro(m)[1]-c[1])-Math.hypot(centro(n)[0]-c[0],centro(n)[1]-c[1]))[0],t1=o.t+ms+60*o.k,v=860*o.k;

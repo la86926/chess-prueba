@@ -225,7 +225,7 @@ L['N3-018']={
     bien:'¡Excelente! Cd5#.'}
 };
 
-/* N3-034 · La coz de Philidor */
+/* N3-034 · Mate de la coz (con sacrificio de dama) */
 L['N3-034']={
   tactica:true, motivo:'Mate de la coz con sacrificio',
   objetivo:'Vas a aprender el sacrificio de dama que lleva al mate de la coz.',
@@ -271,7 +271,7 @@ L['N3-035']={
     bien:'¡Correcto! …Db6+, …Df6+ y …Te1#.'},
   comprueba:{fen:'5rk1/5Npp/8/8/2Q5/8/5PPP/6K1 w - - 0 1',linea:['f7h6','g8h8','c4g8','f8g8','h6f7'],meta:'mate',
     di:'Mate en tres con dama y caballo.',pistas:['Mueve el caballo para dar jaque doble.'],
-    bien:'¡Excelente! Ch6++, Rh8, Dg8+ y Cf7#: la coz de Philidor.'}
+    bien:'¡Excelente! Ch6++, Rh8, Dg8+ y Cf7#: mate de la coz.'}
 };
 
 /* N3-005 · Peones doblados */
@@ -546,7 +546,7 @@ L['N3-043']={
     {jugada:'e6d6',di:'El rey negro tiene que volver a ceder.',sencillo:'El rey negro se aparta otra vez.'},
     {jugada:'e4f5',di:'El rey negro se apartó y el blanco entra en f5, casilla clave del peón de e3.',sencillo:'El rey blanco llegó a f5.'}
   ],
-  comprende:{di:'Un paso: para dejarle el turno al rey rival. Dos pasos: si atacan al peón, si puede llegar solo o si tu rey ya está muy adelante. Ninguno: si tu rey aún tiene que llegar.'},
+  comprende:{di:'Un paso le deja el turno al rey rival. Dos sirven si atacan al peón o si puede llegar solo. Ninguno, si tu rey aún tiene que llegar.'},
   practica:{fen:'8/8/4k3/8/4K3/8/4P3/8 w - - 0 1',linea:['e2e3','e6d6','e4f5'],concepto:true,di:'Un paso.',pistas:['Pásale el turno.'],bien:'El rey llegó a f5.'},
   hazlo:{claves:false,fen:'8/8/8/2K5/8/8/3Pk3/8 w - - 0 1',linea:['d2d4','e2e3','d4d5','e3e4','d5d6','e4e5','d6d7'],concepto:true,di:'Dos pasos.',pistas:['El rey negro ataca al peón.'],bien:'El peón ya no se puede detener.'},
   comprueba:{claves:false,fen:'8/8/8/8/7k/8/1P6/7K w - - 0 1',linea:['b2b4','h4g5','b4b5','g5f6','b5b6','f6e7','b6b7'],concepto:true,di:'Dos pasos.',pistas:['El rey negro está lejos.'],bien:'El peón llega solo.'},
@@ -983,29 +983,6 @@ L['N3-037']={
     di:'Gana la dama negra. Imagina la posición tras tu jaque.',pistas:['Si el alfil se aparta con jaque, la torre ataca e8.'],
     bien:'¡Excelente! Axa7+, Rxa7 y Txe8.'}
 };
-
-/* N3-038 · Revisar tus partidas */
-L['N3-038']={
-  tactica:true, motivo:'Repaso de errores',
-  objetivo:'Vas a aprender a repasar tus partidas buscando lo que se te escapó.',
-  idea:'Después de jugar, repasa los momentos clave: ¿había un **mate**, un **tenedor** o una **pieza sin defensa** que no viste? Así no volverás a fallar.',
-  descubre:{fen:'6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1',di:'En una partida, aquí se jugó otra cosa. ¿Qué se te escapó?'},
-  observa:[
-    {marcas:[['f7','bloqueada'],['g7','bloqueada'],['h7','bloqueada']],di:'El rey negro no tiene hueco de escape…',sencillo:'El rey negro está encerrado.'},
-    {jugada:'d1d8',marcas:[['g8','jaque']],di:'…y Td8 era mate. Anota estos patrones para la próxima vez.',sencillo:'¡Era mate!'}
-  ],
-  comprende:{di:'Al repasar, busca jaques, capturas y amenazas que no viste durante la partida.'},
-  practica:{fen:'6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1',linea:['d1d8'],meta:'mate',
-    di:'En tu partida no viste este mate. Encuéntralo ahora.',pistas:['Mira la última fila.'],
-    bien:'¡Eso es! Mate en la última fila.'},
-  hazlo:{fen:'r3k3/pp3ppp/8/3N4/8/8/PP3PPP/6K1 w - - 0 1',linea:['d5c7'],
-    di:'Aquí jugaste otra cosa. ¿Qué tenedor se te escapó?',pistas:['El caballo puede atacar al rey y a la torre.'],
-    bien:'¡Correcto! Cc7+ gana la torre.'},
-  comprueba:{fen:'6k1/5ppp/8/3n4/7q/8/5PPP/3Q2K1 w - - 0 1',linea:['d1d5'],objetivoEquilibrio:true,
-    di:'En tu partida no capturaste esta pieza. ¿Cuál era?',pistas:['Busca una pieza negra sin defensa.'],
-    bien:'¡Bien! El caballo de d5 no tenía defensa.'}
-};
-
 
 /* N3-039 · Zugzwang táctico (ejercicios de Lichess Practice: Zugzwang) */
 L['N3-039']={

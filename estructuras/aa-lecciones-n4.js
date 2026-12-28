@@ -171,28 +171,31 @@ L['N4-026']={
 
 /* N4-035 · Oposición distante */
 L['N4-035']={
-  tactica:false,
+  tactica:false,oposicion:true,
   objetivo:'Vas a aprender a tomar la oposición desde lejos.',
-  idea:'En la **oposición distante** los reyes están en la misma columna con **tres casillas** (o cinco) en medio. Quien la tiene podrá tomar después la oposición directa.',
+  idea:'Cuenta las casillas que quedan **entre los reyes**, en la misma línea. Con un número **impar** (1, 3 o 5) hay oposición, y la tiene el bando al que **no** le toca mover.',
   descubre:{fen:'8/8/4k3/8/8/8/3KP3/8 b - - 0 1',di:'Defiendes con negras. El rey blanco está en d2. ¿Dónde pones tu rey?'},
   observa:[
-    {jugada:'e6d6',flechas:[['d6','d2','oposicion']],di:'…Rd6: los reyes en la misma columna con tres casillas en medio: oposición distante.',sencillo:'Los reyes, frente a frente desde lejos.'},
-    {jugada:'d2d3',di:'Rd3',sencillo:'El rey blanco se acerca.'},
-    {jugada:'d6d5',flechas:[['d5','d3','oposicion']],di:'…Rd5: ahora es oposición directa. El rey blanco no puede pasar.',sencillo:'Ya están frente a frente.'}
+    {jugada:'e6d6',flechas:[['d6','d2','oposicion']],di:'Entre los reyes quedan tres casillas: d3, d4 y d5. Es impar y les toca a las blancas: las negras tienen la oposición distante.',sencillo:'Tres casillas en medio: número impar.'},
+    {jugada:'d2d3',di:'El rey blanco se acerca y quedan dos, número par. Ahora les toca a las negras.',sencillo:'Dos casillas en medio: número par.'},
+    {jugada:'d6d5',flechas:[['d5','d3','oposicion']],di:'Las negras vuelven a dejar un número impar: una sola casilla, d4. Es la oposición directa y la partida es tablas.',sencillo:'Una casilla en medio: impar otra vez.'},
+    {fen:'8/8/4k3/8/8/8/3KP3/8 b - - 0 1',jugada:'e6d5',brilla:0,di:'Desde el inicio, este es el error. El rey negro deja dos casillas en medio, d3 y d4. Es par.',sencillo:'Dos casillas en medio: par. Así pierde.'},
+    {jugada:'d2d3',flechas:[['d3','d5','oposicion']],di:'Ahora el rey blanco deja una sola casilla. La oposición es de las blancas, que ganan.',sencillo:'Las blancas toman la oposición y ganan.'},
+    {fen:'4k3/8/8/8/8/8/1P6/5K2 w - - 0 1',jugada:'f1e2',flechas:[['e2','e8','oposicion']],di:'De más lejos es igual. Aquí quedan cinco casillas, de e3 a e7. Es impar y las blancas ganan.',sencillo:'Cinco casillas en medio: impar.'}
   ],
-  comprende:{di:'Si los reyes están lejos, ponte en su misma columna con un número impar de casillas en medio.'},
-  practica:{fen:'8/8/4k3/8/8/8/3KP3/8 b - - 0 1',linea:['e6d6'],objetivoEquilibrio:true,
-    di:'Juegas con negras. Toma la oposición distante.',pistas:['Ponte en la columna del rey blanco.'],
-    mal:{'*':'Así el rey blanco avanza y gana. Ponte en su columna, con tres casillas en medio.'},
-    bien:'¡Bien! Con la oposición distante salvas la partida.'},
-  hazlo:{fen:'8/8/2k5/8/8/8/3KP3/8 b - - 0 1',linea:['c6d6'],objetivoEquilibrio:true,
-    di:'Juegas con negras. Toma la oposición distante.',pistas:['Busca la columna d.'],
-    mal:{'*':'Así el rey blanco avanza y gana.'},
-    bien:'¡Correcto! Oposición distante: tablas.'},
-  comprueba:{fen:'8/3kp3/8/8/8/4K3/8/8 w - - 0 1',linea:['e3d3'],objetivoEquilibrio:true,
-    di:'Ahora defiendes con blancas. Toma la oposición distante.',pistas:['Ponte en la columna del rey negro.'],
-    mal:{'*':'Así el rey negro avanza y gana.'},
-    bien:'¡Excelente! Tablas con la oposición distante.'}
+  comprende:{di:'Deja siempre 1, 3 o 5 casillas entre los reyes y que le toque mover al rival. Así ganas, o haces tablas si te defiendes. Con 2, 4 o 6 no hay oposición.'},
+  practica:{fen:'8/8/4k3/8/8/8/3KP3/8 b - - 0 1',linea:['e6d6','d2e3','d6e5'],objetivoEquilibrio:true,concepto:true,
+    di:'Juegas con negras. Toma la oposición distante.',pistas:['Deja tres casillas en medio.'],bien:'Tablas.'},
+  hazlo:{fen:'8/8/2k5/8/8/8/3KP3/8 b - - 0 1',linea:['c6d6','d2c3','d6c5'],objetivoEquilibrio:true,concepto:true,
+    di:'Juegas con negras. Toma la oposición distante.',pistas:['Deja tres casillas en medio.'],bien:'Tablas.'},
+  comprueba:{fen:'8/3kp3/8/8/8/4K3/8/8 w - - 0 1',linea:['e3d3','d7e6','d3e4'],objetivoEquilibrio:true,concepto:true,
+    di:'Ahora defiendes con blancas. Toma la oposición distante.',pistas:['Deja tres casillas en medio.'],bien:'Tablas.'},
+  extra:[
+    {fen:'8/2k5/8/8/8/8/1K2P3/8 w - - 0 1',linea:['b2c3','c7d7','c3d3','d7e7','d3e3','e7d7','e3f4'],concepto:true,
+      di:'Toma la oposición distante para ganar.',pistas:['Deja siempre tres casillas en medio.'],bien:'El rey blanco pasó.'},
+    {fen:'5k2/8/8/8/8/8/2P5/4K3 b - - 0 1',linea:['f8e7','e1f2','e7f6','f2e2','f6e6'],objetivoEquilibrio:true,concepto:true,
+      di:'Juegas con negras. Empieza con cinco casillas en medio.',pistas:['Ponte en la columna e.'],bien:'Tablas.'}
+  ]
 };
 
 /* N4-005 · Jugada silenciosa */
@@ -671,7 +674,7 @@ L['N4-030']={
   practica:{fen:'1k1r2q1/ppp5/8/8/8/8/PP6/1K6 b - - 0 1',linea:['g8g6','b1c1','g6c6','c1b1','d8d1'],meta:'mate',
     di:'Juegas con negras. Mate en tres.',pistas:['Empieza con un jaque de dama por la diagonal.'],bien:'¡Mate en tres!'},
   hazlo:{fen:'6k1/5ppp/8/2q5/8/8/5nPP/5RK1 b - - 0 1',linea:['f2h3','g1h1','c5g1','f1g1','h3f2'],meta:'mate',
-    di:'Juegas con negras. Mate en tres con jaque doble.',pistas:['Mueve el caballo para que la dama dé jaque.'],bien:'¡Correcto! La coz de Philidor con negras.'}
+    di:'Juegas con negras. Mate en tres con jaque doble.',pistas:['Mueve el caballo para que la dama dé jaque.'],bien:'¡Correcto! Mate de la coz con negras.'}
 };
 
 /* N4-031 · Elegir el flanco */

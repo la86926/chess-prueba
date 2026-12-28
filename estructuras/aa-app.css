@@ -927,3 +927,7 @@ html[data-android] body.aa-app{min-height:calc(100% + 2px)!important;box-sizing:
 .aa-app .aa-fl-est i svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 .aa-app .e-iniciada .aa-fl-est i{border-color:var(--c-sec);background:conic-gradient(var(--c-sec) 50%,transparent 0) content-box;padding:2px}
 .aa-app .e-completada .aa-fl-est i{border-color:var(--c-sec);background:var(--c-sec);color:var(--c-papel)}
+/* grupo dentro de un nivel: rótulo pequeño y una línea fina a la izquierda de sus lecciones */
+.aa-app .aa-lista-lecciones .aa-grupo{margin:.55rem 0 .1rem 1.15rem;font-size:.76rem;font-weight:600;color:var(--c-sec,var(--muted))}
+.aa-app .aa-lista-lecciones .aa-en-grupo{margin-left:1.15rem;border-left:2px solid color-mix(in srgb,var(--c-sec,var(--ink)) 32%,transparent);padding-left:.25rem}
+.aa-app .aa-lista-lecciones .aa-en-grupo:has(+li:not(.aa-en-grupo)){margin-bottom:.5rem}

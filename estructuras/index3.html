@@ -4,11 +4,11 @@
 /* Copia de prueba: su propio almacenamiento, separado del de la web publicada */
 (function(){
   var real=window.localStorage,P='prueba:';
-  if(real.getItem(P+'__copiado')!=='1798495247'){
+  if(real.getItem(P+'__copiado')!=='1798496102'){
     for(var ks=[],i=0;i<real.length;i++)ks.push(real.key(i));
     ks=ks.filter(function(k){if(k.indexOf(P)===0){real.removeItem(k);return false;}return true;});
     ks.forEach(function(k){if(/^(wp2?_|aa_|pc_|c17_)/.test(k)&&k.indexOf('pc_cloud_')!==0)real.setItem(P+k,real.getItem(k));});
-    real.setItem(P+'__copiado','1798495247');
+    real.setItem(P+'__copiado','1798496102');
   }
   function llaves(){for(var o=[],i=0;i<real.length;i++){var k=real.key(i);if(k.indexOf(P)===0&&k!==P+'__copiado')o.push(k.slice(P.length));}return o;}
   var s={getItem:function(k){return real.getItem(P+k);},setItem:function(k,v){real.setItem(P+k,v);},removeItem:function(k){real.removeItem(P+k);},key:function(i){var l=llaves();return i<l.length?l[i]:null;},clear:function(){llaves().forEach(function(k){real.removeItem(P+k);});},get length(){return llaves().length;}};
@@ -31,16 +31,16 @@
 <link rel="preload" href="c17/piel.js?v=9" as="script">
 <link rel="preload" href="c17/fondos.js?v=5" as="script">
 <!-- las lecciones y la app se piden desde el principio, junto con la página -->
-<link rel="preload" href="aa-app.css?v=20261226-aa75" as="style">
-<link rel="preload" href="aa-catalogo.js?v=20261021-aa70" as="script">
+<link rel="preload" href="aa-app.css?v=20261226-aa76" as="style">
+<link rel="preload" href="aa-catalogo.js?v=20261021-aa71" as="script">
 <link rel="preload" href="aa-datos.js?v=20261224-estructuras" as="script">
 <link rel="preload" href="aa-lecciones-n1.js?v=20261227-aa76" as="script">
 <link rel="preload" href="aa-lecciones-n2.js?v=20261227-aa76" as="script">
-<link rel="preload" href="aa-lecciones-n3.js?v=20261227-aa77" as="script">
-<link rel="preload" href="aa-lecciones-n4.js?v=20261224-aa72" as="script">
+<link rel="preload" href="aa-lecciones-n3.js?v=20261227-aa78" as="script">
+<link rel="preload" href="aa-lecciones-n4.js?v=20261224-aa73" as="script">
 <link rel="preload" href="aa-lecciones-n5.js?v=20261226-aa75" as="script">
-<link rel="preload" href="aa-lecciones-n6.js?v=20261226-aa75" as="script">
-<link rel="preload" href="aa-app.js?v=20261228-aa85" as="script">
+<link rel="preload" href="aa-lecciones-n6.js?v=20261226-aa76" as="script">
+<link rel="preload" href="aa-app.js?v=20261228-aa86" as="script">
 <link rel="preload" href="pc-compartir.js?v=3" as="script">
 <link rel="preload" href="pc-mascota.js?v=24" as="script">
 <meta charset="UTF-8">
@@ -63,9 +63,9 @@
 <link rel="stylesheet" href="pc-tactica.css?v=2">
 <link rel="stylesheet" href="pc-diseno.css?v=7">
 
-<link rel="stylesheet" href="pc-escena.css?v=5">
+<link rel="stylesheet" href="pc-escena.css?v=6">
 <link rel="stylesheet" href="pc-cine.css?v=8">
-<link rel="stylesheet" href="aa-app.css?v=20261226-aa75">
+<link rel="stylesheet" href="aa-app.css?v=20261226-aa76">
 <link rel="stylesheet" href="c17/fuentes.css?v=3">
 <link rel="stylesheet" href="c17/tokens.css?v=12">
 <link rel="stylesheet" href="c17/piel.css?v=17">
@@ -622,18 +622,18 @@ window.PC_EJERCICIOS=[{"n":0,"lv":"F","fen":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/
 <script src="pc-sistema.js?v=3"></script>
 
 <script src="pc-compartir.js?v=3"></script>
-<script src="aa-catalogo.js?v=20261021-aa70"></script>
+<script src="aa-catalogo.js?v=20261021-aa71"></script>
 <script src="aa-datos.js?v=20261224-estructuras"></script>
 <script src="aa-lecciones-n1.js?v=20261227-aa76"></script>
 <script src="aa-lecciones-n2.js?v=20261227-aa76"></script>
-<script src="aa-lecciones-n3.js?v=20261227-aa77"></script>
-<script src="aa-lecciones-n4.js?v=20261224-aa72"></script>
+<script src="aa-lecciones-n3.js?v=20261227-aa78"></script>
+<script src="aa-lecciones-n4.js?v=20261224-aa73"></script>
 <script src="aa-lecciones-n5.js?v=20261226-aa75"></script>
-<script src="aa-lecciones-n6.js?v=20261226-aa75"></script>
-<script src="pc-escena.js?v=12"></script>
+<script src="aa-lecciones-n6.js?v=20261226-aa76"></script>
+<script src="pc-escena.js?v=13"></script>
 <script src="pc-cine.js?v=12"></script>
-<script src="aa-vistas.js?v=3"></script>
-<script src="aa-app.js?v=20261228-aa85"></script>
+<script src="aa-vistas.js?v=4"></script>
+<script src="aa-app.js?v=20261228-aa86"></script>
 <script src="pc-mascota.js?v=24"></script>
 </body>
 </html>
