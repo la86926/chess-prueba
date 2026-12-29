@@ -1,6 +1,6 @@
 /* Chess de L · cine: el movimiento de las piezas en Aprende Ajedrez, donde se aprende viendo, y el remate del mate en todas las secciones.
      entrada(o)       las piezas caen al tablero en oleada, con la luz que lo barre
-     volar(fen,o)     adelante o atrás en la misma línea: cada pieza vuela a su sitio, las nuevas caen y las que sobran se van
+     volar(fen,o)     atrás, o varias jugadas de la misma línea: cada pieza va a su sitio; las capturadas aparecen o se van sin moverse
      foto() y corte(foto,o)  a otra posición distinta: el tablero anterior sale por un lado y entra el nuevo, con su rótulo.
                       Ninguna pieza viaja de un tablero al otro, para que no parezca una jugada
      mover(mv,o)      una jugada. La que se enseña brilla: se apaga el tablero, la pieza se levanta, viaja con estela y sombra, y golpea;
@@ -80,8 +80,9 @@ window.PCCine=(function(){
     vuelan(1300);
     pares.forEach(([a,b],i)=>{const e=pieza(b);if(!e)return;const A=xyDe(a,oAntes),B=xy(b),x=(A[0]-B[0])*W,y=(A[1]-B[1])*W;
       anima(e,[{transform:'translate('+x+'px,'+y+'px)'},{transform:'translate('+x*.5+'px,'+(y*.5-W*.3)+'px) scale(1.2)',offset:.5},{transform:'none'}],{delay:Math.min(i*22,260),duration:640,easing:'cubic-bezier(.5,0,.15,1)'});});
-    nuevas.forEach((q,i)=>{const e=pieza(q);if(e)anima(e,[{opacity:0,transform:'translateY(-120%) scale(1.4)',easing:'cubic-bezier(.5,0,.9,.6)'},{opacity:1,transform:'scale(1.07,.9)',offset:.7,easing:'ease-out'},{opacity:1,transform:'none'}],{delay:260+Math.min(i*26,320),duration:420});});
-    libres.forEach((q,i)=>{const e=pon('cine-trozo',figura(v[q][0],v[q][1])),A=xyDe(q,oAntes);e.style.left=A[0]*12.5+'%';e.style.top=A[1]*12.5+'%';anima(e,[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-45%) scale(.55)'}],{delay:Math.min(i*14,180),duration:330,easing:'ease-in',fill:'both'});});
+    /* la capturada (o la que vuelve al retroceder) no crece, no se encoge ni se mueve de su casilla */
+    nuevas.forEach(q=>{const e=pieza(q);if(e)anima(e,[{opacity:0},{opacity:1}],{delay:200,duration:300});});
+    libres.forEach(q=>{const e=pon('cine-trozo',figura(v[q][0],v[q][1])),A=xyDe(q,oAntes);e.style.left=A[0]*12.5+'%';e.style.top=A[1]*12.5+'%';anima(e,[{opacity:1},{opacity:1,offset:.5},{opacity:0}],{duration:560,fill:'both'});});
     return 1000;
   }
 

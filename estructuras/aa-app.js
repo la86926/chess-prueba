@@ -192,15 +192,18 @@ function mostrarPosicion(fen,opc){
 function cambiarTablero(antes,lado,foto,o){
   if(!antes)return 0;
   var ahora=state.game.fen(),igual=antes.split(' ')[0]===ahora.split(' ')[0];
+  A.vino=null;
   if(!o.corte){
     if(igual&&lado===state.orient)return 0;
-    if(!o.otra&&lado===state.orient&&(o.mismo||aUnaJugada(antes,ahora)||aUnaJugada(ahora,antes)))return PCCine.volar(antes,lado);
+    /* una jugada más adelante: se ve como cualquier jugada, con su captura y su golpe */
+    if(!o.otra&&!o.atras&&lado===state.orient&&(A.vino=jugadaEntre(antes,ahora)))return verJugada(A.vino,o.paso);
+    if(!o.otra&&lado===state.orient&&(o.mismo||jugadaEntre(ahora,antes)))return PCCine.volar(antes,lado);
   }
   return PCCine.corte(foto,{texto:o.atras?'':o.rotulo===undefined?'Otra posición':o.rotulo,atras:o.atras});
 }
-function aUnaJugada(a,b){
+function jugadaEntre(a,b){
   var g=new Chess(a),t=b.split(' ')[0];
-  return g.moves({verbose:true}).some(function(m){g.move(m);var si=g.fen().split(' ')[0]===t;g.undo();return si;});
+  return g.moves({verbose:true}).find(function(m){g.move(m);var si=g.fen().split(' ')[0]===t;g.undo();return si;})||null;
 }
 /* ¿La jugada brilla? Sí la que se enseña: la del bando de la lección y todo jaque mate. No la respuesta del rival ni un error
    (en la lección, «brilla:0» quita el efecto y «brilla:1» lo pone). */
@@ -681,9 +684,9 @@ function etapaObserva(paso,opc){
   A.paso=Math.max(0,Math.min(paso||0,A.demo.length-1));
   var o=A.lec.observa[0].orient||A.lec.descubre.orient||ladoDe(A.lec.descubre.fen);
   var p=A.demo[A.paso];
-  mostrarPosicion(p.fen,{jugadas:p.jugadas,orient:o,atras:A.atras,rotulo:A.seguido?rotuloDemo(p):''});A.esperaCine=A.cineMs;
+  mostrarPosicion(p.fen,{jugadas:p.jugadas,orient:o,atras:A.atras,rotulo:A.seguido?rotuloDemo(p):'',paso:p.paso});A.esperaCine=A.cineMs;
   ejercicioActual=comoEjercicio({fen:state.game.fen(),orient:o},A.id);
-  mostrarPasoDemo(null);
+  mostrarPasoDemo(A.vino);
   if(A.sencillo)reproducirDemo();
 }
 function mostrarPasoDemo(animarJugada){

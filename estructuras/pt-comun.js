@@ -63,7 +63,7 @@ const PT=(function(){
     an(rayos,[{opacity:0,transform:'translate(-50%,-50%) rotate(0deg) scale(.2)'},{opacity:1,transform:'translate(-50%,-50%) rotate(24deg) scale(1)',offset:.22},{opacity:.85,transform:'translate(-50%,-50%) rotate(62deg) scale(1.050)',offset:.65},{opacity:0,transform:'translate(-50%,-50%) rotate(95deg) scale(1.250)'}],{duration:1650,delay:VUELO,easing:'ease-out'});
     /* 3 · la pieza vuela con una estela; la capturada aguanta hasta el golpe */
     if(u.captured){const q=u.flags.includes('e')?lugar(u.to[0]+u.from[1]):B,v=capa('pt-vuela',q[0],q[1],PIECES[(u.color==='w'?'b':'w')+u.captured.toUpperCase()]);s.capa.appendChild(v);
-      an(v,[{opacity:1,transform:'scale(1)'},{opacity:1,transform:'scale(1)',offset:.88},{opacity:0,transform:'scale(.3)'}],{duration:VUELO});}
+      an(v,[{opacity:1},{opacity:1,offset:.88},{opacity:0}],{duration:VUELO});}
     const dx=px(B[0]-A[0]),dy=px(B[1]-A[1]),alto=-px(5);
     for(let i=4;i>=0;i--){
       const f=capa('pt-vuela'+(i?' estela':''),A[0],A[1],pieza.innerHTML);s.capa.appendChild(f);

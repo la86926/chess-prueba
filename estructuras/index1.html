@@ -4,11 +4,11 @@
 /* Copia de prueba: su propio almacenamiento, separado del de la web publicada */
 (function(){
   var real=window.localStorage,P='prueba:';
-  if(real.getItem(P+'__copiado')!=='1798502521'){
+  if(real.getItem(P+'__copiado')!=='1798511963'){
     for(var ks=[],i=0;i<real.length;i++)ks.push(real.key(i));
     ks=ks.filter(function(k){if(k.indexOf(P)===0){real.removeItem(k);return false;}return true;});
     ks.forEach(function(k){if(/^(wp2?_|aa_|pc_|c17_)/.test(k)&&k.indexOf('pc_cloud_')!==0)real.setItem(P+k,real.getItem(k));});
-    real.setItem(P+'__copiado','1798502521');
+    real.setItem(P+'__copiado','1798511963');
   }
   function llaves(){for(var o=[],i=0;i<real.length;i++){var k=real.key(i);if(k.indexOf(P)===0&&k!==P+'__copiado')o.push(k.slice(P.length));}return o;}
   var s={getItem:function(k){return real.getItem(P+k);},setItem:function(k,v){real.setItem(P+k,v);},removeItem:function(k){real.removeItem(P+k);},key:function(i){var l=llaves();return i<l.length?l[i]:null;},clear:function(){llaves().forEach(function(k){real.removeItem(P+k);});},get length(){return llaves().length;}};
@@ -23,14 +23,14 @@
 <link rel="preload" href="pc-tactica.css?v=2" as="style">
 <link rel="preload" href="pc-diseno.css?v=7" as="style">
 <link rel="preload" href="pc-ajedrez.js?v=1" as="script">
-<link rel="preload" href="pc-tablero.js?v=20" as="script">
-<link rel="preload" href="pc-tactica.js?v=9" as="script">
+<link rel="preload" href="pc-tablero.js?v=21" as="script">
+<link rel="preload" href="pc-tactica.js?v=10" as="script">
 <link rel="preload" href="pc-sistema.js?v=3" as="script">
 <!-- la piel se pide desde el principio, en paralelo con la página -->
-<link rel="preload" href="c17/tokens.css?v=12" as="style">
-<link rel="preload" href="c17/piel.css?v=17" as="style">
-<link rel="preload" href="c17/piel.js?v=9" as="script">
-<link rel="preload" href="c17/fondos.js?v=5" as="script">
+<link rel="preload" href="c17/tokens.css?v=13" as="style">
+<link rel="preload" href="c17/piel.css?v=18" as="style">
+<link rel="preload" href="c17/piel.js?v=10" as="script">
+<link rel="preload" href="c17/fondos.js?v=6" as="script">
 <!-- los ejercicios se piden desde el principio, junto con la página -->
 <link rel="preload" href="pc1-ejercicios.js?v=4" as="script">
 <meta charset="UTF-8">
@@ -55,12 +55,12 @@
 <link rel="stylesheet" href="pc-cine.css?v=8">
 <link rel="stylesheet" href="pc-plan.css?v=3">
 <link rel="stylesheet" href="c17/fuentes.css?v=3">
-<link rel="stylesheet" href="c17/tokens.css?v=12">
-<link rel="stylesheet" href="c17/piel.css?v=17">
+<link rel="stylesheet" href="c17/tokens.css?v=13">
+<link rel="stylesheet" href="c17/piel.css?v=18">
 <link rel="stylesheet" href="pc-comenta.css?v=2">
-<link rel="stylesheet" href="pc-mando.css?v=1">
-<script src="c17/piel.js?v=9" defer></script>
-<script src="c17/fondos.js?v=5"></script>
+<link rel="stylesheet" href="pc-mando.css?v=2">
+<script src="c17/piel.js?v=10" defer></script>
+<script src="c17/fondos.js?v=6"></script>
 </head>
 <body>
 
@@ -154,18 +154,16 @@
 
     <script src="pc-mando.js?v=1"></script>
 
-    <div class="moves" id="movelist"><span style="color:var(--muted2)">La línea principal aparecerá aquí conforme aciertes.</span></div>
   </div>
 
   <aside class="sidecol">
 
    <div class="panel-card">
       <h3>Navegación</h3>
-      <button class="btn" id="b-random" style="width:100%;justify-content:center;margin-bottom:.6rem">🎲 Ejercicio aleatorio</button>
-
       <div class="jump">
         <input id="jump" inputmode="numeric" placeholder="N.º (1–1128)…">
         <button class="btn primary" id="b-go">Ir</button>
+        <button class="btn" id="b-random" type="button" title="Ejercicio al azar">🎲 Aleatorio</button>
       </div>
       <div class="filters" id="filters">
         <button class="fbtn active" data-f="all">Todos<small id="c-all">1128</small></button>
@@ -192,18 +190,6 @@
 </div>
     </div>
 
-    <div class="panel-card">
-      <h3>La partida</h3>
-      <div class="ref">
-        <div class="vs" id="ref-vs">—</div>
-        <div class="ev" id="ref-ev"></div>
-        <div class="tags" id="ref-tags"></div>
-        <div class="note" id="ref-note" style="display:none"></div>
-        <details class="expl" id="expl"><summary>Explicación del libro</summary>
-          <div class="body" id="ref-full"></div>
-        </details>
-      </div>
-    </div>
   </aside>
  </div>
 </section>
@@ -446,13 +432,13 @@
 >
 
 <script src="pc-ajedrez.js?v=1"></script>
-<script src="pc-tablero.js?v=20"></script>
-<script src="pc-cine.js?v=14"></script>
+<script src="pc-tablero.js?v=21"></script>
+<script src="pc-cine.js?v=15"></script>
 <script src="pc-motor.js?v=1"></script>
 <script src="pc1-ejercicios.js?v=4"></script>
 <script src="pc1-otras.js?v=1"></script>
 <script>window.PC_EXPLICA_TEXTOS="pc1-explica-datos.js?v=1";</script>
-<script src="pc-tactica.js?v=9"></script>
+<script src="pc-tactica.js?v=10"></script>
 <script src="pc-explica.js?v=8"></script>
 <script src="pc-reto.js?v=1"></script>
 <script src="pc-plan.js?v=1"></script>
@@ -462,20 +448,5 @@
 
 <script src="pc-compartir.js?v=3"></script>
 <script src="pc-mascota.js?v=24"></script>
-<script id="pc-comentarios">
-/* Los comentarios del libro llegan después del tablero: no hacen falta para empezar a resolver. */
-window.pcComentariosListos=function(){
-  try{
-    var p=curr();
-    if(p&&$('ref-vs').textContent===p.w+' vs '+p.b)$('ref-full').textContent=(p.full||'').trim()||'(sin texto de explicación)';
-  }catch(e){}
-};
-(function(){
-  var ya=false;
-  function cargar(){if(ya)return;ya=true;var s=document.createElement('script');s.src='pc1-comentarios.js?v=1';s.async=true;document.body.appendChild(s);}
-  if(document.readyState==='complete')setTimeout(cargar,0);
-  else{addEventListener('load',function(){setTimeout(cargar,0);},{once:true});setTimeout(cargar,2500);}
-})();
-</script>
 </body>
 </html>

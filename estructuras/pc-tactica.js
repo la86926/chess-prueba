@@ -136,16 +136,7 @@ boardEl.addEventListener('pointerdown',e=>{
 
 });
 
-function renderRef(p){
-  $('ref-vs').textContent = p.w + ' vs ' + p.b;
-  $('ref-ev').textContent = p.ev + ' (' + p.lv + ')';
-
-  $('ref-full').textContent = (p.full || '').trim() || '(sin texto de explicación)';
-
-  if(p.note){ $('ref-note').textContent = p.note; $('ref-note').style.display='block'; }
-  else { $('ref-note').style.display='none'; }
-  $('expl').open=PC_ES_APRENDE; /* en PC1 mostraría la jugada: se abre al resolver o al pedir la solución */
-}
+function renderRef(){} /* Aprende pone aquí su tarjeta */
 
 function jumpToNumber(n){
   n=parseInt(n,10); if(!n||n<1||n>1128)return;
@@ -213,13 +204,6 @@ analizarPosicion();
 
 };
 
-$('movelist').addEventListener('click',e=>{
-  const p=e.target.closest('.ply[data-k]'); if(!p)return;
-  const ptr=Number(p.dataset.k)+1;
-  if(state.freemode){ irAJugada(ptr); return; }
-  verJugadaLive(ptr);
-});
-
 $('b-ana-prev').onclick=()=>pasoVista(-1);
 $('b-ana-next').onclick=()=>pasoVista(1);
 
@@ -237,7 +221,6 @@ let temporizadorSolucion=null;
 let reproduciendoSolucion=false;
 
 $('b-sol').onclick=()=>{
-  $('expl').open=true;
   if(reproduciendoSolucion){
     detenerSolucion();state.solPausada=true;
     setStatus('idle','Solución pausada. Puedes continuarla con Solución.');

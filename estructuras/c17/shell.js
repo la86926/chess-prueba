@@ -95,7 +95,7 @@
     arco.style.setProperty('--o',(l*(1-Math.min(1,f))).toFixed(2));
   }
   function pintarAvance(){
-    var datos={'3':[contarAprende(),CAT_AA?CAT_AA.total:219,'aa'],'1':[contarLista('wp_solved'),1128,'pc1'],'2':[contarLista('wp2_solved'),1000,'pc2'],'4':[contarItems('aa_partidas_v1'),100,'pt'],'5':[contarItems('aa_aperturas_v1'),30,'ap'],'6':[contarItems('aa_estructuras_v1'),16,'es']};
+    var datos={'3':[contarAprende(),CAT_AA?CAT_AA.total:217,'aa'],'1':[contarLista('wp_solved'),1128,'pc1'],'2':[contarLista('wp2_solved'),1000,'pc2'],'4':[contarItems('aa_partidas_v1'),100,'pt'],'5':[contarItems('aa_aperturas_v1'),30,'ap'],'6':[contarItems('aa_estructuras_v1'),16,'es']};
     for(var app in datos){
       var hecho=Math.min(datos[app][0],datos[app][1]),total=datos[app][1],frac=hecho/total,id=datos[app][2];
       var el=document.querySelector('.app-choice[data-app="'+app+'"]');
@@ -235,38 +235,6 @@
         if(inp){inp.value=id;try{inp.focus({preventScroll:true});}catch(e){}}
       },120);
     })();
-  })();
-
-  /* ---------- selector de fondo ---------- */
-  (function(){
-    var fila=document.getElementById('c-fondos'),nombre=document.getElementById('c-fondo-nombre');
-    if(!fila||!window.C17Fondos)return;
-    var F=window.C17Fondos,h='<button type="button" class="fondo-op sin" role="radio" data-fondo="ninguno" aria-label="Sin fondo" title="Sin fondo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M6.8 17.2L17.2 6.8"/></svg></button>';
-    for(var i=0;i<F.lista.length;i++){var f=F.lista[i];h+='<button type="button" class="fondo-op" role="radio" data-fondo="'+f.id+'" aria-label="'+f.n+'" title="'+f.n+'" data-mini="c17/fondos/'+f.id+'-m.webp"></button>';}
-    fila.innerHTML=h;
-    function marcar(){
-      var id=F.leer(),d=F.datos(id),b=fila.querySelectorAll('.fondo-op');
-      for(var j=0;j<b.length;j++){var on=b[j].getAttribute('data-fondo')===(d?id:'ninguno');b[j].setAttribute('aria-checked',on?'true':'false');b[j].tabIndex=on?0:-1;}
-      nombre.textContent=d?d.n:'Sin fondo';
-    }
-    fila.addEventListener('click',function(e){
-      var b=e.target.closest('.fondo-op');if(!b)return;
-      F.guardar(b.getAttribute('data-fondo'));marcar();
-      /* las secciones abiertas cambian al instante */
-      var fr=document.querySelectorAll('iframe.app-frame');
-      for(var k=0;k<fr.length;k++){try{var w=fr[k].contentWindow;if(w&&w.C17Fondos)w.C17Fondos.aplicar();}catch(err){}}
-    });
-    fila.addEventListener('keydown',function(e){
-      if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
-      var b=[].slice.call(fila.querySelectorAll('.fondo-op')),i=b.indexOf(document.activeElement);if(i<0)return;
-      var n=b[(i+(e.key==='ArrowRight'?1:b.length-1))%b.length];n.focus();n.click();e.preventDefault();
-    });
-    marcar();
-    var activo=fila.querySelector('[aria-checked="true"]');
-    /* las miniaturas se piden la primera vez que se abre el menú, no al cargar la página */
-    var minis=false;
-    function cargarMinis(){if(minis)return;minis=true;var b=fila.querySelectorAll('[data-mini]');for(var j=0;j<b.length;j++)b[j].style.backgroundImage='url('+b[j].getAttribute('data-mini')+')';}
-    new MutationObserver(function(){if(backdrop.classList.contains('open')){cargarMinis();var a=fila.querySelector('[aria-checked="true"]');/* centra el fondo elegido solo de lado: scrollIntoView también movía el menú hacia abajo y el logo quedaba bajo el botón */if(a)try{var ra=a.getBoundingClientRect(),rf=fila.getBoundingClientRect();fila.scrollLeft+=(ra.left-rf.left)-(rf.width-ra.width)/2;}catch(e){}}}).observe(backdrop,{attributes:true,attributeFilter:['class']});
   })();
 
   /* ---------- teclado de la computadora ----------

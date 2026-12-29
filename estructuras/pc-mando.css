@@ -3,8 +3,8 @@
 .mando-fila{display:flex;gap:8px}
 html[data-piel] .mando .btn{display:flex;align-items:center;justify-content:center;gap:.42rem;flex:1 1 0;min-width:0;height:50px;min-height:0;padding:0 .5rem!important;border-radius:15px!important;font-size:.95rem!important;font-weight:620!important;line-height:1;white-space:nowrap;touch-action:manipulation}
 .mando .btn svg{flex:none;width:20px!important;height:20px!important}
-html[data-piel] .mando #b-sol{flex:1.25 1 0;background:var(--c-tinta)!important;color:var(--c-papel)!important}
-html[data-piel] .mando #b-sol:disabled{background:var(--c-relleno)!important;color:var(--c-tinta2)!important}
+html[data-piel] .mando #b-sol,html[data-piel][data-modo][data-fondo] .mando #b-sol{flex:1.25 1 0;background:var(--c-tinta)!important;color:var(--c-papel)!important}
+html[data-piel] .mando #b-sol:disabled,html[data-piel][data-modo][data-fondo] .mando #b-sol:disabled{background:var(--c-relleno)!important;color:var(--c-tinta2)!important}
 /* recorrer las jugadas: el color del tablero, como en las demás secciones */
 html[data-piel] .mando #b-ana-prev,html[data-piel] .mando #b-ana-next{flex:1 1 0;background:var(--c-avanza)!important;color:var(--c-tinta)!important}
 html[data-piel] .mando :is(#b-ana-prev,#b-ana-next):is(:disabled,[aria-disabled="true"]){background:color-mix(in srgb,var(--c-tinta) 5%,transparent)!important;opacity:1!important;color:color-mix(in srgb,var(--c-tinta) 26%,transparent)!important}

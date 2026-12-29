@@ -1,9 +1,7 @@
 {
-  "v": "2.1.10",
+  "v": "2.1.12",
   "novedades": [
-    "Jaque mate con fuego: prende la fila, la columna o la diagonal hasta quemar al rey",
-    "En Aprende, una tabla naranja muestra las casillas que tu rey le quita al otro",
-    "Al cambiar de posición, el tablero pasa como una página",
-    "Los pasos se marcan como vistos más rápido, y corrección de errores"
+    "«Aleatorio» queda a la vista junto al número en PC1 y PC2",
+    "Corrección de errores"
   ]
 }

@@ -259,6 +259,14 @@ html[data-piel][data-fondo] .tabs,
 html[data-piel][data-fondo] .pc-modo{background:color-mix(in srgb,var(--c-sup) 52%,transparent)!important}
 html[data-piel][data-fondo] .btn,html[data-piel][data-fondo] .fbtn{background:color-mix(in srgb,var(--c-sup) 62%,transparent)!important}
 html[data-piel][data-fondo] .btn:hover,html[data-piel][data-fondo] .fbtn:hover{background:color-mix(in srgb,var(--c-sup) 80%,transparent)!important}
+/* dentro de una tarjeta, blanco sobre blanco no se ve: van en gris, como sin fondo */
+html[data-piel][data-fondo] .panel-card .btn,html[data-piel][data-fondo] .panel-card .fbtn{background:var(--c-relleno)!important}
+html[data-piel][data-fondo] .panel-card .btn:hover,html[data-piel][data-fondo] .panel-card .fbtn:hover{background:var(--c-relleno2)!important}
+html[data-piel][data-fondo] .panel-card .btn.primary{background:var(--c-tinta)!important}
+html[data-piel][data-fondo] .panel-card .fbtn.active{background:var(--c-sup)!important}
+html[data-piel] .jump input{width:0} /* si no, su ancho propio ensancha la página en el teléfono */
+html[data-piel] .jump #b-random{background:color-mix(in srgb,var(--c-sec) 14%,transparent)!important;color:var(--c-sec)!important;white-space:nowrap;gap:.35rem}
+html[data-piel] .jump #b-random:hover{background:color-mix(in srgb,var(--c-sec) 22%,transparent)!important}
 html[data-piel][data-fondo] .btn.primary,html[data-piel][data-fondo] .btn.btn-anot-on,html[data-piel][data-fondo] #b-anotar[aria-pressed="true"]{background:var(--c-tinta)!important}
 html[data-piel][data-fondo] .fbtn.active{background:var(--c-sup)!important}
 html[data-piel][data-fondo] #b-sol{background:color-mix(in srgb,var(--c-sec-t) 80%,transparent)!important}

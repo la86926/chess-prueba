@@ -506,7 +506,6 @@ function daMate(from,to){for(const p of ['q','n','r','b']){const g=new Chess(sta
 function flash(sq,cls){const c=cellOf(sq);if(!c)return;c.classList.add(cls);
   if(cls!=='last')setTimeout(()=>c.classList.remove(cls),420);}
 function onSolved(){
-  $('expl').open=true;
   marcarReyMate();
   /* se acabó el ejercicio: si es mate, lo dice el remate (pc-cine.js); si no, el golpe final sobre la pieza que resolvió */
   sndSolved();
@@ -550,7 +549,7 @@ function figurina(san){
   return san.replace(/[KQRBN]/g,m=>'<span class="fig">'+PIECES['w'+m]+'</span>');
 }
 function renderMoves(){
-  const ml=$('movelist');
+  const ml=$('movelist');if(!ml)return; /* PC1 y PC2 no muestran la notación */
   if(state.freemode && state.anaMoves && state.anaMoves.length){
     let html='',num=1;
     for(let k=0;k<state.anaMoves.length;k++){
@@ -889,13 +888,6 @@ function mostrarPartidaImportada(partida,tipo){
 
   $('toplay').innerHTML=
     'Juegan: <b>'+(state.orient==='w'?'Blancas':'Negras')+'</b>';
-
-  $('ref-vs').textContent='Partida importada';
-  $('ref-ev').textContent='Modo de exploración libre';
-  $('ref-tags').innerHTML='';
-  $('ref-note').style.display='none';
-  $('ref-full').textContent='Archivo '+tipo+' cargado correctamente.';
-  $('expl').open=false;
 
   state.anaMoves=partida.history({verbose:true});
   state.anaPtr=state.anaMoves.length;

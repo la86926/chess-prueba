@@ -61,7 +61,7 @@
     var b=base.querySelectorAll('.modal-x,.pc-io-close,.workspace-close,.pc-buscar-x');
     for(var i=0;i<b.length;i++){var t=b[i].textContent.trim();if((t==='✕'||t==='×')&&!b[i].querySelector('svg'))b[i].innerHTML=svg(I.x,'');}
     var r=document.getElementById('b-random');
-    if(r&&r.textContent.indexOf('🎲')>=0)r.innerHTML=svg(I.dado)+' Ejercicio aleatorio';
+    if(r&&r.textContent.indexOf('🎲')>=0)r.innerHTML=svg(I.dado)+' Aleatorio';
     var ci=base.querySelectorAll('.card-icon');
     for(var j=0;j<ci.length;j++){var g=ci[j].textContent.trim();if(GLIFO[g]&&!ci[j].querySelector('svg'))ci[j].innerHTML=svg(I[GLIFO[g]],'');}
     var CHI='<svg class="c17-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',CHD='<svg class="c17-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';

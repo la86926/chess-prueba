@@ -291,16 +291,36 @@ html[data-fondo] .mi-id{background:transparent}
 
 /* ---------- selector de fondo ---------- */
 .fondos-grupo{padding:12px 12px 13px}
-.fondos-cab{display:flex;align-items:baseline;justify-content:space-between;padding:0 3px 10px}
+.fondos-cab{display:flex;align-items:baseline;gap:10px;padding:0 3px 10px}
 .fondos-cab b{font-weight:620;font-size:1rem;letter-spacing:-.012em}
-.fondos-cab span{font-size:.8rem;color:var(--c-tinta3)}
-.fondos-fila{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:5px;margin:-5px;scroll-padding-inline:5px;scroll-snap-type:x proximity}
+.fondos-cab b{margin-right:auto}
+.fondos-cab span{font-variant-numeric:tabular-nums;font-size:.8rem;color:var(--c-tinta3)}
+.fondos-fila{display:grid;grid-auto-flow:column;grid-template-rows:44px 44px;grid-auto-columns:44px;justify-content:start;gap:8px;overflow-x:auto;scrollbar-width:none;padding:5px;margin:-5px;scroll-padding-inline:5px;scroll-snap-type:x proximity}
 .fondos-fila::-webkit-scrollbar{display:none}
 .fondo-op{flex:0 0 44px;width:44px;height:44px;padding:0;border:0;border-radius:13px;cursor:pointer;scroll-snap-align:start;background:var(--c-papel) center/cover no-repeat;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12);transition:transform .3s var(--c-mov),box-shadow .25s}
 .fondo-op:active{transform:scale(.92)}
 .fondo-op[aria-checked="true"]{box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12),0 0 0 2px var(--c-sup),0 0 0 4px var(--c-tinta)}
 .fondo-op.sin{display:grid;place-items:center;background:var(--c-relleno);color:var(--c-tinta3)}
 .fondo-op.sin svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.fondo-op.subir{display:grid;place-items:center;background:color-mix(in srgb,var(--c-acento) 14%,var(--c-sup));color:var(--c-acento)}
+.fondo-op.subir svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fondo-op.subir svg circle{fill:currentColor;stroke:none}
+.fondo-quitar{border:0;background:none;padding:6px 4px;margin:-6px 0;color:var(--c-acento);font:600 .8rem var(--c-ft);cursor:pointer}
+.fondo-nota{margin:10px 3px 0;font-size:.82rem;line-height:1.35;color:var(--c-tinta2)}
+.fondo-des{margin-top:12px;padding-top:11px;border-top:.5px solid var(--c-linea)}
+.fondo-des[hidden],.fondo-quitar[hidden],.fondo-nota[hidden]{display:none}
+.fondo-des input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:32px;margin:-4px 0 -2px;background:none;cursor:pointer;touch-action:pan-y}
+.fondo-des input::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--c-acento) var(--v,0%),var(--c-relleno2) var(--v,0%))}
+.fondo-des input::-moz-range-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--c-acento) var(--v,0%),var(--c-relleno2) var(--v,0%))}
+.fondo-des input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 3px 10px rgba(0,0,0,.28)}
+.fondo-des input::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 3px 10px rgba(0,0,0,.28)}
+.fondo-des input:focus-visible{outline:2px solid var(--c-acento);outline-offset:3px;border-radius:9px}
+/* al mover el desenfoque, el menú se aparta y solo queda la barra: detrás se ve la página de verdad */
+.drawer-backdrop.viendo::before{opacity:0}
+.drawer-backdrop.viendo .drawer{background:transparent!important;box-shadow:none}
+.drawer-backdrop.viendo .drawer>*:not(.fondos-grupo),.drawer-backdrop.viendo .fondos-grupo>*:not(.fondo-des){opacity:0!important;transition:opacity .18s}
+.drawer-backdrop.viendo .fondos-grupo{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+.drawer-backdrop.viendo .fondo-des{background:var(--c-sup);border-color:transparent;border-radius:18px;padding:11px 12px 8px;margin:2px -12px -3px;box-shadow:var(--c-s2)}
 .fondo-op:focus-visible{outline:2px solid var(--c-acento);outline-offset:3px}
 
 /* el velo de cambio y el pase usan el fondo elegido */
