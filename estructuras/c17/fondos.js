@@ -2,7 +2,7 @@
    Chess de L · fondos
    Lo usan el contenedor y las secciones. El fondo elegido, su desenfoque
    y las fotos propias se guardan solo en este dispositivo y se aplican en vivo.
-   Un fondo de la lista sin desenfocar es su archivo; una foto, o un fondo desenfocado,
+   Un fondo de la lista sin desenfocar es su archivo (SVG, nítido en cualquier pantalla); una foto, o un fondo desenfocado,
    llega ya hecho desde la base de datos del navegador (lo prepara c17/fondos-menu.js),
    así desenfocar no le cuesta nada al teléfono mientras se juega.
    ================================================================== */
@@ -47,7 +47,7 @@
     return null;
   }
   function nivel(id){var v=json(NIVEL,{})[id],f=datos(id);return typeof v==='number'?v:f&&f.mia?35:0;}
-  function archivo(id){try{return new URL('c17/fondos/'+id+'.webp',document.baseURI).href;}catch(e){return 'c17/fondos/'+id+'.webp';}}
+  function archivo(id){try{return new URL('c17/fondos/'+id+'.svg',document.baseURI).href;}catch(e){return 'c17/fondos/'+id+'.svg';}}
   function clave(id){return id+':'+nivel(id);}
   /* base de datos: «listo» es el fondo en uso; «foto:ID», cada foto original */
   function bd(modo,hacer){

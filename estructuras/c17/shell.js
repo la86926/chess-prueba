@@ -288,7 +288,10 @@
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'&&backdrop.classList.contains('open')){var mb=document.getElementById('menu-button');mb.click();mb.focus();}
   });
+  var abierto=backdrop.classList.contains('open');
   new MutationObserver(function(){
+    /* solo al abrirse: el menú también cambia de clase al mover el desenfoque, y no debe quitarle el foco a la barra */
+    var ya=backdrop.classList.contains('open'),antes=abierto;abierto=ya;if(ya===antes)return;
     if(backdrop.classList.contains('open'))setTimeout(function(){var a=document.querySelector('.drawer .app-choice.active')||document.querySelector('.drawer .app-choice');if(a)try{a.focus({preventScroll:true});}catch(e){}},80);
   }).observe(backdrop,{attributes:true,attributeFilter:['class']});
 

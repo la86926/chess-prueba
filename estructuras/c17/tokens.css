@@ -53,8 +53,8 @@ html[data-modo="oscuro"]{
 html[data-fondo]{background:var(--c-papel)}
 html[data-fondo] body{background:transparent!important}
 html[data-fondo] body:before{content:"";position:fixed;inset:0;pointer-events:none}
-html[data-fondo] body:before{z-index:-2;background:var(--c-fondo) center/cover no-repeat;transform:scale(1.04)}
-#c17-vivo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transform:scale(1.04);pointer-events:none} /* el desenfoque mientras se mueve la barra (c17/fondos-menu.js) */
+html[data-fondo] body:before{z-index:-2;background:var(--c-fondo) center/cover no-repeat}
+#c17-vivo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none} /* el desenfoque mientras se mueve la barra (c17/fondos-menu.js) */
 
 /* Sobre un fondo, el texto secundario va con más tinta para no perder contraste */
 html[data-fondo][data-modo="claro"]{--c-tinta2:#3E3D47;--c-tinta3:#4A4955}
