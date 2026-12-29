@@ -52,15 +52,18 @@ html[data-modo="oscuro"]{
 /* ---------- fondo desenfocado (lo pinta c17/fondos.js) ---------- */
 html[data-fondo]{background:var(--c-papel)}
 html[data-fondo] body{background:transparent!important}
-html[data-fondo] body:before,html[data-fondo] body:after{content:"";position:fixed;inset:0;pointer-events:none}
+html[data-fondo] body:before{content:"";position:fixed;inset:0;pointer-events:none}
 html[data-fondo] body:before{z-index:-2;background:var(--c-fondo) center/cover no-repeat;transform:scale(1.04)}
 #c17-vivo{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transform:scale(1.04);pointer-events:none} /* el desenfoque mientras se mueve la barra (c17/fondos-menu.js) */
-html[data-fondo] body:after{z-index:-1;background:color-mix(in srgb,var(--c-papel) var(--c-fondo-velo,55%),transparent)}
 
 /* Sobre un fondo, el texto secundario va con más tinta para no perder contraste */
 html[data-fondo][data-modo="claro"]{--c-tinta2:#3E3D47;--c-tinta3:#4A4955}
 html[data-fondo][data-modo="oscuro"]{--c-tinta2:#D4D2E0;--c-tinta3:#BDBBCC}
-html[data-fondo][data-modo="oscuro"] body:before{filter:brightness(.55) saturate(1.2)}
+/* La imagen se ve tal cual, sin velo ni filtro, en claro y en oscuro: lo que se escribe directamente encima
+   arriba toma su color de la luz de esa parte de la imagen (no del modo) y lleva un halo; más abajo va en una
+   etiqueta, que se lee sobre cualquier foto. Quién usa cada cosa está en piel.css */
+html[data-fondo]{--f-tinta:#17161D;--f-tinta2:#26252E;--f-halo:0 0 2px rgba(255,255,255,.75),0 0 10px rgba(255,255,255,.7),0 0 22px rgba(255,255,255,.55);--f-sup:color-mix(in srgb,var(--c-sup) 88%,transparent)}
+html[data-fondo][data-fondo-arriba="oscuro"]{--f-tinta:#fff;--f-tinta2:rgba(255,255,255,.93);--f-halo:0 1px 2px rgba(0,0,0,.6),0 0 10px rgba(0,0,0,.5),0 0 22px rgba(0,0,0,.4)}
 
 /* ---------- logo vivo ----------
    El cuadro del logo toma el fondo de la página: el fondo elegido en el menú o, sin fondo, el color

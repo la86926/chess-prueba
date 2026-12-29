@@ -4,11 +4,11 @@
 /* Copia de prueba: su propio almacenamiento, separado del de la web publicada */
 (function(){
   var real=window.localStorage,P='prueba:';
-  if(real.getItem(P+'__copiado')!=='1798511963'){
+  if(real.getItem(P+'__copiado')!=='1798513174'){
     for(var ks=[],i=0;i<real.length;i++)ks.push(real.key(i));
     ks=ks.filter(function(k){if(k.indexOf(P)===0){real.removeItem(k);return false;}return true;});
     ks.forEach(function(k){if(/^(wp2?_|aa_|pc_|c17_)/.test(k)&&k.indexOf('pc_cloud_')!==0)real.setItem(P+k,real.getItem(k));});
-    real.setItem(P+'__copiado','1798511963');
+    real.setItem(P+'__copiado','1798513174');
   }
   function llaves(){for(var o=[],i=0;i<real.length;i++){var k=real.key(i);if(k.indexOf(P)===0&&k!==P+'__copiado')o.push(k.slice(P.length));}return o;}
   var s={getItem:function(k){return real.getItem(P+k);},setItem:function(k,v){real.setItem(P+k,v);},removeItem:function(k){real.removeItem(P+k);},key:function(i){var l=llaves();return i<l.length?l[i]:null;},clear:function(){llaves().forEach(function(k){real.removeItem(P+k);});},get length(){return llaves().length;}};
@@ -96,41 +96,42 @@
    ================================================================== */
 (function(){
   'use strict';
+  /* l: luz media de la imagen · a: la de la parte de arriba, donde van los títulos */
   var LISTA=[
-    {id:'f12',n:'Nácar',l:.80},
-    {id:'f05',n:'Niebla',l:.83},
-    {id:'f13',n:'Menta',l:.89},
-    {id:'f15',n:'Lavanda',l:.79},
-    {id:'f06',n:'Duna',l:.76},
-    {id:'f14',n:'Miel',l:.78},
-    {id:'f07',n:'Glaciar',l:.64},
-    {id:'f16',n:'Peonía',l:.72},
-    {id:'f08',n:'Atardecer',l:.60},
-    {id:'f21',n:'Desierto',l:.68},
-    {id:'f22',n:'Oleaje',l:.62},
-    {id:'f23',n:'Bosque',l:.62},
-    {id:'f03',n:'Laguna',l:.63},
-    {id:'f04',n:'Coral',l:.57},
-    {id:'f09',n:'Aurora',l:.54},
-    {id:'f01',n:'Crepúsculo',l:.42},
-    {id:'f19',n:'Zafiro',l:.40},
-    {id:'f20',n:'Granada',l:.42},
-    {id:'f11',n:'Orquídea',l:.35},
-    {id:'f18',n:'Esmeralda',l:.32},
-    {id:'f02',n:'Abismo',l:.28},
-    {id:'f17',n:'Grafito',l:.25},
-    {id:'f24',n:'Luna',l:.20},
-    {id:'f10',n:'Cordillera',l:.09}
+    {id:'f12',n:'Nácar',l:.80,a:.69},
+    {id:'f05',n:'Niebla',l:.83,a:.81},
+    {id:'f13',n:'Menta',l:.89,a:.89},
+    {id:'f15',n:'Lavanda',l:.79,a:.77},
+    {id:'f06',n:'Duna',l:.76,a:.73},
+    {id:'f14',n:'Miel',l:.78,a:.83},
+    {id:'f07',n:'Glaciar',l:.64,a:.73},
+    {id:'f16',n:'Peonía',l:.72,a:.77},
+    {id:'f08',n:'Atardecer',l:.60,a:.55},
+    {id:'f21',n:'Desierto',l:.68,a:.87},
+    {id:'f22',n:'Oleaje',l:.62,a:.89},
+    {id:'f23',n:'Bosque',l:.62,a:.92},
+    {id:'f03',n:'Laguna',l:.63,a:.63},
+    {id:'f04',n:'Coral',l:.57,a:.57},
+    {id:'f09',n:'Aurora',l:.54,a:.57},
+    {id:'f01',n:'Crepúsculo',l:.42,a:.24},
+    {id:'f19',n:'Zafiro',l:.40,a:.27},
+    {id:'f20',n:'Granada',l:.42,a:.31},
+    {id:'f11',n:'Orquídea',l:.35,a:.27},
+    {id:'f18',n:'Esmeralda',l:.32,a:.33},
+    {id:'f02',n:'Abismo',l:.28,a:.10},
+    {id:'f17',n:'Grafito',l:.25,a:.24},
+    {id:'f24',n:'Luna',l:.20,a:.21},
+    {id:'f10',n:'Cordillera',l:.09,a:.09}
   ];
   var CLAVE='c17_fondo',FOTOS='c17_fondos_fotos',NIVEL='c17_fondos_nivel',PREVIA='c17_fondo_previa',PREDETERMINADO='ninguno'; /* sin fondo hasta que la persona elija uno */
   var pedido='',hecho={k:'',u:''},buscado='';
   function json(k,d){try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}}
   function poner(k,v){try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));return true;}catch(e){return false;}}
   function leer(){var v=null;try{v=localStorage.getItem(CLAVE);}catch(e){}return v||PREDETERMINADO;}
-  function fotos(){var v=json(FOTOS,[]);return Array.isArray(v)?v:[];} /* {id, l: luz, m: miniatura} */
+  function fotos(){var v=json(FOTOS,[]);return Array.isArray(v)?v:[];} /* {id, l y a: luz, m: miniatura} */
   function datos(id){
     var i,v;for(i=0;i<LISTA.length;i++)if(LISTA[i].id===id)return LISTA[i];
-    for(v=fotos(),i=0;i<v.length;i++)if(v[i].id===id)return {id:id,n:'Tu foto',l:v[i].l,m:v[i].m,mia:true};
+    for(v=fotos(),i=0;i<v.length;i++)if(v[i].id===id)return {id:id,n:'Tu foto',l:v[i].l,a:v[i].a,m:v[i].m,mia:true};
     return null;
   }
   function nivel(id){var v=json(NIVEL,{})[id],f=datos(id);return typeof v==='number'?v:f&&f.mia?35:0;}
@@ -169,20 +170,15 @@
   }
   function aplicar(){
     var r=document.documentElement,id=leer(),f=datos(id);
-    if(!f){r.removeAttribute('data-fondo');r.removeAttribute('data-fondo-tono');r.style.removeProperty('--c-fondo');return;}
-    var oscuro=r.getAttribute('data-modo')==='oscuro';
-    /* el velo se ajusta a la luz del fondo para que el texto siempre se lea */
-    /* claro: más velo cuanto más oscuro es el fondo; oscuro: el fondo se oscurece por filtro (conserva su color) y el velo es moderado */
-    var velo=oscuro?Math.min(.72,Math.max(.46,.42+f.l*.3)):Math.min(.82,Math.max(.5,.5+(.85-f.l)*.5));
-    /* una foto se deja ver más que un fondo de la lista; si está nítida, algo más de velo, porque hay detalle detrás del texto */
-    if(f.mia)velo=Math.min(velo,.66)+.08*Math.max(0,1-nivel(id)/40);
+    if(!f){r.removeAttribute('data-fondo');r.removeAttribute('data-fondo-tono');r.removeAttribute('data-fondo-arriba');r.style.removeProperty('--c-fondo');return;}
     r.setAttribute('data-fondo',id);
+    /* tono: para que lo escrito encima contraste con la imagen */
     r.setAttribute('data-fondo-tono',f.l<.5?'oscuro':'claro');
+    r.setAttribute('data-fondo-arriba',(f.a===undefined?f.l:f.a)<.52?'oscuro':'claro');
     var abs=direccion(f);
     /* se pide ya, antes de que el estilo lo descubra, para que el fondo llegue con el primer pintado */
     if(pedido!==abs){pedido=abs;try{var im=new Image();im.decoding='async';im.src=abs;}catch(e){}}
     r.style.setProperty('--c-fondo','url("'+abs+'")');
-    r.style.setProperty('--c-fondo-velo',(velo*100).toFixed(0)+'%');
   }
   /* aquí y en las secciones abiertas, al instante */
   function todos(){
@@ -191,7 +187,6 @@
   }
   function guardar(id){poner(CLAVE,id);todos();}
   aplicar();
-  new MutationObserver(aplicar).observe(document.documentElement,{attributes:true,attributeFilter:['data-modo']});
   window.addEventListener('storage',function(e){if(!e||!e.key||e.key===CLAVE||e.key===NIVEL)aplicar();});
   window.C17Fondos={lista:LISTA,leer:leer,datos:datos,guardar:guardar,aplicar:aplicar,fotos:fotos,nivel:nivel,archivo:archivo,clave:clave,bd:bd,usar:usar,
     hecho:function(){return hecho;},
@@ -202,8 +197,8 @@
 </script>
 <link rel="stylesheet" href="pc-cloud-sync.css?v=3">
 <link rel="stylesheet" href="c17/fuentes.css?v=3">
-<link rel="stylesheet" href="c17/tokens.css?v=13">
-<link rel="stylesheet" href="c17/shell.css?v=25">
+<link rel="stylesheet" href="c17/tokens.css?v=14">
+<link rel="stylesheet" href="c17/shell.css?v=26">
 </head>
 <body>
 <button class="menu-button c-vidrio" id="menu-button" type="button" aria-label="Abrir menú" aria-expanded="false"><svg class="mb-lado" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3.5"/><path d="M9.5 4.5v15M5.6 8.2h1.6M5.6 11h1.6"/></svg><svg class="mb-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
@@ -253,8 +248,8 @@
     </div>
   </aside>
 </div>
-<iframe class="app-frame active" id="app-frame-1" data-src="index1.html?v=c17-105" title="Método PC1 (Avanzado)" allow="autoplay"></iframe>
-<iframe class="app-frame" id="app-frame-2" data-src="index2.html?v=c17-105" title="Método PC2 (Muy avanzado)" allow="autoplay"></iframe>
+<iframe class="app-frame active" id="app-frame-1" data-src="index1.html?v=c17-106" title="Método PC1 (Avanzado)" allow="autoplay"></iframe>
+<iframe class="app-frame" id="app-frame-2" data-src="index2.html?v=c17-106" title="Método PC2 (Muy avanzado)" allow="autoplay"></iframe>
 <!-- Mi ID: crear, entrar, cambiar o salir del ID que sincroniza el avance de las tres secciones -->
 <section class="app-frame mi-id" id="app-frame-id" aria-label="Mi ID"><div class="mi-id-in" id="mi-id">
   <h1>Mi ID</h1>
@@ -262,10 +257,10 @@
   <div class="mi-id-cuenta" id="mi-id-cuenta"></div>
 </div></section>
 <!-- Cada sección se carga la primera vez que se abre: al entrar solo se descarga y prepara la que se va a usar. -->
-<iframe class="app-frame" id="app-frame-3" data-src="index3.html?v=c17-105" title="Aprende Ajedrez" allow="autoplay"></iframe>
-<iframe class="app-frame" id="app-frame-4" data-src="index4.html?v=c17-105" title="Partidas históricas" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-<iframe class="app-frame" id="app-frame-5" data-src="index5.html?v=c17-105" title="Aperturas y defensas" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-<iframe class="app-frame" id="app-frame-6" data-src="index6.html?v=c17-105" title="Estructuras de peones" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<iframe class="app-frame" id="app-frame-3" data-src="index3.html?v=c17-106" title="Aprende Ajedrez" allow="autoplay"></iframe>
+<iframe class="app-frame" id="app-frame-4" data-src="index4.html?v=c17-106" title="Partidas históricas" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<iframe class="app-frame" id="app-frame-5" data-src="index5.html?v=c17-106" title="Aperturas y defensas" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<iframe class="app-frame" id="app-frame-6" data-src="index6.html?v=c17-106" title="Estructuras de peones" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
 <script>
 (function(){
   var menuButton=document.getElementById('menu-button');
@@ -979,7 +974,7 @@
 </script>
 <script src="pc-reto.js?v=1"></script>
 <script src="c17/shell.js?v=22"></script>
-<script src="c17/fondos-menu.js?v=1"></script>
+<script src="c17/fondos-menu.js?v=2"></script>
 <script src="c17/gestos.js?v=2"></script>
 <script>window.C17_VERSION='2.1.12';</script>
 <script src="c17/actualizar.js?v=4"></script>

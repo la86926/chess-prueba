@@ -8,41 +8,42 @@
    ================================================================== */
 (function(){
   'use strict';
+  /* l: luz media de la imagen · a: la de la parte de arriba, donde van los títulos */
   var LISTA=[
-    {id:'f12',n:'Nácar',l:.80},
-    {id:'f05',n:'Niebla',l:.83},
-    {id:'f13',n:'Menta',l:.89},
-    {id:'f15',n:'Lavanda',l:.79},
-    {id:'f06',n:'Duna',l:.76},
-    {id:'f14',n:'Miel',l:.78},
-    {id:'f07',n:'Glaciar',l:.64},
-    {id:'f16',n:'Peonía',l:.72},
-    {id:'f08',n:'Atardecer',l:.60},
-    {id:'f21',n:'Desierto',l:.68},
-    {id:'f22',n:'Oleaje',l:.62},
-    {id:'f23',n:'Bosque',l:.62},
-    {id:'f03',n:'Laguna',l:.63},
-    {id:'f04',n:'Coral',l:.57},
-    {id:'f09',n:'Aurora',l:.54},
-    {id:'f01',n:'Crepúsculo',l:.42},
-    {id:'f19',n:'Zafiro',l:.40},
-    {id:'f20',n:'Granada',l:.42},
-    {id:'f11',n:'Orquídea',l:.35},
-    {id:'f18',n:'Esmeralda',l:.32},
-    {id:'f02',n:'Abismo',l:.28},
-    {id:'f17',n:'Grafito',l:.25},
-    {id:'f24',n:'Luna',l:.20},
-    {id:'f10',n:'Cordillera',l:.09}
+    {id:'f12',n:'Nácar',l:.80,a:.69},
+    {id:'f05',n:'Niebla',l:.83,a:.81},
+    {id:'f13',n:'Menta',l:.89,a:.89},
+    {id:'f15',n:'Lavanda',l:.79,a:.77},
+    {id:'f06',n:'Duna',l:.76,a:.73},
+    {id:'f14',n:'Miel',l:.78,a:.83},
+    {id:'f07',n:'Glaciar',l:.64,a:.73},
+    {id:'f16',n:'Peonía',l:.72,a:.77},
+    {id:'f08',n:'Atardecer',l:.60,a:.55},
+    {id:'f21',n:'Desierto',l:.68,a:.87},
+    {id:'f22',n:'Oleaje',l:.62,a:.89},
+    {id:'f23',n:'Bosque',l:.62,a:.92},
+    {id:'f03',n:'Laguna',l:.63,a:.63},
+    {id:'f04',n:'Coral',l:.57,a:.57},
+    {id:'f09',n:'Aurora',l:.54,a:.57},
+    {id:'f01',n:'Crepúsculo',l:.42,a:.24},
+    {id:'f19',n:'Zafiro',l:.40,a:.27},
+    {id:'f20',n:'Granada',l:.42,a:.31},
+    {id:'f11',n:'Orquídea',l:.35,a:.27},
+    {id:'f18',n:'Esmeralda',l:.32,a:.33},
+    {id:'f02',n:'Abismo',l:.28,a:.10},
+    {id:'f17',n:'Grafito',l:.25,a:.24},
+    {id:'f24',n:'Luna',l:.20,a:.21},
+    {id:'f10',n:'Cordillera',l:.09,a:.09}
   ];
   var CLAVE='c17_fondo',FOTOS='c17_fondos_fotos',NIVEL='c17_fondos_nivel',PREVIA='c17_fondo_previa',PREDETERMINADO='ninguno'; /* sin fondo hasta que la persona elija uno */
   var pedido='',hecho={k:'',u:''},buscado='';
   function json(k,d){try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}}
   function poner(k,v){try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));return true;}catch(e){return false;}}
   function leer(){var v=null;try{v=localStorage.getItem(CLAVE);}catch(e){}return v||PREDETERMINADO;}
-  function fotos(){var v=json(FOTOS,[]);return Array.isArray(v)?v:[];} /* {id, l: luz, m: miniatura} */
+  function fotos(){var v=json(FOTOS,[]);return Array.isArray(v)?v:[];} /* {id, l y a: luz, m: miniatura} */
   function datos(id){
     var i,v;for(i=0;i<LISTA.length;i++)if(LISTA[i].id===id)return LISTA[i];
-    for(v=fotos(),i=0;i<v.length;i++)if(v[i].id===id)return {id:id,n:'Tu foto',l:v[i].l,m:v[i].m,mia:true};
+    for(v=fotos(),i=0;i<v.length;i++)if(v[i].id===id)return {id:id,n:'Tu foto',l:v[i].l,a:v[i].a,m:v[i].m,mia:true};
     return null;
   }
   function nivel(id){var v=json(NIVEL,{})[id],f=datos(id);return typeof v==='number'?v:f&&f.mia?35:0;}
@@ -81,20 +82,15 @@
   }
   function aplicar(){
     var r=document.documentElement,id=leer(),f=datos(id);
-    if(!f){r.removeAttribute('data-fondo');r.removeAttribute('data-fondo-tono');r.style.removeProperty('--c-fondo');return;}
-    var oscuro=r.getAttribute('data-modo')==='oscuro';
-    /* el velo se ajusta a la luz del fondo para que el texto siempre se lea */
-    /* claro: más velo cuanto más oscuro es el fondo; oscuro: el fondo se oscurece por filtro (conserva su color) y el velo es moderado */
-    var velo=oscuro?Math.min(.72,Math.max(.46,.42+f.l*.3)):Math.min(.82,Math.max(.5,.5+(.85-f.l)*.5));
-    /* una foto se deja ver más que un fondo de la lista; si está nítida, algo más de velo, porque hay detalle detrás del texto */
-    if(f.mia)velo=Math.min(velo,.66)+.08*Math.max(0,1-nivel(id)/40);
+    if(!f){r.removeAttribute('data-fondo');r.removeAttribute('data-fondo-tono');r.removeAttribute('data-fondo-arriba');r.style.removeProperty('--c-fondo');return;}
     r.setAttribute('data-fondo',id);
+    /* tono: para que lo escrito encima contraste con la imagen */
     r.setAttribute('data-fondo-tono',f.l<.5?'oscuro':'claro');
+    r.setAttribute('data-fondo-arriba',(f.a===undefined?f.l:f.a)<.52?'oscuro':'claro');
     var abs=direccion(f);
     /* se pide ya, antes de que el estilo lo descubra, para que el fondo llegue con el primer pintado */
     if(pedido!==abs){pedido=abs;try{var im=new Image();im.decoding='async';im.src=abs;}catch(e){}}
     r.style.setProperty('--c-fondo','url("'+abs+'")');
-    r.style.setProperty('--c-fondo-velo',(velo*100).toFixed(0)+'%');
   }
   /* aquí y en las secciones abiertas, al instante */
   function todos(){
@@ -103,7 +99,6 @@
   }
   function guardar(id){poner(CLAVE,id);todos();}
   aplicar();
-  new MutationObserver(aplicar).observe(document.documentElement,{attributes:true,attributeFilter:['data-modo']});
   window.addEventListener('storage',function(e){if(!e||!e.key||e.key===CLAVE||e.key===NIVEL)aplicar();});
   window.C17Fondos={lista:LISTA,leer:leer,datos:datos,guardar:guardar,aplicar:aplicar,fotos:fotos,nivel:nivel,archivo:archivo,clave:clave,bd:bd,usar:usar,
     hecho:function(){return hecho;},
