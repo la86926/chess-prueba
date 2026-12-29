@@ -4,11 +4,11 @@
 /* Copia de prueba: su propio almacenamiento, separado del de la web publicada */
 (function(){
   var real=window.localStorage,P='prueba:';
-  if(real.getItem(P+'__copiado')!=='1798518093'){
+  if(real.getItem(P+'__copiado')!=='1798519202'){
     for(var ks=[],i=0;i<real.length;i++)ks.push(real.key(i));
     ks=ks.filter(function(k){if(k.indexOf(P)===0){real.removeItem(k);return false;}return true;});
     ks.forEach(function(k){if(/^(wp2?_|aa_|pc_|c17_)/.test(k)&&k.indexOf('pc_cloud_')!==0)real.setItem(P+k,real.getItem(k));});
-    real.setItem(P+'__copiado','1798518093');
+    real.setItem(P+'__copiado','1798519202');
   }
   function llaves(){for(var o=[],i=0;i<real.length;i++){var k=real.key(i);if(k.indexOf(P)===0&&k!==P+'__copiado')o.push(k.slice(P.length));}return o;}
   var s={getItem:function(k){return real.getItem(P+k);},setItem:function(k,v){real.setItem(P+k,v);},removeItem:function(k){real.removeItem(P+k);},key:function(i){var l=llaves();return i<l.length?l[i]:null;},clear:function(){llaves().forEach(function(k){real.removeItem(P+k);});},get length(){return llaves().length;}};
@@ -25,11 +25,11 @@
 <link rel="preload" href="pc-ajedrez.js?v=1" as="script">
 <link rel="preload" href="pc-tablero.js?v=21" as="script">
 <link rel="preload" href="pc-tactica.js?v=10" as="script">
-<link rel="preload" href="pc-sistema.js?v=4" as="script">
+<link rel="preload" href="pc-sistema.js?v=5" as="script">
 <link rel="preload" href="c17/tokens.css?v=18" as="style">
 <link rel="preload" href="c17/piel.css?v=23" as="style">
 <link rel="preload" href="c17/piel.js?v=10" as="script">
-<link rel="preload" href="c17/fondos.js?v=11" as="script">
+<link rel="preload" href="c17/fondos.js?v=12" as="script">
 <!-- las lecciones y la app se piden desde el principio, junto con la página -->
 <link rel="preload" href="aa-app.css?v=20261226-aa78" as="style">
 <link rel="preload" href="aa-catalogo.js?v=20261021-aa73" as="script">
@@ -50,7 +50,7 @@
 <title>Aprende Ajedrez</title>
 <script>window.PC_SECCION='3';window.PC_CLAVE='aa_';window.PC_CLAVE_PESTANA='aa_tab_ultimo';</script>
 <script src="c17/movimiento.js?v=1"></script>
-<script src="pc-inicio.js?v=2"></script>
+<script src="pc-inicio.js?v=3"></script>
 <link rel="icon" type="image/png" sizes="16x16" href="c17/fav-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="c17/fav-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="c17/fav-48.png">
@@ -71,7 +71,7 @@
 <link rel="stylesheet" href="c17/piel.css?v=23">
 <link rel="stylesheet" href="pc-comenta.css?v=2">
 <script src="c17/piel.js?v=10" defer></script>
-<script src="c17/fondos.js?v=11"></script>
+<script src="c17/fondos.js?v=12"></script>
 </head>
 <body class="aa-app">
 <header class="topbar">
@@ -620,7 +620,7 @@
 window.PC_EJERCICIOS=[{"n":0,"lv":"F","fen":"rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","o":"w","ln":[],"u":[],"w":"","b":"","ev":"","tg":[],"v":0,"full":""}];</script>
 <script src="pc-tactica.js?v=10"></script>
 
-<script src="pc-sistema.js?v=4"></script>
+<script src="pc-sistema.js?v=5"></script>
 
 <script src="pc-compartir.js?v=3"></script>
 <script src="aa-catalogo.js?v=20261021-aa73"></script>

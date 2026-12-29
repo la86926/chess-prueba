@@ -116,7 +116,7 @@ try{
   var r=document.documentElement;
   try{
     var m=g('pc_modo')||'sistema';
-    var osc = g('c17_fondo_oscuro')==='1' || m==='oscuro' || (m==='sistema' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var osc = m==='oscuro' || (m==='sistema' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     r.setAttribute('data-modo', osc?'oscuro':'claro');
     r.setAttribute('data-tablero', g('pc_tablero_'+window.PC_SECCION)||'cielo');
     if(g('pc_coords')==='si') r.setAttribute('data-coords','si');

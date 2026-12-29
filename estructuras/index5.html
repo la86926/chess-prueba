@@ -4,11 +4,11 @@
 /* Copia de prueba: su propio almacenamiento, separado del de la web publicada */
 (function(){
   var real=window.localStorage,P='prueba:';
-  if(real.getItem(P+'__copiado')!=='1798518093'){
+  if(real.getItem(P+'__copiado')!=='1798519202'){
     for(var ks=[],i=0;i<real.length;i++)ks.push(real.key(i));
     ks=ks.filter(function(k){if(k.indexOf(P)===0){real.removeItem(k);return false;}return true;});
     ks.forEach(function(k){if(/^(wp2?_|aa_|pc_|c17_)/.test(k)&&k.indexOf('pc_cloud_')!==0)real.setItem(P+k,real.getItem(k));});
-    real.setItem(P+'__copiado','1798518093');
+    real.setItem(P+'__copiado','1798519202');
   }
   function llaves(){for(var o=[],i=0;i<real.length;i++){var k=real.key(i);if(k.indexOf(P)===0&&k!==P+'__copiado')o.push(k.slice(P.length));}return o;}
   var s={getItem:function(k){return real.getItem(P+k);},setItem:function(k,v){real.setItem(P+k,v);},removeItem:function(k){real.removeItem(P+k);},key:function(i){var l=llaves();return i<l.length?l[i]:null;},clear:function(){llaves().forEach(function(k){real.removeItem(P+k);});},get length(){return llaves().length;}};
@@ -27,7 +27,7 @@
 <title>Aperturas y defensas</title>
 <script>window.PC_SECCION='5';window.PC_CLAVE='aa_';window.PC_CLAVE_PESTANA='';</script>
 <script src="c17/movimiento.js?v=1"></script>
-<script src="pc-inicio.js?v=2"></script>
+<script src="pc-inicio.js?v=3"></script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="c17/logo.svg?v=3">
 <link rel="apple-touch-icon" sizes="180x180" href="c17/apple-touch-icon.png">
 <link rel="stylesheet" href="pc-base.css?v=1">
@@ -42,7 +42,7 @@
 <link rel="stylesheet" href="pc-intro.css?v=1">
 <link rel="stylesheet" href="aperturas.css?v=19">
 <script src="c17/piel.js?v=10" defer></script>
-<script src="c17/fondos.js?v=11"></script>
+<script src="c17/fondos.js?v=12"></script>
 </head>
 <body>
 <header class="topbar">
@@ -140,7 +140,7 @@
 <script src="pt-comun.js?v=12"></script>
 <script src="pt-dibujo.js?v=2"></script>
 <script src="aperturas.js?v=24"></script>
-<script src="pc-sistema.js?v=4"></script>
+<script src="pc-sistema.js?v=5"></script>
 <script>aperturasListas();</script>
 </body>
 </html>

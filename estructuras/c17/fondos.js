@@ -11,12 +11,18 @@
   /* l: luz media de la imagen */
   var LISTA=[
     {id:'f12',n:'Nácar',l:.80},
+    {id:'f25',n:'Alba',l:.91},
     {id:'f05',n:'Niebla',l:.83},
+    {id:'f26',n:'Nubes',l:.87},
     {id:'f13',n:'Menta',l:.89},
+    {id:'f27',n:'Nevada',l:.91},
     {id:'f15',n:'Lavanda',l:.79},
+    {id:'f30',n:'Arcos',l:.82},
     {id:'f06',n:'Duna',l:.76},
+    {id:'f29',n:'Papel',l:.73},
     {id:'f14',n:'Miel',l:.78},
     {id:'f07',n:'Glaciar',l:.64},
+    {id:'f28',n:'Pradera',l:.68},
     {id:'f16',n:'Peonía',l:.72},
     {id:'f08',n:'Atardecer',l:.60},
     {id:'f21',n:'Desierto',l:.68},
@@ -25,14 +31,20 @@
     {id:'f03',n:'Laguna',l:.63},
     {id:'f04',n:'Coral',l:.57},
     {id:'f09',n:'Aurora',l:.54},
+    {id:'f31',n:'Ocaso',l:.49},
     {id:'f01',n:'Crepúsculo',l:.42},
     {id:'f19',n:'Zafiro',l:.33},
     {id:'f20',n:'Granada',l:.32},
     {id:'f11',n:'Orquídea',l:.35},
+    {id:'f36',n:'Hojas',l:.31},
     {id:'f18',n:'Esmeralda',l:.32},
     {id:'f02',n:'Abismo',l:.28},
+    {id:'f35',n:'Ciudad',l:.24},
+    {id:'f32',n:'Boreal',l:.21},
     {id:'f17',n:'Grafito',l:.25},
     {id:'f24',n:'Luna',l:.20},
+    {id:'f33',n:'Volcán',l:.15},
+    {id:'f34',n:'Galaxia',l:.10},
     {id:'f10',n:'Cordillera',l:.09}
   ];
   var CLAVE='c17_fondo',FOTOS='c17_fondos_fotos',NIVEL='c17_fondos_nivel',PREVIA='c17_fondo_previa',PREDETERMINADO='ninguno'; /* sin fondo hasta que la persona elija uno */
@@ -96,24 +108,10 @@
     aplicar();var fr=document.querySelectorAll('iframe.app-frame');
     for(var k=0;k<fr.length;k++){try{var w=fr[k].contentWindow;if(w&&w.C17Fondos)w.C17Fondos.aplicar();}catch(e){}}
   }
-  /* ---------- un fondo oscuro lleva la app a modo oscuro, para que los títulos se lean ----------
-     Se recuerda aparte ('1' o '0'): la apariencia que la persona tenía elegida no se toca y vuelve al poner un fondo claro.
-     Si después elige una apariencia a mano, esa manda hasta que cambie de fondo. */
-  var OSCURO='c17_fondo_oscuro';
-  function pideOscuro(){try{return localStorage.getItem(OSCURO)==='1';}catch(e){return false;}}
-  function esOscuro(id){var f=datos(id);return !!f&&f.l<.5;}
-  function acompanar(){ /* al elegir un fondo */
-    poner(OSCURO,esOscuro(leer())?'1':'0');
-    var fr=document.querySelectorAll('iframe.app-frame'),w=[window];
-    for(var i=0;i<fr.length;i++)if(fr[i].contentWindow)w.push(fr[i].contentWindow);
-    w.forEach(function(v){try{v.dispatchEvent(new v.StorageEvent('storage',{key:'pc_modo'}));}catch(e){}});
-  }
-  /* quien ya tenía un fondo oscuro de antes */
-  try{if(localStorage.getItem(OSCURO)===null&&esOscuro(leer())){poner(OSCURO,'1');document.documentElement.setAttribute('data-modo','oscuro');}}catch(e){}
   function guardar(id){poner(CLAVE,id);todos();}
   aplicar();
   window.addEventListener('storage',function(e){if(!e||!e.key||e.key===CLAVE||e.key===NIVEL)aplicar();});
-  window.C17Fondos={lista:LISTA,leer:leer,datos:datos,guardar:guardar,aplicar:aplicar,pideOscuro:pideOscuro,acompanar:acompanar,soltarModo:function(){poner(OSCURO,'0');},fotos:fotos,nivel:nivel,archivo:archivo,clave:clave,bd:bd,usar:usar,
+  window.C17Fondos={lista:LISTA,leer:leer,datos:datos,guardar:guardar,aplicar:aplicar,fotos:fotos,nivel:nivel,archivo:archivo,clave:clave,bd:bd,usar:usar,
     hecho:function(){return hecho;},
     ponerFotos:function(v){return poner(FOTOS,v);},
     ponerNivel:function(id,b){var v=json(NIVEL,{});if(b===null)delete v[id];else v[id]=b;poner(NIVEL,v);},
