@@ -287,7 +287,6 @@ html[data-modo="oscuro"] .mi-id-btn[data-modo="crear"]{background:color-mix(in s
 
 /* ---------- fondo del contenedor (se ve en Mi ID) ---------- */
 html[data-fondo] .mi-id{background:transparent}
-html[data-fondo] :is(#mi-id>h1,.mi-id-intro){text-shadow:var(--f-halo)}
 .c-fondo{display:none}
 
 /* ---------- selector de fondo ---------- */
