@@ -4,11 +4,11 @@
 /* Copia de prueba: su propio almacenamiento, separado del de la web publicada */
 (function(){
   var real=window.localStorage,P='prueba:';
-  if(real.getItem(P+'__copiado')!=='1798522690'){
+  if(real.getItem(P+'__copiado')!=='1798523009'){
     for(var ks=[],i=0;i<real.length;i++)ks.push(real.key(i));
     ks=ks.filter(function(k){if(k.indexOf(P)===0){real.removeItem(k);return false;}return true;});
     ks.forEach(function(k){if(/^(wp2?_|aa_|pc_|c17_)/.test(k)&&k.indexOf('pc_cloud_')!==0)real.setItem(P+k,real.getItem(k));});
-    real.setItem(P+'__copiado','1798522690');
+    real.setItem(P+'__copiado','1798523009');
   }
   function llaves(){for(var o=[],i=0;i<real.length;i++){var k=real.key(i);if(k.indexOf(P)===0&&k!==P+'__copiado')o.push(k.slice(P.length));}return o;}
   var s={getItem:function(k){return real.getItem(P+k);},setItem:function(k,v){real.setItem(P+k,v);},removeItem:function(k){real.removeItem(P+k);},key:function(i){var l=llaves();return i<l.length?l[i]:null;},clear:function(){llaves().forEach(function(k){real.removeItem(P+k);});},get length(){return llaves().length;}};
@@ -231,7 +231,7 @@
       <button class="c-tablero" id="c-tablero" type="button"><b>Tablero</b><span id="c-tablero-nombre"></span><i aria-hidden="true"></i></button>
       <div class="fondos-cab"><b>Fondo</b><button class="fondo-quitar" id="c-fondo-quitar" type="button" hidden>Quitar foto</button><span id="c-fondo-nombre"></span></div>
       <div class="fondo-tuyo">
-        <button class="fondo-subir" id="c-fondo-subir" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.8" width="17.2" height="14.4" rx="3.6"/><circle cx="8.6" cy="9.8" r="1.5"/><path d="M4 16.6l4.2-3.7 3 2.6 4-4.2 5 4.9"/></svg><span>Sube tu foto</span></button>
+        <button class="fondo-subir" id="c-fondo-subir" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.8" width="17.2" height="14.4" rx="3.6"/><circle cx="8.6" cy="9.8" r="1.5"/><path d="M4 16.6l4.2-3.7 3 2.6 4-4.2 5 4.9"/></svg><span>Subir foto</span></button>
         <div class="fondos-fila mias" id="c-fondos-mias" role="radiogroup" aria-label="Tus fotos" hidden></div>
       </div>
       <div class="fondos-fila" id="c-fondos" role="radiogroup" aria-label="Fondo"></div>
@@ -978,7 +978,7 @@
 </script>
 <script src="pc-reto.js?v=1"></script>
 <script src="c17/shell.js?v=24"></script>
-<script src="c17/fondos-menu.js?v=8"></script>
+<script src="c17/fondos-menu.js?v=9"></script>
 <script src="pc-mascotas.js?v=2"></script>
 <script src="c17/mascota-menu.js?v=3"></script>
 <script src="c17/gestos.js?v=2"></script>

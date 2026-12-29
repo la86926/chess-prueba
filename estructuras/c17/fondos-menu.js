@@ -122,7 +122,7 @@
 
   /* ---------- tu foto ---------- */
   function subir(archivo){
-    if(!archivo)return;decir('Preparando tu foto…');
+    if(!archivo)return;decir('Preparando la foto…');
     var u=URL.createObjectURL(archivo),id='m'+Date.now().toString(36);
     return abrir(u).then(function(i){
       URL.revokeObjectURL(u);
