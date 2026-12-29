@@ -4,11 +4,11 @@
 /* Copia de prueba: su propio almacenamiento, separado del de la web publicada */
 (function(){
   var real=window.localStorage,P='prueba:';
-  if(real.getItem(P+'__copiado')!=='1798519202'){
+  if(real.getItem(P+'__copiado')!=='1798521020'){
     for(var ks=[],i=0;i<real.length;i++)ks.push(real.key(i));
     ks=ks.filter(function(k){if(k.indexOf(P)===0){real.removeItem(k);return false;}return true;});
     ks.forEach(function(k){if(/^(wp2?_|aa_|pc_|c17_)/.test(k)&&k.indexOf('pc_cloud_')!==0)real.setItem(P+k,real.getItem(k));});
-    real.setItem(P+'__copiado','1798519202');
+    real.setItem(P+'__copiado','1798521020');
   }
   function llaves(){for(var o=[],i=0;i<real.length;i++){var k=real.key(i);if(k.indexOf(P)===0&&k!==P+'__copiado')o.push(k.slice(P.length));}return o;}
   var s={getItem:function(k){return real.getItem(P+k);},setItem:function(k,v){real.setItem(P+k,v);},removeItem:function(k){real.removeItem(P+k);},key:function(i){var l=llaves();return i<l.length?l[i]:null;},clear:function(){llaves().forEach(function(k){real.removeItem(P+k);});},get length(){return llaves().length;}};
@@ -26,9 +26,6 @@
 /* Carga temprana: la sección que se va a ver empieza a descargarse en cuanto su marco aparece,
    sin esperar a las hojas de estilo. Misma regla que el menú (más abajo): enlace directo,
    sección guardada, y si no hay ninguna, Aprende Ajedrez para quien es nuevo de verdad. */
-/* Una sola vez: «Ocultar/Mostrar» pasa a ser de cada dispositivo y empieza oculto; se olvida lo que
-   pudo llegar de otro dispositivo para que todos partan con la barra plegada. */
-(function(){try{if(!localStorage.getItem('c17_barra_local_v1')){localStorage.removeItem('wp_banner');localStorage.removeItem('aa_banner');localStorage.setItem('c17_barra_local_v1','1');}}catch(e){}})();
 (function(){
   try{
     var a=null,m=/[?&]metodo=([123456])(?:&|$)/.exec(location.search);
@@ -209,7 +206,7 @@
 <link rel="stylesheet" href="pc-cloud-sync.css?v=3">
 <link rel="stylesheet" href="c17/fuentes.css?v=3">
 <link rel="stylesheet" href="c17/tokens.css?v=18">
-<link rel="stylesheet" href="c17/shell.css?v=30">
+<link rel="stylesheet" href="c17/shell.css?v=31">
 </head>
 <body>
 <button class="menu-button c-vidrio" id="menu-button" type="button" aria-label="Abrir menú" aria-expanded="false"><svg class="mb-lado" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3.5"/><path d="M9.5 4.5v15M5.6 8.2h1.6M5.6 11h1.6"/></svg><svg class="mb-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
@@ -233,6 +230,10 @@
     <div class="grupo fondos-grupo">
       <button class="c-tablero" id="c-tablero" type="button"><b>Tablero</b><span id="c-tablero-nombre"></span><i aria-hidden="true"></i></button>
       <div class="fondos-cab"><b>Fondo</b><button class="fondo-quitar" id="c-fondo-quitar" type="button" hidden>Quitar foto</button><span id="c-fondo-nombre"></span></div>
+      <div class="fondo-tuyo">
+        <button class="fondo-subir" id="c-fondo-subir" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.8" width="17.2" height="14.4" rx="3.6"/><circle cx="8.6" cy="9.8" r="1.5"/><path d="M4 16.6l4.2-3.7 3 2.6 4-4.2 5 4.9"/></svg><span>Sube tu foto</span></button>
+        <div class="fondos-fila mias" id="c-fondos-mias" role="radiogroup" aria-label="Tus fotos" hidden></div>
+      </div>
       <div class="fondos-fila" id="c-fondos" role="radiogroup" aria-label="Fondo"></div>
       <input id="c-fondo-archivo" type="file" accept="image/*" hidden>
       <div class="tema" id="tema" role="group" aria-label="Apariencia">
@@ -245,6 +246,10 @@
         <div class="fondos-cab"><b id="c-fondo-rot">Desenfoque</b><span id="c-fondo-valor"></span></div>
         <input type="range" id="c-fondo-nivel" min="0" max="100" step="1" aria-labelledby="c-fondo-rot">
       </div>
+    </div>
+    <div class="grupo mascota-grupo">
+      <div class="fondos-cab"><b>Mascota</b><span id="c-mascota-nombre"></span></div>
+      <div class="mascotas-fila" id="c-mascotas" role="radiogroup" aria-label="Mascota"></div>
     </div>
     <div class="grupo version-grupo">
       <button class="c-cambios" id="c-cambios" type="button"><b>Cambios de la versión</b><i>Nuevo</i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></button>
@@ -259,8 +264,8 @@
     </div>
   </aside>
 </div>
-<iframe class="app-frame active" id="app-frame-1" data-src="index1.html?v=c17-113" title="Método PC1 (Avanzado)" allow="autoplay"></iframe>
-<iframe class="app-frame" id="app-frame-2" data-src="index2.html?v=c17-113" title="Método PC2 (Muy avanzado)" allow="autoplay"></iframe>
+<iframe class="app-frame active" id="app-frame-1" data-src="index1.html?v=c17-114" title="Método PC1 (Avanzado)" allow="autoplay"></iframe>
+<iframe class="app-frame" id="app-frame-2" data-src="index2.html?v=c17-114" title="Método PC2 (Muy avanzado)" allow="autoplay"></iframe>
 <!-- Mi ID: crear, entrar, cambiar o salir del ID que sincroniza el avance de las tres secciones -->
 <section class="app-frame mi-id" id="app-frame-id" aria-label="Mi ID"><div class="mi-id-in" id="mi-id">
   <h1>Mi ID</h1>
@@ -268,10 +273,10 @@
   <div class="mi-id-cuenta" id="mi-id-cuenta"></div>
 </div></section>
 <!-- Cada sección se carga la primera vez que se abre: al entrar solo se descarga y prepara la que se va a usar. -->
-<iframe class="app-frame" id="app-frame-3" data-src="index3.html?v=c17-113" title="Aprende Ajedrez" allow="autoplay"></iframe>
-<iframe class="app-frame" id="app-frame-4" data-src="index4.html?v=c17-113" title="Partidas históricas" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-<iframe class="app-frame" id="app-frame-5" data-src="index5.html?v=c17-113" title="Aperturas y defensas" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-<iframe class="app-frame" id="app-frame-6" data-src="index6.html?v=c17-113" title="Estructuras de peones" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<iframe class="app-frame" id="app-frame-3" data-src="index3.html?v=c17-114" title="Aprende Ajedrez" allow="autoplay"></iframe>
+<iframe class="app-frame" id="app-frame-4" data-src="index4.html?v=c17-114" title="Partidas históricas" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<iframe class="app-frame" id="app-frame-5" data-src="index5.html?v=c17-114" title="Aperturas y defensas" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<iframe class="app-frame" id="app-frame-6" data-src="index6.html?v=c17-114" title="Estructuras de peones" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
 <script>
 (function(){
   var menuButton=document.getElementById('menu-button');
@@ -447,7 +452,6 @@
         doc.body.style.touchAction='pan-y';
       }
       if(win) win.addEventListener('scroll',function(){if(win.scrollX!==0)win.scrollTo(0,win.scrollY);},{passive:true});
-      if(win) fijarLadoDurantePersiana(doc,win);
       if(win&&ES_TACTIL_NO_APPLE) desplazarConElDedo(doc,win);
       doc.documentElement.dataset.scrollHorizontalBloqueado='1';
     }catch(e){}
@@ -455,18 +459,6 @@
 
   /* Mientras sube o baja la persiana de Mostrar/Ocultar, la página (y el contenedor) no pueden correrse de lado
      ni un solo cuadro: se fijan en x = 0 en cada cuadro, antes de pintarse, y no después con el evento scroll */
-  function fijarLadoDurantePersiana(doc,win){
-    var raiz=doc.documentElement,hasta=0,corriendo=false;
-    function fijar(){
-      try{if(win.scrollX!==0)win.scrollTo(0,win.scrollY);}catch(e){}
-      try{if(raiz.scrollLeft)raiz.scrollLeft=0;if(doc.body&&doc.body.scrollLeft)doc.body.scrollLeft=0;}catch(e){}
-      try{if(window.scrollX!==0||window.scrollY!==0)window.scrollTo(0,0);var r=document.documentElement;if(r.scrollLeft)r.scrollLeft=0;if(document.body.scrollLeft)document.body.scrollLeft=0;}catch(e){}
-    }
-    function bucle(){fijar();if(performance.now()<hasta)requestAnimationFrame(bucle);else corriendo=false;}
-    function empezar(){hasta=performance.now()+1400;if(!corriendo){corriendo=true;requestAnimationFrame(bucle);}fijar();}
-    try{new MutationObserver(empezar).observe(raiz,{attributes:true,attributeFilter:['data-barra','data-barra-anim']});}catch(e){}
-    try{var bt=doc.getElementById('b-banner');if(bt)bt.addEventListener('click',empezar,true);}catch(e){}
-  }
   window.addEventListener('scroll',function(){if(window.scrollX!==0||window.scrollY!==0)window.scrollTo(0,0);},{passive:true});
 
   /* Tabletas y celulares táctiles (no Apple): si el navegador no desplaza lo que está bajo el dedo
@@ -687,7 +679,7 @@
 <script src="aa-catalogo.js?v=20261021-aa73"></script>
 <script src="aa-datos.js?v=20261224-estructuras"></script>
 <script src="pc-fusion.js?v=2"></script>
-<script type="module" src="pc-cloud-sync.js?v=22"></script>
+<script type="module" src="pc-cloud-sync.js?v=23"></script>
 <script>
 /* ==================================================================
    Tutorial de bienvenida
@@ -713,14 +705,12 @@
 
   var PASOS_PC=[
     {titulo:'Chess de L',texto:'Aquí tienes lecciones para empezar y dos métodos para entrenar. En menos de un minuto te enseño qué tocar.',modo:'saludo'},
-    {titulo:'Elige tu método',texto:'Este botón abre el menú. Ahí cambias entre Aprende Ajedrez, con lecciones por niveles, el Método PC1, con ejercicios tácticos, y el Método PC2, que es más difícil y trae ejercicios posicionales. También ves cuánto llevas de cada uno.',padre:'menu-button',modo:'toque'},
+    {titulo:'Elige tu método',texto:'Este botón abre el menú. Ahí cambias entre Aprende Ajedrez, con lecciones por niveles, el Método PC1, con ejercicios tácticos, y el Método PC2, que es más difícil y trae ejercicios posicionales. También ves cuánto llevas de cada uno, y ahí eliges el tablero, el fondo y tu mascota.',padre:'menu-button',modo:'toque'},
     {titulo:'¿Quién juega?',texto:'Aquí ves el número del ejercicio, su dificultad y qué bando mueve: «Juegan: Blancas» o «Juegan: Negras».',app:'toplay',modo:'toque'},
     {titulo:'Juega sobre el tablero',texto:'Toca una de tus piezas y arrástrala, o toca la casilla de destino. Si es la jugada correcta, el rival responde solo.',app:'board',modo:'arrastre'},
-    {titulo:'Más espacio',texto:'Esta flechita muestra o esconde el encabezado de arriba.',app:'b-banner',modo:'toque'},
     {titulo:'Tus botones',texto:'«Pista» ilumina la pieza que debes mover, «Solución» reproduce la línea completa y «Explicación» te cuenta el porqué. Con ◀ y ▶ recorres las jugadas.',app:'pc-mando',modo:'toque'},
     {titulo:'Más herramientas',texto:'Aquí están Stockfish, las flechas para dibujar, girar el tablero, reiniciar, el sonido, compartir el ejercicio y tus copias.',app:'b-mas',modo:'toque'},
-    {titulo:'Tu mascota',texto:'Te acompaña sobre el tablero y baila con su guitarra cuando resuelves un ejercicio. Con el botón de su carita, junto a la pesa, eliges entre 11 mascotas o la quitas; también con doble toque sobre ella.',app:'pc-mascota',mascota:true,modo:'toque'},
-    {titulo:'Tu entrenamiento',texto:'Aquí ves tu meta diaria, tu racha y el cuaderno de errores para repasar los ejercicios que te costaron.',app:'b-gift',modo:'toque'},
+    {titulo:'Tu mascota',texto:'Te acompaña sobre el tablero y baila con su guitarra cuando resuelves un ejercicio. En el menú eliges entre 11 o la quitas; con doble toque sobre ella llegas directo.',app:'pc-mascota',mascota:true,modo:'toque'},
     {titulo:'Mi ID',texto:'En el menú, «Mi ID» guarda tu avance en la nube. En otro dispositivo entras con el mismo ID, o escaneas su código QR, y recuperas todo.',padre:'menu-button',modo:'toque'},
     {titulo:'A entrenar',texto:'Resuelve, lee la explicación y repasa lo que falles. Esta guía queda en el menú, en «Ver tutorial».',modo:'saludo',final:true}
   ];
@@ -728,7 +718,7 @@
   var PASOS_AA=[
     {titulo:'Aprende Ajedrez',texto:'Ajedrez desde la primera jugada. Cuando estés listo, el Método PC1 (Avanzado) y el Método PC2 (Muy avanzado) te esperan en el menú.',modo:'saludo'},
     {titulo:'El menú',texto:'Con este botón abres el menú y cambias entre Aprende Ajedrez, el Método PC1 (Avanzado) y el Método PC2 (Muy avanzado).',padre:'menu-button',modo:'toque'},
-    {titulo:'Tus pestañas',texto:'«Temario» reúne las lecciones, «Mis favoritos» guarda lo que marques con el corazón y «Repaso» te propone posiciones de lo ya estudiado. La carita de la derecha cambia tu mascota.',app:'tabs',modo:'toque'},
+    {titulo:'Tus pestañas',texto:'«Temario» reúne las lecciones, «Mis favoritos» guarda lo que marques con el corazón y «Repaso» te propone posiciones de lo ya estudiado.',app:'tabs',modo:'toque'},
     {titulo:'El temario',texto:'Toca un nivel para desplegar sus lecciones y toca una lección para abrirla. Cada lección va por pasos numerados y solo tienes que mirar el tablero.',app:'aa-niveles',modo:'toque'},
     {titulo:'Continuar donde me quedé',texto:'Este botón te lleva directo a la lección y a la etapa donde te quedaste.',app:'aa-continuar-aprendiendo',modo:'toque'},
     {titulo:'Mi ID',texto:'En el menú, «Mi ID» guarda tu avance en la nube. En otro dispositivo entras con el mismo ID, o escaneas su código QR, y recuperas todo.',padre:'menu-button',modo:'toque'},
@@ -974,7 +964,6 @@
     var f=document.getElementById('app-frame-'+m), w=null, d=null;
     try{ w=f&&f.contentWindow; d=w&&w.document; }catch(e){}
     if(d && d.readyState==='complete' && typeof w.jumpToNumber==='function' && d.getElementById('board')){
-      try{ var tab=d.querySelector('.tab[data-v="train"]'); if(tab && !tab.classList.contains('active')) tab.click(); }catch(e){}
       try{ w.jumpToNumber(n); }catch(e){}
       setTimeout(function(){ try{ d.getElementById('board').scrollIntoView({block:'center'}); }catch(e){} },200);
       return;
@@ -984,8 +973,10 @@
 })();
 </script>
 <script src="pc-reto.js?v=1"></script>
-<script src="c17/shell.js?v=23"></script>
-<script src="c17/fondos-menu.js?v=7"></script>
+<script src="c17/shell.js?v=24"></script>
+<script src="c17/fondos-menu.js?v=8"></script>
+<script src="pc-mascotas.js?v=1"></script>
+<script src="c17/mascota-menu.js?v=1"></script>
 <script src="c17/gestos.js?v=2"></script>
 <script>window.C17_VERSION='2.1.12';</script>
 <script src="c17/actualizar.js?v=4"></script>

@@ -78,7 +78,6 @@ html[data-piel][data-seccion="ap"]{--c-sec:var(--c-ap);--c-sec-t:var(--c-rosa);-
 @keyframes ap-salta{from{opacity:0;transform:scale(.4)}}
 @keyframes ap-llena{from{transform:scaleX(0);transform-origin:left}}
 
-
 /* mano que enseña el primer toque */
 .pt-ctrl .play{position:relative}
 .ap-fila .ap-mano{left:78%}

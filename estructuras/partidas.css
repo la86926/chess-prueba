@@ -256,5 +256,5 @@ html{--ap-libre:#7C6CF0}
 @media(max-width:374px){.pt-ir{font-size:.84rem;padding:0 .5rem 0 .3rem}.pt-ir:last-child{padding:0 .3rem 0 .5rem}.pt-sf{font-size:.88rem;gap:.3rem;padding:0 .3rem}.pt-enlace{font-size:.82rem;gap:.3rem;padding:0 .35rem}.pt-enlace svg{width:19px;height:19px}[data-seccion="pt"] .tabs{gap:0;padding:2px}[data-seccion="pt"] .tabs .tab{padding-left:.1rem;padding-right:.1rem;font-size:.68rem;letter-spacing:-.03em}}
 
 /* claro, oscuro y el tema del tablero están en el menú: arriba queda sitio para lo demás */
-.topbar .hdr-centro{display:none!important}
+
 @media(min-width:881px){.topbar{grid-template-columns:minmax(150px,1fr) minmax(0,560px) minmax(150px,1fr);grid-template-areas:"marca nav extra"}.topbar .tabs{max-width:560px}}

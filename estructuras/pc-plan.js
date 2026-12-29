@@ -1,4 +1,4 @@
-/* Chess de L · PC1 y PC2: «Tu entrenamiento», el repaso en su día y el reto diario.
+/* Chess de L · PC1 y PC2: el repaso en su día y el reto diario, en la cinta bajo el tablero.
    Repaso: cada ejercicio del cuaderno de errores vuelve al día siguiente, a los 3 días y a la semana.
    La fecha se calcula con lo que ya guarda el cuaderno (last = último intento, clean = veces limpias),
    así viaja con Mi ID sin datos nuevos. El reto diario está en pc-reto.js y se juega en PC1. */
@@ -18,7 +18,7 @@ window.pcPlan=(function(){
   /* ---------- sesiones ---------- */
   function ir(n){
     yendo=true;
-    try{const t=document.querySelector('.tab[data-v="train"]');if(t&&!t.classList.contains('active'))t.click();jumpToNumber(n);}
+    try{jumpToNumber(n);}
     finally{yendo=false;}
     pintar();
   }
@@ -81,32 +81,6 @@ window.pcPlan=(function(){
     pintar();
   }
 
-  /* ---------- «Tu entrenamiento» ---------- */
-  function nuevo(){
-    const total=PUZZLES.length,actual=curr()?curr().n:1;
-    const orden=PUZZLES.slice().sort((a,b)=>((a.n-actual+total)%total)-((b.n-actual+total)%total));
-    return (orden.find(p=>!solved.has(p.n))||orden[0]).n;
-  }
-  const cuenta=(n,uno,varios)=>n?n+' '+(n===1?uno:varios):'';
-  function render(){
-    const hechos=resueltosHoy(),lista=pendientes(),h=hoy().length,pct=Math.min(1,hechos/trainingGoal);
-    $('plan-today').textContent=hechos;$('plan-goal').textContent=trainingGoal;$('plan-goal-label').textContent='de '+trainingGoal+' hoy';
-    $('goal-ring').style.setProperty('--goal',(pct*360)+'deg');
-    $('plan-day-streak').textContent=rachaDeDias();
-    $('plan-unresolved').textContent=Math.max(0,PUZZLES.length-solved.size);
-    $('plan-errors').textContent=h;$('plan-errors-total').textContent='de '+lista.length+' en tu cuaderno';
-    $('plan-next-title').textContent=h?(h===1?'Hoy te toca repasar 1 posición':'Hoy te toca repasar '+h+' posiciones'):'Hoy no tienes repasos';
-    $('plan-next-text').textContent=h?'Inténtalo otra vez, sin pista.':'Sigue con un ejercicio nuevo.';
-    $('plan-recommended').textContent=h?'Repasar hoy':'Ejercicio nuevo';
-    $('plan-message').textContent=hechos>=trainingGoal?'Meta diaria completada':'Llevas '+hechos+' de '+trainingGoal+' hoy';
-    $('plan-errors-start').hidden=!h;
-    $('error-list').innerHTML=!lista.length?'<div class="error-empty">Tu cuaderno está limpio.</div>':lista.slice(0,12).map(e=>
-      '<button class="error-item" type="button" data-error-n="'+e.n+'"><span class="error-number">'+e.n+'</span><span class="error-copy"><strong>Ejercicio '+e.n+'</strong><span>'
-      +[cuenta(e.errors,'error','errores'),cuenta(e.hints,'pista','pistas'),cuenta(e.solutions,'solución','soluciones')].filter(Boolean).join(' · ')
-      +'</span></span><span class="error-score'+(toca(e)?' hoy':'')+'">'+cuando(e)+' · '+(e.clean||0)+'/'+PAUSAS.length+'</span></button>').join('')
-      +(lista.length>12?'<div class="error-empty">y '+(lista.length-12)+' más</div>':'');
-    pintar();
-  }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)pintar();});
-  return {alCargar:alCargar,alResolver:alResolver,pintar:pintar,render:render,repasar:repasar,reto:reto,nuevo:nuevo,hoy:hoy,toca:toca,veces:PAUSAS.length,enSesion:()=>!!ses||yendo};
+  return {alCargar:alCargar,alResolver:alResolver,pintar:pintar,repasar:repasar,reto:reto,hoy:hoy,toca:toca,veces:PAUSAS.length,enSesion:()=>!!ses||yendo};
 })();

@@ -263,13 +263,13 @@
   /* ---------- tema del tablero: abre el selector de la sección que se ve ---------- */
   var tablero=document.getElementById('c-tablero');
   function pintarTablero(){
-    var f=seccion(),d=f&&f.contentDocument,n=d&&d.getElementById('pc-tablero-nombre');tablero.hidden=!n;if(!n)return;
+    var f=seccion(),d=f&&f.contentDocument,T=d&&f.contentWindow.pcTableros;tablero.hidden=!T;if(!T)return;
     var c=f.contentWindow.getComputedStyle(d.documentElement);
-    document.getElementById('c-tablero-nombre').textContent=n.textContent;
+    document.getElementById('c-tablero-nombre').textContent=T.nombre();
     tablero.style.setProperty('--os',c.getPropertyValue('--dark'));tablero.style.setProperty('--cl',c.getPropertyValue('--light'));
   }
   if(tablero){
-    tablero.onclick=function(){var f=seccion();document.getElementById('menu-button').click();setTimeout(function(){try{f.contentDocument.getElementById('pc-tablero-btn').click();}catch(e){}},260);};
+    tablero.onclick=function(){var f=seccion();document.getElementById('menu-button').click();setTimeout(function(){try{f.contentWindow.pcTableros.abrir();}catch(e){}},260);};
     new MutationObserver(function(){if(backdrop.classList.contains('open'))pintarTablero();}).observe(backdrop,{attributes:true,attributeFilter:['class']});
   }
 

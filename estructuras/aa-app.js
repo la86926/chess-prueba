@@ -577,32 +577,16 @@ var cara=el('aa-tutor-cara'),festejo={t:[],activo:false};
   if(n)n.innerHTML=[['#FF9FB0',0],['#B9A4F2',1],['#8CC4EC',0],['#F5C96A',1]].map(function(x,i){return '<i class="n'+(i+1)+'">'+nota(x[0],x[1])+'</i>';}).join('');
 })();
 function posarCara(p){if(cara)cara.dataset.pose=String(p);}
-/* La mascota del tutor es la misma que se eligió en el Método PC1 / PC2 (botón junto al regalo).
-   Se cambian solo sus 4 poses; si cambia en otra sección, se actualiza al momento. */
+/* El rostro del globo es el de la mascota elegida en el menú, quieto: la que se mueve es la del tablero */
 (function(){
-  var IDS=['gato','zorro','pinguino','conejita','panda','buho','dino','rana','koala','corgi'];
-  var PAJARO=['mascota.png','mascota-sube1.png','mascota-sube2.png','mascota-rock.png'];
-  /* en el globo va solo el rostro de la mascota elegida, quieto (la que se mueve es la del tablero) */
-  function poses(){
-    var id='';try{id=localStorage.getItem('pc_mascota_elegida')||localStorage.getItem('mascotaPC_elegida')||'';}catch(e){}
-    var r=IDS.indexOf(id)<0?'mascota-cara.png':'mascotas/'+id+'-cara.webp';
-    return [r,r,r,r];
-  }
-  function aplicar(animar){
+  function aplicar(){
     if(!cara)return;
-    var imgs=cara.querySelectorAll('img.p0,img.p1,img.p2,img.p3'),ps=poses();
-    if(!imgs.length||imgs[0].getAttribute('src')===ps[0])return;
-    var cambiar=function(){for(var i=0;i<imgs.length;i++)imgs[i].setAttribute('src',ps[i]);};
-    cambiar();return;
-    var caja=cara.querySelector('.aa-cara-baile')||cara;
-    var sale=caja.animate([{transform:'scale(1) rotate(0)',opacity:1},{transform:'scale(.2) rotate(-25deg)',opacity:0}],{duration:220,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'});
-    sale.onfinish=function(){cambiar();sale.cancel();caja.animate([{transform:'scale(.2) rotate(25deg)',opacity:0},{transform:'scale(1.15) rotate(-4deg)',opacity:1,offset:.6},{transform:'scale(1) rotate(0)',opacity:1}],{duration:480,easing:'cubic-bezier(.2,.8,.3,1)'});};
+    var r=PCMascotas.actual().cara,imgs=cara.querySelectorAll('img.p0,img.p1,img.p2,img.p3');
+    if(imgs.length&&imgs[0].getAttribute('src')!==r)for(var i=0;i<imgs.length;i++)imgs[i].setAttribute('src',r);
   }
-  aplicar(false);
-  window.addEventListener('storage',function(e){if(e.key==='pc_mascota_elegida'||e.key===null)aplicar(true);});
-  /* elegida aquí mismo, con el botón de la mascota junto a las pestañas */
-  window.addEventListener('pcmascota-cambio',function(e){aplicar(!(e.detail&&e.detail.sinAnimar));});
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)aplicar(true);});
+  aplicar();
+  window.addEventListener('pcmascota-cambio',aplicar);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)aplicar();});
 })();
 function festejarTutor(){
   /* festeja la mascota del tablero; el rostro del globo se queda quieto */
@@ -1717,7 +1701,7 @@ function pintarVolver(){}
 /* =====================================================================
    Pestañas
    ===================================================================== */
-/* Pestañas: Mi lección, Temario, Mis favoritos y Repaso (Ayuda se quitó para dar lugar al botón de la mascota). La lección (vista «train») queda
+/* Pestañas: Mi lección, Temario, Mis favoritos y Repaso (la mascota se elige en el menú). La lección (vista «train») queda
    marcada como «Mi lección»; una posición de Repaso, como «Repaso». */
 function pestanaMarcada(v){
   if(v!=='train')return v;
@@ -1778,7 +1762,6 @@ document.querySelectorAll('#tabs .tab').forEach(function(t){
     if(t.dataset.v==='levels'&&desde){volverAlTemario();return;}
     window.scrollTo({top:0,behavior:'smooth'});};
 });
-el('b-home').onclick=function(){A.vistaAuto=false;pestana('levels');};
 el('aa-mia-temario').onclick=function(){A.vistaAuto=false;pestana('levels');window.scrollTo(0,0);};
 
 /* El libro (Explicación): análisis automático de la posición actual, como en PC1,
@@ -1833,13 +1816,12 @@ var TOUR=[
   {t:'Tu lección',x:'Así se ve una lección. Te muestro en un momento qué tocar.',sel:null},
   {t:'Los pasos',x:'Cada número a la derecha del tablero es un paso de la lección. Se pone verde cuando ya lo viste. Toca cualquiera para ir a él.',sel:'#aa-etapas'},
   {t:'Solo mira',x:'Aquí se aprende viendo: las piezas se mueven solas. Toca el lado derecho del tablero para avanzar y el izquierdo para volver.',sel:'#board'},
-  {t:'Tu tutor',x:'La mascota te explica cada paso y la lección avanza sola. Con el botón de su carita, arriba a la derecha, eliges otra mascota.',sel:'#aa-tutor'},
+  {t:'Tu tutor',x:'La mascota te explica cada paso y la lección avanza sola. En el menú eliges otra.',sel:'#aa-tutor'},
   {t:'Pausa y avanza',x:'«Pausar» detiene la lección, y las demás también, hasta que toques «Reproducir». Con ‹ y › pasas al número anterior o al siguiente. Al terminar la lección, el botón de la lección siguiente se ilumina.',sel:'#aa-controles'},
   {t:'Tus botones',x:'El reloj abre tu historial y el otro botón comparte la posición que estás viendo.',sel:'#aa-fila-nav-izq'},
   {t:'Otras lecciones',x:'Aquí pasas a la lección anterior o a la siguiente.',sel:'.aa-fila-nav-der'},
   {t:'Guarda tus favoritos',x:'El corazón guarda el ítem que estás viendo (nivel, lección y número) en una o varias carpetas. Desde Mis favoritos vuelves justo a ese ítem.',sel:'#aa-corazon'},
   {t:'Siempre a mano',x:'Las pestañas quedan siempre arriba. «Mi lección» te devuelve a tu lección tal como la dejaste; «Temario», a la lista.',sel:'#tabs'},
-  {t:'Tu tablero',x:'Aquí eliges el tablero. Tus tableros favoritos y personalizados son los mismos en el Método PC1 y el Método PC2.',sel:'#pc-tablero-btn'},
   {t:'¡A aprender!',x:'Tu avance se guarda solo y, con tu ID, se sincroniza en tus dispositivos.',sel:null,fin:true}
 ];
 var tour={i:0,nodo:null};
@@ -1928,8 +1910,6 @@ function arrancar(){
     },600);
   }
 }
-var bGuia=document.createElement('button');bGuia.type='button';bGuia.className='btn';bGuia.textContent='Ver el recorrido de nuevo';bGuia.onclick=abrirTour;
-var guia=el('v-guide').querySelector('.reading');if(guia)guia.appendChild(bGuia);
 
 window.AAApp={miLeccion:irAMiLeccion,pasos:function(){return pasosDe(A.lec);},paso:function(){return indicePaso();},abrirLeccion:abrirLeccion,continuar:continuarAprendiendo,pestana:pestana,estado:A,abrirModalFavorito:abrirModalFavorito,abrirTour:abrirTour};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',arrancar,{once:true});else arrancar();

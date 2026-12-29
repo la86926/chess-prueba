@@ -108,25 +108,16 @@
     try{ if(typeof renderGrafica==='function') renderGrafica(); }catch(e){}
 
     if(isL2){
-      
-      try{
-        var g=parseInt(localStorage.getItem('wp2_daily_goal'),10);
-        trainingGoal=(g>=5&&g<=50)?g:10;
-      }catch(e){}
       try{ errorBook=loadErrorBook(); }catch(e){}
-      try{ if(window.pcPlan) pcPlan.render(); }catch(e){}
+      try{ if(window.pcPlan) pcPlan.pintar(); }catch(e){}
       try{
         explainThemeMode=localStorage.getItem('wp2_explain_theme')||'system';
         if(typeof aplicarTemaExplicacion==='function') aplicarTemaExplicacion(explainThemeMode);
       }catch(e){}
       try{ soundOn=localStorage.getItem('wp2_sound')!=='0'; }catch(e){}
     }else{
-      try{
-        var g1=parseInt(localStorage.getItem('wp_daily_goal'),10);
-        trainingGoal=(g1>=5&&g1<=50)?g1:10;
-      }catch(e){}
       try{ errorBook=loadErrorBook(); }catch(e){}
-      try{ if(window.pcPlan) pcPlan.render(); }catch(e){}
+      try{ if(window.pcPlan) pcPlan.pintar(); }catch(e){}
       try{
         exThemeMode=localStorage.getItem('wp_explain_theme')||'system';
         if(typeof exAplicarTema==='function') exAplicarTema(exThemeMode);
@@ -134,10 +125,6 @@
       try{ soundOn=localStorage.getItem('wp_sound')!=='0'; }catch(e){}
     }
 
-    try{
-      bannerOculto=localStorage.getItem('wp_banner')!=='0'; /* oculta por defecto; solo de este dispositivo */
-      if(typeof aplicarBanner==='function') aplicarBanner(bannerOculto);
-    }catch(e){}
     corregirBotonFlechas();
   }
 
@@ -160,7 +147,6 @@
     try{ solved=loadSolved(); }catch(e){}
     try{ solvedAt=loadSolvedAt(); }catch(e){}
     try{ histLog=loadHistLog(); }catch(e){}
-    try{trainingGoal=10;}catch(e){}
     try{errorBook={};}catch(e){}
     try{
       if(typeof state!=='undefined'){
@@ -178,7 +164,6 @@
   function relevantKey(key){
     if(!key||key.indexOf('pc_cloud_sync_')===0)return false;
     if(key.indexOf('pc_')===0)return true;
-    if(key==='wp_banner')return true;
     return key.indexOf(ownPrefix)===0;
   }
 

@@ -4,11 +4,11 @@
 /* Copia de prueba: su propio almacenamiento, separado del de la web publicada */
 (function(){
   var real=window.localStorage,P='prueba:';
-  if(real.getItem(P+'__copiado')!=='1798519202'){
+  if(real.getItem(P+'__copiado')!=='1798521020'){
     for(var ks=[],i=0;i<real.length;i++)ks.push(real.key(i));
     ks=ks.filter(function(k){if(k.indexOf(P)===0){real.removeItem(k);return false;}return true;});
     ks.forEach(function(k){if(/^(wp2?_|aa_|pc_|c17_)/.test(k)&&k.indexOf('pc_cloud_')!==0)real.setItem(P+k,real.getItem(k));});
-    real.setItem(P+'__copiado','1798519202');
+    real.setItem(P+'__copiado','1798521020');
   }
   function llaves(){for(var o=[],i=0;i<real.length;i++){var k=real.key(i);if(k.indexOf(P)===0&&k!==P+'__copiado')o.push(k.slice(P.length));}return o;}
   var s={getItem:function(k){return real.getItem(P+k);},setItem:function(k,v){real.setItem(P+k,v);},removeItem:function(k){real.removeItem(P+k);},key:function(i){var l=llaves();return i<l.length?l[i]:null;},clear:function(){llaves().forEach(function(k){real.removeItem(P+k);});},get length(){return llaves().length;}};
@@ -19,16 +19,16 @@
   },true);
 })();
 </script>
-<link rel="preload" href="pc-base.css?v=1" as="style">
-<link rel="preload" href="pc-posicional.css?v=2" as="style">
-<link rel="preload" href="pc-diseno.css?v=8" as="style">
+<link rel="preload" href="pc-base.css?v=2" as="style">
+<link rel="preload" href="pc-posicional.css?v=3" as="style">
+<link rel="preload" href="pc-diseno.css?v=9" as="style">
 <link rel="preload" href="pc-ajedrez.js?v=1" as="script">
-<link rel="preload" href="pc-tablero.js?v=21" as="script">
-<link rel="preload" href="pc-sistema.js?v=5" as="script">
+<link rel="preload" href="pc-tablero.js?v=22" as="script">
+<link rel="preload" href="pc-sistema.js?v=6" as="script">
 <!-- la piel se pide desde el principio, en paralelo con la página -->
 <link rel="preload" href="c17/tokens.css?v=18" as="style">
-<link rel="preload" href="c17/piel.css?v=23" as="style">
-<link rel="preload" href="c17/piel.js?v=10" as="script">
+<link rel="preload" href="c17/piel.css?v=24" as="style">
+<link rel="preload" href="c17/piel.js?v=11" as="script">
 <link rel="preload" href="c17/fondos.js?v=12" as="script">
 <!-- los ejercicios se piden desde el principio, junto con la página -->
 <link rel="preload" href="pc2-ejercicios.js?v=3" as="script">
@@ -46,9 +46,9 @@
 <link rel="icon" type="image/png" sizes="96x96" href="c17/fav-96.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="c17/logo.svg?v=3">
 <link rel="apple-touch-icon" sizes="180x180" href="c17/apple-touch-icon.png">
-<link rel="stylesheet" href="pc-base.css?v=1">
-<link rel="stylesheet" href="pc-posicional.css?v=2">
-<link rel="stylesheet" href="pc-diseno.css?v=8">
+<link rel="stylesheet" href="pc-base.css?v=2">
+<link rel="stylesheet" href="pc-posicional.css?v=3">
+<link rel="stylesheet" href="pc-diseno.css?v=9">
 
 <style id="pc-android-bridge-style">
 .pc-io-bg{
@@ -80,40 +80,17 @@
 
 <link rel="stylesheet" href="pc-explica.css?v=2">
 <link rel="stylesheet" href="pc-cine.css?v=8">
-<link rel="stylesheet" href="pc-plan.css?v=3">
+<link rel="stylesheet" href="pc-plan.css?v=4">
 <link rel="stylesheet" href="c17/fuentes.css?v=3">
 <link rel="stylesheet" href="c17/tokens.css?v=18">
-<link rel="stylesheet" href="c17/piel.css?v=23">
+<link rel="stylesheet" href="c17/piel.css?v=24">
 <link rel="stylesheet" href="pc-comenta.css?v=2">
 <link rel="stylesheet" href="pc-mando.css?v=2">
-<script src="c17/piel.js?v=10" defer></script>
+<script src="c17/piel.js?v=11" defer></script>
 <script src="c17/fondos.js?v=12"></script>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="hdr-marca">
-    <button class="home-icon" id="b-home" type="button" aria-label="Ir al inicio"> <span class="crest c17-logo" role="img" aria-label="Chess de L"></span> </button>
-    <span class="titulo"><b>El Método PC2</b><small>1000 ejercicios posicionales</small></span>
-  </div>
-  <div class="hdr-centro">
-    <div class="pc-modo" id="pc-modo" role="group" aria-label="Apariencia">
-        <button type="button" data-modo="claro" aria-pressed="false" title="Claro" aria-label="Apariencia: Claro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"/></svg></button>
-        <button type="button" data-modo="oscuro" aria-pressed="false" title="Oscuro" aria-label="Apariencia: Oscuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.1A8.3 8.3 0 1 1 11 3.2a6.6 6.6 0 0 0 9.8 9.9z"/></svg></button>
-        <button type="button" data-modo="sistema" aria-pressed="false" title="Como el sistema" aria-label="Apariencia: Como el sistema"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.8" width="17.6" height="11.6" rx="1.7"/><path d="M8.6 19.6h6.8"/></svg></button>
-    </div>
-    <button class="pc-tablero" id="pc-tablero-btn" type="button" aria-haspopup="dialog" aria-label="Cambiar el tema del tablero">
-      <i class="pc-muestra" aria-hidden="true"></i><span id="pc-tablero-nombre">Cielo</span>
-    </button>
-  </div>
-  <button class="gift-btn" id="b-gift" type="button" aria-label="Un regalo"><img src="regalo2.png" alt="Regalo" style="width:1.5rem;height:1.5rem;object-fit:contain;display:block"></button>
-  <nav class="tabs" id="tabs">
-    <button class="tab active" data-v="train">Entrenar</button>
-    <button class="tab" data-v="guide">Guía</button>
-    <button class="tab" data-v="method">Método</button>
-    <button class="tab" data-v="motifs">Motivos</button>
-  </nav>
-</header>
 
 <section class="view active" id="v-train">
  <div class="train">
@@ -128,9 +105,6 @@
         </div>
       </div>
 
-      <div class="boardhead-center">
-        <button class="engine-banner-toggle" id="b-banner" type="button" aria-pressed="false">Ocultar</button>
-      </div>
 
       <div class="boardhead-right">
         <button class="btn" id="b-prev-top" style="justify-content:center;padding:.55rem .8rem;font-weight:600;">◂ Ant</button>
@@ -221,76 +195,8 @@
  </div>
 </section>
 
-<section class="view" id="v-guide">
- <div class="reading">
-  <h1>Cómo usar este entrenador</h1>
-  <p class="lead">Mil ejercicios posicionales de <em>The WPMethod 2</em>, listos para resolver sobre un tablero interactivo y con la notación visible adaptada al español.</p>
 
-  <h2><span class="k">01</span> Resuelve sobre el tablero</h2>
-  <p>En cada ejercicio te indicamos quién mueve (<b>Juegan: Blancas</b> o <b>Negras</b>). Toca una de tus piezas: se iluminan sus casillas legales. Arrástrala o toca la casilla de destino para jugar. Si tu jugada coincide con la línea principal del libro, la posición avanza y el rival responde solo. Si fallas, las casillas se marcan en rojo, suena un aviso y la pieza vuelve a su sitio. Al resolverlo, la mascota que está sobre el tablero baila con su guitarra. Con el botón de su carita, junto a la pesa, eliges entre 11 mascotas o la quitas; también con doble toque sobre ella.</p>
 
-  <h2><span class="k">02</span> Pista, solución y reinicio</h2>
-  <p><strong>Pista</strong> (💡) resalta la casilla de la pieza que debe mover. <strong>Solución</strong> reproduce la línea completa. <strong>Explicación</strong> abre una lectura posicional construida localmente desde el FEN y la línea del ejercicio, sin perder el estado del tablero. <strong>Reiniciar</strong> devuelve el ejercicio a la posición inicial y <strong>Girar</strong> cambia la orientación.</p>
-  <p>Cuando ves la solución o ya resolviste, <strong>toca el lado derecho del tablero</strong> para avanzar una jugada y <strong>el izquierdo</strong> para retroceder. También sirven los botones y las flechas del teclado. Para mover las piezas a tu gusto, enciende <strong>Stockfish</strong>.</p>
-
-    <h2><span class="k">03</span> Analiza y comparte</h2>
-  <p><strong>Stockfish</strong> (el chip) enciende el motor de ajedrez: solo entonces aparecen la evaluación de la posición y la mejor línea. <strong>Flechas</strong> te deja dibujar flechas sobre el tablero. <strong>Compartir</strong> envía la imagen del ejercicio con su enlace: quien lo toque llega directo a ese ejercicio. El parlante activa o silencia el sonido. Todo eso está en <strong>Más</strong>. La flechita de arriba muestra o esconde el encabezado.</p>
-
-  <h2><span class="k">04</span> Navega y filtra</h2>
-  <p>Avanza con <span class="kbd">◂</span> y <span class="kbd">▸</span>, salta a cualquier número, o filtra por nivel: <strong>Fácil</strong> (1–339), <strong>Intermedio</strong> (340–739) y <strong>Avanzado</strong> (740–1000). También puedes usar el teclado: flechas <span class="kbd">←</span> <span class="kbd">→</span> para recorrer las jugadas, <span class="kbd">H</span> para pista, <span class="kbd">S</span> solución, <span class="kbd">R</span> reiniciar, <span class="kbd">F</span> girar, <span class="kbd">E</span> explicación.</p>
-
-  <h2><span class="k">05</span> Tu progreso se guarda</h2>
-  <p>Cada ejercicio resuelto queda guardado y, cuando vuelves, continúas en el ejercicio donde te quedaste en ese dispositivo. Con tu <strong>ID</strong> (en «Mi ID», en el menú) tu avance se guarda en la nube: entra con el mismo ID en otro dispositivo y recuperas tus ejercicios resueltos. También puedes <strong>exportar</strong> una copia de tu progreso a un archivo e <strong>importarla</strong> después. Los ejercicios que falles vuelven solos cuando toca repasarlos (mira la pestaña <strong>Método</strong>).</p>
-
-  <div class="callout">Consejo: no muevas las piezas para «tantear». Calcula primero en tu cabeza la secuencia completa y solo entonces ejecútala. Así entrenas el cálculo, la comparación de planes y la comprensión posicional.</div>
- </div>
-</section>
-
-<section class="view" id="v-method">
- <div class="reading">
-  <h1>El Método PC2</h1>
-  <p class="lead">La idea es sencilla y exigente: resolver, entender el porqué y volver a lo que te costó, hasta que la idea salga sola.</p>
-
-  <p>El nombre viene del PC (<em>wp</em>): golpe tras golpe sobre el mismo punto. En esta versión, ese «mismo punto» son los patrones posicionales que se repiten —estructuras de peones, casillas débiles, piezas mal ubicadas, rupturas y cambios favorables— y la repetición deliberada es lo que los graba en la memoria.</p>
-
-  <h2><span class="k">›</span> Cómo trabajar</h2>
-  <ol class="steps">
-    <li><strong>Mira antes de mover.</strong> Calcula la línea completa en tu cabeza y solo entonces juega.</li>
-    <li><strong>Lee la explicación.</strong> Con el botón del libro ves qué mirar en la posición y cómo sigue cada jugada.</li>
-    <li><strong>Repasa lo que fallas.</strong> Cada error vuelve solo: al día siguiente, a los 3 días y a la semana.</li>
-    <li><strong>Hazlo tuyo.</strong> Cuando lo resuelves tres veces sin fallar, queda dominado.</li>
-  </ol>
-
-  <h2><span class="k">›</span> Por qué funciona</h2>
-  <p>Evaluar cada posición desde cero es lento. Pero el cerebro reconoce patrones que ya ha visto muchas veces de forma casi instantánea. Al repetir el mismo material, conviertes el análisis lento en <strong>intuición posicional</strong>: en una partida real, la estructura aparece y tu mente identifica antes los planes candidatos.</p>
-
-  <h2><span class="k">›</span> Recomendaciones prácticas</h2>
-  <p>Resuelve en tu cabeza la línea completa antes de mover. Sé honesto: solo cuenta como acertado si viste la idea principal, no solo el primer golpe. La constancia —pocos ejercicios al día, pero todos los días— rinde más que sesiones largas y esporádicas.</p>
- </div>
-</section>
-
-<section class="view" id="v-motifs">
- <div class="reading">
-  <h1>Motivos posicionales</h1>
-  <p class="lead">Ideas que se repiten en los ejercicios. Reconocerlas ayuda a comparar planes y elegir mejores jugadas.</p>
-  <div class="motif-grid">
-    <div class="motif"><h4>Mejorar la peor pieza</h4><p>Antes de iniciar acciones concretas, identifica qué pieza participa menos y busca una casilla más útil.</p></div>
-    <div class="motif"><h4>Casilla débil</h4><p>Una casilla que ya no puede ser protegida por peones puede convertirse en un puesto estable para una pieza.</p></div>
-    <div class="motif"><h4>Ruptura de peones</h4><p>Un avance o cambio de peones transforma la estructura, abre líneas o crea nuevas debilidades.</p></div>
-    <div class="motif"><h4>Peón pasado</h4><p>Un peón sin peones enemigos delante ni en columnas vecinas obliga al rival a dedicar recursos para detenerlo.</p></div>
-    <div class="motif"><h4>Mayoría de peones</h4><p>Una superioridad numérica en un sector puede producir un peón pasado mediante avances y cambios precisos.</p></div>
-    <div class="motif"><h4>Columna abierta</h4><p>Las torres aumentan su actividad en columnas sin peones, especialmente cuando pueden penetrar en la séptima fila.</p></div>
-    <div class="motif"><h4>Profilaxis</h4><p>Comprender el plan del rival y limitarlo antes de ejecutar el propio evita contrajuego innecesario.</p></div>
-    <div class="motif"><h4>Restricción</h4><p>Reducir las casillas y rupturas del rival puede ser más fuerte que buscar una ganancia inmediata.</p></div>
-    <div class="motif"><h4>Cambio favorable</h4><p>Intercambiar la pieza defensora adecuada puede mejorar una estructura, ganar una casilla o facilitar un final.</p></div>
-    <div class="motif"><h4>Alfil bueno y malo</h4><p>El valor del alfil depende de la ubicación de los peones y de si sus diagonales están abiertas o bloqueadas.</p></div>
-    <div class="motif"><h4>Pareja de alfiles</h4><p>Dos alfiles suelen crecer en posiciones abiertas y pueden controlar ambos colores desde larga distancia.</p></div>
-    <div class="motif"><h4>Caballo contra alfil</h4><p>El caballo busca puestos estables y estructuras cerradas; el alfil prefiere diagonales abiertas y juego en ambos flancos.</p></div>
-    <div class="motif"><h4>Actividad del rey</h4><p>En el final, el rey deja de ser solo una pieza que proteger y se convierte en una pieza activa.</p></div>
-    <div class="motif"><h4>Dos debilidades</h4><p>Cuando una sola debilidad puede defenderse, crear una segunda obliga al rival a dividir sus piezas.</p></div>
-  </div>
- </div>
-</section>
 
 
 <div id="hist-modal" class="modal-bg">
@@ -360,52 +266,6 @@
   </div>
 </div>
 
-<div id="gift-modal" class="workspace-bg" aria-hidden="true">
-  <section class="workspace-shell plan-shell" role="dialog" aria-modal="true" aria-labelledby="plan-title">
-    <header class="workspace-topbar">
-      <div>
-        <span class="workspace-eyebrow">EL MÉTODO PC2</span>
-        <h2 id="plan-title">Tu entrenamiento</h2>
-        <p>Continúa con intención, repasa tus errores y cumple una meta posible cada día.</p>
-      </div>
-      <div class="pc-modo pc-modo-mini" role="group" aria-label="Apariencia"><button type="button" data-modo="claro" aria-pressed="false" title="Claro" aria-label="Apariencia: Claro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.1"/><path d="M12 3.2v2.1M12 18.7v2.1M3.2 12h2.1M18.7 12h2.1M5.9 5.9l1.5 1.5M16.6 16.6l1.5 1.5M18.1 5.9l-1.5 1.5M7.4 16.6l-1.5 1.5"/></svg></button><button type="button" data-modo="oscuro" aria-pressed="false" title="Oscuro" aria-label="Apariencia: Oscuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.1A8.3 8.3 0 1 1 11 3.2a6.6 6.6 0 0 0 9.8 9.9z"/></svg></button><button type="button" data-modo="sistema" aria-pressed="false" title="Como el sistema" aria-label="Apariencia: Como el sistema"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.8" width="17.6" height="11.6" rx="1.7"/><path d="M8.6 19.6h6.8"/></svg></button></div>
-      <button class="workspace-close" id="b-gift-close" type="button" aria-label="Cerrar plan de entrenamiento">✕</button>
-    </header>
-
-    <div class="plan-layout">
-      <section class="plan-hero-card">
-        <div class="goal-ring" id="goal-ring" style="--goal:0deg">
-          <div><strong id="plan-today">0</strong><span id="plan-goal-label">de 10 hoy</span></div>
-        </div>
-        <div class="plan-hero-copy">
-          <span class="plan-pill" id="plan-message">Una sesión breve también cuenta.</span>
-          <h3 id="plan-next-title">Tu siguiente paso</h3>
-          <p id="plan-next-text">Retoma el último ejercicio o revisa una posición que te costó.</p>
-          <div class="plan-main-actions">
-            <button class="plan-primary" id="plan-continue" type="button">Continuar donde quedé</button>
-            <button class="plan-secondary" id="plan-recommended" type="button">Ejercicio recomendado</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="plan-stat-grid">
-        <article class="plan-stat"><span>Meta diaria</span><strong id="plan-goal">10</strong><div class="goal-stepper"><button id="b-goal-minus" type="button" aria-label="Reducir meta">−</button><button id="b-goal-plus" type="button" aria-label="Aumentar meta">+</button></div></article>
-        <article class="plan-stat"><span>Racha de días</span><strong id="plan-day-streak">0</strong><small>con actividad</small></article>
-        <article class="plan-stat"><span>Por resolver</span><strong id="plan-unresolved">0</strong><small>del libro</small></article>
-        <article class="plan-stat"><span>Repasos de hoy</span><strong id="plan-errors">0</strong><small id="plan-errors-total"></small></article>
-      </section>
-
-      <section class="error-book">
-        <div class="section-heading">
-          <div><span class="workspace-eyebrow">CUADERNO DE ERRORES</span><h3>Vuelven cuando toca</h3></div>
-          <button class="text-action" id="plan-errors-start" type="button">Repasar hoy</button>
-        </div>
-        <p class="error-book-intro">Lo que falles, o resuelvas con pista, vuelve al día siguiente, a los 3 días y a la semana. Tras tres veces sin fallar queda dominado.</p>
-        <div class="error-list" id="error-list"></div>
-      </section>
-    </div>
-  </section>
-</div>
 
 <div id="explain-modal" class="workspace-bg explanation-bg" aria-hidden="true">
   <article class="workspace-shell explanation-shell" role="dialog" aria-modal="true" aria-labelledby="explain-title">
@@ -440,7 +300,7 @@
 >
 
 <script src="pc-ajedrez.js?v=1"></script>
-<script src="pc-tablero.js?v=21"></script>
+<script src="pc-tablero.js?v=22"></script>
 <script src="pc-cine.js?v=15"></script>
 <script src="pc-motor.js?v=1"></script>
 <script src="pc2-ejercicios.js?v=3"></script>
@@ -679,7 +539,6 @@ $('b-sol').onclick=()=>{
 
 $('b-prev-top').onclick = ()=>go(-1);
 $('b-next-top').onclick = ()=>go(1);
-$('b-home').onclick=()=>{ document.querySelector('.tab[data-v="train"]').click(); };
 
 $('b-share').onclick=compartirTablero;
 
@@ -1109,22 +968,8 @@ $('g-dia').onclick=()=>{graficaModo='dia';$('g-dia').classList.add('active');$('
 
 $('b-hist-open').onclick=()=>{ renderHistorial(); renderGrafica(); $('hist-modal').classList.add('open'); };
 
-let trainingGoal=(()=>{const n=parseInt(localStorage.getItem('wp2_daily_goal'),10);return n>=5&&n<=50?n:10;})();
 let errorBook=loadErrorBook();
 
-function fechaClave(ts){
-  const d=new Date(ts);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-}
-function resueltosHoy(){
-  const hoy=fechaClave(Date.now());return new Set(histLog.filter(e=>fechaClave(e.t)===hoy).map(e=>e.n)).size;
-}
-function rachaDeDias(){
-  const dias=new Set(histLog.map(e=>fechaClave(e.t)));let cursor=new Date();cursor.setHours(0,0,0,0);
-  if(!dias.has(fechaClave(cursor.getTime())))cursor.setDate(cursor.getDate()-1);
-  let racha=0;
-  while(dias.has(fechaClave(cursor.getTime()))){racha++;cursor.setDate(cursor.getDate()-1);}
-  return racha;
-}
 function abrirWorkspace(id){
   const fondo=$(id);if(!fondo)return;
   fondo.classList.add('open');fondo.setAttribute('aria-hidden','false');document.body.classList.add('workspace-open');
@@ -1133,17 +978,6 @@ function abrirWorkspace(id){
   requestAnimationFrame(()=>{fondo.scrollTop=0;if(panel)panel.scrollTop=0;});
 }
 function cerrarWorkspace(id){$(id).classList.remove('open');$(id).setAttribute('aria-hidden','true');if(!document.querySelector('.workspace-bg.open'))document.body.classList.remove('workspace-open');}
-function irDesdePlan(n){if(!n)return;cerrarWorkspace('gift-modal');document.querySelector('.tab[data-v="train"]').click();jumpToNumber(n);}
-
-$('b-gift').onclick=()=>{pcPlan.render();abrirWorkspace('gift-modal');};
-$('b-gift-close').onclick=()=>cerrarWorkspace('gift-modal');
-$('gift-modal').addEventListener('click',e=>{if(e.target.id==='gift-modal')cerrarWorkspace('gift-modal');});
-$('plan-continue').onclick=()=>irDesdePlan(parseInt(localStorage.getItem('wp2_ultimo'),10)||(curr()&&curr().n));
-const repasarOSeguir=()=>{cerrarWorkspace('gift-modal');if(pcPlan.hoy().length)pcPlan.repasar();else jumpToNumber(pcPlan.nuevo());};
-$('plan-recommended').onclick=repasarOSeguir;$('plan-errors-start').onclick=repasarOSeguir;
-$('error-list').onclick=e=>{const b=e.target.closest('[data-error-n]');if(b)irDesdePlan(Number(b.dataset.errorN));};
-$('b-goal-minus').onclick=()=>{trainingGoal=Math.max(5,trainingGoal-5);localStorage.setItem('wp2_daily_goal',trainingGoal);pcPlan.render();};
-$('b-goal-plus').onclick=()=>{trainingGoal=Math.min(50,trainingGoal+5);localStorage.setItem('wp2_daily_goal',trainingGoal);pcPlan.render();};
 
 /* Explicación: ver pc-explica.js */
 let explainHistoryActive=false;
@@ -1176,20 +1010,9 @@ window.addEventListener('popstate',()=>{
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     if($('explain-modal').classList.contains('open'))cerrarExplicacion(false);
-    else if($('gift-modal').classList.contains('open'))cerrarWorkspace('gift-modal');
   }
 });
 
-let bannerAnim=null;
-let bannerOculto=localStorage.getItem('wp_banner')!=='0'; /* oculta por defecto: «Mostrar» queda listo */
-aplicarBanner(bannerOculto);
-/* misma elección en las otras secciones abiertas de este dispositivo (sin animar: no están a la vista) */
-window.addEventListener('storage',e=>{if(e&&e.key==='wp_banner'){const o=e.newValue!=='0';if(o!==bannerOculto){bannerOculto=o;aplicarBanner(o,false);}}});
-$('b-banner').onclick=()=>{
-  bannerOculto=!bannerOculto;
-  localStorage.setItem('wp_banner',bannerOculto?'1':'0');
-  aplicarBanner(bannerOculto,true);
-};
 
 $('hist-list').onclick=e=>{
   const x=e.target.closest('.hist-x');
@@ -1201,17 +1024,9 @@ $('hist-list').onclick=e=>{
     return;
   }
   const fila=e.target.closest('.hist-row');
-  if(fila){ $('hist-modal').classList.remove('open'); document.querySelector('.tab[data-v="train"]').click(); jumpToNumber(fila.dataset.n); }
+  if(fila){ $('hist-modal').classList.remove('open'); jumpToNumber(fila.dataset.n); }
 };
 
-document.querySelectorAll('#tabs .tab').forEach(t=>t.onclick=()=>{
-
-  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
-  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
-  t.classList.add('active');
-  $('v-'+t.dataset.v).classList.add('active');
-  window.scrollTo({top:0,behavior:'smooth'});
-});
 
 document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT') return;
@@ -1370,11 +1185,12 @@ $('b-engine').onclick=()=>{
 
 <script>window.PC_EXPLICA_TEXTOS="pc2-explica-datos.js?v=3";</script>
 <script src="pc-explica.js?v=8"></script>
-<script src="pc-plan.js?v=1"></script>
+<script src="pc-plan.js?v=2"></script>
 <script>pcPlan.pintar();</script>
-<script src="pc-sistema.js?v=5"></script>
+<script src="pc-sistema.js?v=6"></script>
 
 <script src="pc-compartir.js?v=3"></script>
-<script src="pc-mascota.js?v=24"></script>
+<script src="pc-mascotas.js?v=1"></script>
+<script src="pc-mascota.js?v=25"></script>
 </body>
 </html>

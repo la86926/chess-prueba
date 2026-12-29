@@ -6,7 +6,7 @@
    ================================================================== */
 (function(){
   'use strict';
-  var $=function(i){return document.getElementById(i);},F=window.C17Fondos,fila=$('c-fondos'),nombre=$('c-fondo-nombre'),menu=$('drawer-backdrop');
+  var $=function(i){return document.getElementById(i);},F=window.C17Fondos,fila=$('c-fondos'),mias=$('c-fondos-mias'),subirB=$('c-fondo-subir'),nombre=$('c-fondo-nombre'),menu=$('drawer-backdrop');
   if(!fila||!F)return;
   var caja=$('c-fondo-des'),barra=$('c-fondo-nivel'),valor=$('c-fondo-valor'),quitar=$('c-fondo-quitar'),nota=$('c-fondo-nota'),entrada=$('c-fondo-archivo');
   var LADO=2560,MAX_FOTOS=12,elegido=F.leer(),turno=0,minis=false;
@@ -99,8 +99,9 @@
       });
     }).catch(function(){if(t===turno)decir('No se pudo preparar el fondo.');});
   }
+  function todas(){return [].slice.call(mias.children).concat([].slice.call(fila.children));}
   function marcar(){
-    var d=F.datos(elegido),b=fila.querySelectorAll('.fondo-op[data-fondo]');
+    var d=F.datos(elegido),b=todas();
     for(var j=0;j<b.length;j++){var on=b[j].getAttribute('data-fondo')===(d?elegido:'ninguno');b[j].setAttribute('aria-checked',on?'true':'false');b[j].tabIndex=on?0:-1;}
     nombre.textContent=d?d.n:'Sin fondo';quitar.hidden=!(d&&d.mia);caja.hidden=!d;
     if(d){barra.value=F.nivel(elegido);pintarBarra();}
@@ -108,11 +109,13 @@
   function pintarBarra(){var v=barra.value;barra.style.setProperty('--v',v+'%');valor.textContent=v+' %';barra.setAttribute('aria-valuetext',v+' por ciento');}
   function elegir(id){moviendo=false;soltar();elegido=id;decir('');marcar();return poner(id);}
   function pintar(){
-    var h='<button type="button" class="fondo-op sin" role="radio" data-fondo="ninguno" aria-label="Sin fondo" title="Sin fondo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M6.8 17.2L17.2 6.8"/></svg></button>'
-      +'<button type="button" class="fondo-op subir" id="c-fondo-subir" aria-label="Usar una foto tuya" title="Usar una foto tuya"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.8" width="17.200" height="14.400" rx="3.600"/><circle cx="8.600" cy="9.800" r="1.500"/><path d="M4 16.600l4.200-3.700 3 2.600 4-4.200 5 4.900"/></svg></button>';
-    F.fotos().slice().reverse().forEach(function(f){h+='<button type="button" class="fondo-op" role="radio" data-fondo="'+f.id+'" aria-label="Tu foto" title="Tu foto" style="background-image:url('+f.m+')"></button>';});
+    var h='<button type="button" class="fondo-op sin" role="radio" data-fondo="ninguno" aria-label="Sin fondo" title="Sin fondo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M6.8 17.2L17.2 6.8"/></svg></button>';
     F.lista.forEach(function(f){h+='<button type="button" class="fondo-op" role="radio" data-fondo="'+f.id+'" aria-label="'+f.n+'" title="'+f.n+'" data-mini="c17/fondos/'+f.id+'-m.webp"></button>';});
-    fila.innerHTML=h;if(minis)cargarMinis();marcar();
+    fila.innerHTML=h;if(minis)cargarMinis();
+    /* tus fotos van aparte, junto al botón que las sube */
+    var v=F.fotos().slice().reverse();mias.hidden=!v.length;subirB.classList.toggle('con-fotos',!!v.length);
+    mias.innerHTML=v.map(function(f){return '<button type="button" class="fondo-op" role="radio" data-fondo="'+f.id+'" aria-label="Tu foto" title="Tu foto" style="background-image:url('+f.m+')"></button>';}).join('');
+    marcar();
   }
   /* las miniaturas se piden la primera vez que se abre el menú, no al cargar la página */
   function cargarMinis(){minis=true;var b=fila.querySelectorAll('[data-mini]');for(var j=0;j<b.length;j++)b[j].style.backgroundImage='url('+b[j].getAttribute('data-mini')+')';}
@@ -142,20 +145,19 @@
     if(original.id===id)original={id:'',c:null};elegir('ninguno');pintar();
   }
 
-  fila.addEventListener('click',function(e){
-    var b=e.target.closest('.fondo-op');if(!b)return;
-    if(b.id==='c-fondo-subir'){
-      /* las apps Android instaladas antes de la 2.1.13 solo dejan elegir copias del avance */
-      if(window.ChessAndroid&&!window.ChessAndroid.fotos){decir('Para usar tus fotos, instala de nuevo la app.');return;}
-      if(F.fotos().length>=MAX_FOTOS){decir('Ya tienes '+MAX_FOTOS+' fotos. Quita una para subir otra.');return;}
-      decir('');entrada.click();return;
-    }
-    elegir(b.getAttribute('data-fondo'));
+  subirB.addEventListener('click',function(){
+    /* las apps Android instaladas antes de la 2.1.13 solo dejan elegir copias del avance */
+    if(window.ChessAndroid&&!window.ChessAndroid.fotos){decir('Para usar tus fotos, instala de nuevo la app.');return;}
+    if(F.fotos().length>=MAX_FOTOS){decir('Ya tienes '+MAX_FOTOS+' fotos. Quita una para subir otra.');return;}
+    decir('');entrada.click();
   });
-  fila.addEventListener('keydown',function(e){
-    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
-    var b=[].slice.call(fila.querySelectorAll('.fondo-op[data-fondo]')),i=b.indexOf(document.activeElement);if(i<0)return;
-    var n=b[(i+(e.key==='ArrowRight'?1:b.length-1))%b.length];n.focus();n.click();e.preventDefault();
+  [mias,fila].forEach(function(c){
+    c.addEventListener('click',function(e){var b=e.target.closest('.fondo-op');if(b)elegir(b.getAttribute('data-fondo'));});
+    c.addEventListener('keydown',function(e){
+      if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+      var b=todas(),i=b.indexOf(document.activeElement);if(i<0)return;
+      var n=b[(i+(e.key==='ArrowRight'?1:b.length-1))%b.length];n.focus();n.click();e.preventDefault();
+    });
   });
   entrada.addEventListener('change',function(){var f=entrada.files&&entrada.files[0];entrada.value='';subir(f);});
   quitar.addEventListener('click',function(){borrar(elegido);});

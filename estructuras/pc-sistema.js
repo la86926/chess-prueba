@@ -3,20 +3,6 @@
 
 /* ---------- botón atrás ---------- */
 (function(){
-  function pcGoHome(){
-    try{
-      var tab=document.querySelector('#tabs .tab[data-v="train"]');
-      if(tab){ tab.click(); }
-      else{
-        var views=document.querySelectorAll('.view');
-        for(var i=0;i<views.length;i++) views[i].classList.remove('active');
-        var train=document.getElementById('v-train');
-        if(train) train.classList.add('active');
-      }
-    }catch(e){}
-    try{ window.scrollTo(0,0); }catch(e){}
-  }
-
   function pcCloseOpenWindows(){
     var hadOpen=false;
     var selectors=[
@@ -49,15 +35,11 @@
     return hadOpen;
   }
 
-  /* Atrás: primero cierra lo que esté abierto, luego vuelve a la pestaña principal;
-     si no queda nada por cerrar devuelve false y la app se cierra. */
+  /* Atrás: cierra lo que esté abierto; si no queda nada por cerrar devuelve false y la app se cierra. */
   window.PC_ANDROID_BACK=function(){
     var explica=document.getElementById('explain-modal'),x=document.getElementById('b-explain-close');
     if(explica && explica.classList.contains('open') && x){ x.click(); return true; }
     if(pcCloseOpenWindows()) return true;
-    if(window.PC_SECCION==='3') return false; /* aa-app.js decide sobre sus pestañas */
-    var pestana=document.querySelector('#tabs .tab[data-v="train"]');
-    if(pestana && !pestana.classList.contains('active')){ pcGoHome(); return true; }
     return false;
   };
 
@@ -324,7 +306,7 @@ document.currentScript.insertAdjacentHTML('beforebegin',`
 
   var modo=leer(K_MODO,'sistema');
   if(['claro','oscuro','sistema'].indexOf(modo)<0) modo='sistema';
-  var tema=leer(K_TAB,'cielo');
+  var tema=leer(K_TAB,'cielo'), nombreTablero='';
   var perso=leer(K_PER,'');
   if(tema==='personalizado' && perso.split('|').length!==5) tema='cielo';
   var coords=leer(K_CO,'no')==='si';
@@ -417,8 +399,7 @@ document.currentScript.insertAdjacentHTML('beforebegin',`
     }
     raiz.setAttribute('data-tablero',tema);
     if(trama) raiz.setAttribute('data-trama',trama); else raiz.removeAttribute('data-trama');
-    var n=document.getElementById('pc-tablero-nombre');
-    if(n) n.textContent=nombre;
+    nombreTablero=nombre;
     var bs=document.querySelectorAll('.pc-tema');
     for(i=0;i<bs.length;i++) bs[i].setAttribute('aria-pressed', String(bs[i].getAttribute('data-tema')===tema));
   }
@@ -753,8 +734,8 @@ document.currentScript.insertAdjacentHTML('beforebegin',`
       });
     })(modos[k]);
   }
-  var btnTab=document.getElementById('pc-tablero-btn');
-  if(btnTab) btnTab.onclick=function(){ abrir(cajaTemas); };
+  /* el menú lateral (c17/shell.js) muestra el tablero elegido y abre esta ventana */
+  window.pcTableros={abrir:function(){ abrir(cajaTemas); },nombre:function(){ return nombreTablero; }};
   var x=document.getElementById('pc-temas-x');
   if(x) x.onclick=function(){ cerrar(cajaTemas); };
   if(cajaTemas) cajaTemas.onclick=function(e){ if(e.target===cajaTemas) cerrar(cajaTemas); };
@@ -833,19 +814,6 @@ document.currentScript.insertAdjacentHTML('beforebegin',`
 
   try{ if(window.parent && window.parent!==window) raiz.setAttribute('data-enmarcado','si'); }catch(e){}
   try{ if(window.__esAndroid) raiz.setAttribute('data-android','si'); }catch(e){}
-  var barraSup=document.querySelector('.topbar');
-  if(barraSup){
-    var mirarBarra=function(){
-      /* durante la persiana manda aplicarBanner (el encabezado sigue dibujado mientras se pliega) */
-      if(raiz.hasAttribute('data-barra-anim')) return;
-      var oculta=false;
-      try{ oculta=getComputedStyle(barraSup).display==='none'; }catch(e){}
-      raiz.setAttribute('data-barra', oculta?'oculta':'visible');
-    };
-    mirarBarra();
-    if(window.MutationObserver) new MutationObserver(mirarBarra).observe(barraSup,{attributes:true,attributeFilter:['style','class']});
-  }
-
   var pg=document.getElementById('pc-perso-guardar');
   if(pg) pg.onclick=function(){ guardarMio(false); };
   var pf=document.getElementById('pc-perso-fav');

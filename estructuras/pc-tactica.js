@@ -236,7 +236,6 @@ $('b-sol').onclick=()=>{
 
 $('b-prev-top').onclick = ()=>go(-1);
 $('b-next-top').onclick = ()=>go(1);
-$('b-home').onclick=()=>{ document.querySelector('.tab[data-v="train"]').click(); };
 
 $('b-share').onclick=compartirTablero;
 
@@ -686,85 +685,13 @@ $('g-dia').onclick=()=>{graficaModo='dia';$('g-dia').classList.add('active');$('
 
 $('b-hist-open').onclick=()=>{ renderHistorial(); renderGrafica(); $('hist-modal').classList.add('open'); };
 
-/* ---- Plan de entrenamiento: la pantalla y los repasos están en pc-plan.js ---- */
-let trainingGoal=(function(){var n=parseInt(localStorage.getItem(PC_CLAVE+'daily_goal'),10);return n>=5&&n<=50?n:10;})();
+/* ---- cuaderno de errores: los repasos están en pc-plan.js ---- */
 let errorBook=loadErrorBook();
 
 function dos(n){return (n<10?'0':'')+n;}
 function fechaClave(ts){
   const d=new Date(ts);return d.getFullYear()+'-'+dos(d.getMonth()+1)+'-'+dos(d.getDate());
 }
-function resueltosHoy(){
-  const hoy=fechaClave(Date.now()),vistos={};let total=0;
-  histLog.forEach(function(e){if(fechaClave(e.t)===hoy&&!vistos[e.n]){vistos[e.n]=1;total++;}});
-  return total;
-}
-function rachaDeDias(){
-  const dias={};histLog.forEach(function(e){dias[fechaClave(e.t)]=1;});
-  let cursor=new Date();cursor.setHours(0,0,0,0);
-  if(!dias[fechaClave(cursor.getTime())])cursor.setDate(cursor.getDate()-1);
-  let racha=0;
-  while(dias[fechaClave(cursor.getTime())]){racha++;cursor.setDate(cursor.getDate()-1);}
-  return racha;
-}
-/* Frase del día: reemplaza la dedicatoria anterior */
-const FRASES_AJEDREZ=[
-  'Golpe tras golpe sobre el mismo punto: así se graban los patrones.',
-  'Primero mira, luego calcula y, al final, mueve.',
-  'Cada ejercicio repetido es una jugada que ya no tendrás que pensar.',
-  'Busca jaques, capturas y amenazas: ahí se esconden las combinaciones.',
-  'La paciencia también es una jugada.',
-  'Una pieza mal ubicada juega a favor de tu rival.',
-  'Antes de atacar, pregúntate qué quiere hacer tu oponente.',
-  'Los peones no retroceden: piensa dos veces antes de empujarlos.',
-  'Calcular rápido empieza por reconocer lo que ya viste.',
-  'Un error repasado es una lección; un error ignorado es una costumbre.',
-  'A veces la mejor defensa es una amenaza más fuerte.',
-  'Torres en columnas abiertas, caballos en casillas fuertes, alfiles en diagonales libres.',
-  'Cuando todo parezca tranquilo, busca la jugada que lo cambie todo.',
-  'El tablero tiene 64 casillas y en cada una cabe una idea.',
-  'Pocos ejercicios cada día valen más que muchos de vez en cuando.',
-  'En el final, el rey deja de esconderse y sale a pelear.',
-  'Un caballo en el centro mira ocho casillas; en la esquina, solo dos.',
-  'Si encuentras una buena jugada, busca otra mejor.',
-  'La táctica gana partidas; la repetición te enseña a verla.',
-  'No muevas para tantear: la pieza tocada ya no vuelve.'
-];
-let fraseIndice=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000)%FRASES_AJEDREZ.length;
-function pintarFrase(animar){
-  const t=$('frase-texto');if(!t)return;
-  const poner=function(){t.textContent=FRASES_AJEDREZ[fraseIndice];t.classList.remove('cambiando');};
-  if(animar){t.classList.add('cambiando');setTimeout(poner,220);}else poner();
-}
-function prepararCaballoFrase(){
-  const c=$('frase-caballo');
-  if(c&&!c.firstChild&&typeof PIECES!=='undefined'&&PIECES.wN)c.innerHTML=PIECES.wN;
-}
-
-function planAbrir(){
-  const fondo=$('gift-modal');if(!fondo)return;
-  fondo.classList.add('open');fondo.setAttribute('aria-hidden','false');document.body.classList.add('workspace-open');
-  fondo.scrollTop=0;
-  const panel=fondo.querySelector('.workspace-shell');if(panel)panel.scrollTop=0;
-  requestAnimationFrame(function(){fondo.scrollTop=0;if(panel)panel.scrollTop=0;});
-}
-function planCerrar(){
-  const fondo=$('gift-modal');if(!fondo)return;
-  fondo.classList.remove('open');fondo.setAttribute('aria-hidden','true');
-  if(!document.querySelector('.workspace-bg.open'))document.body.classList.remove('workspace-open');
-}
-function irDesdePlan(n){if(!n)return;planCerrar();const tab=document.querySelector('.tab[data-v="train"]');if(tab)tab.click();jumpToNumber(n);}
-
-$('b-gift').onclick=()=>{if(window.pcPlan)pcPlan.render();prepararCaballoFrase();pintarFrase(false);planAbrir();};
-$('b-gift-close').onclick=()=>planCerrar();
-$('gift-modal').addEventListener('click',e=>{if(e.target.id==='gift-modal')planCerrar();});
-$('frase-otra').onclick=()=>{fraseIndice=(fraseIndice+1)%FRASES_AJEDREZ.length;pintarFrase(true);};
-$('plan-continue').onclick=()=>irDesdePlan(parseInt(localStorage.getItem(PC_CLAVE+'ultimo'),10)||(curr()&&curr().n));
-const repasarOSeguir=()=>{planCerrar();if(pcPlan.hoy().length)pcPlan.repasar();else jumpToNumber(pcPlan.nuevo());};
-$('plan-recommended').onclick=repasarOSeguir;$('plan-errors-start').onclick=repasarOSeguir;
-$('error-list').onclick=e=>{const b=e.target.closest('[data-error-n]');if(b)irDesdePlan(Number(b.getAttribute('data-error-n')));};
-$('b-goal-minus').onclick=()=>{trainingGoal=Math.max(5,trainingGoal-5);try{localStorage.setItem(PC_CLAVE+'daily_goal',trainingGoal);}catch(e){}pcPlan.render();};
-$('b-goal-plus').onclick=()=>{trainingGoal=Math.min(50,trainingGoal+5);try{localStorage.setItem(PC_CLAVE+'daily_goal',trainingGoal);}catch(e){}pcPlan.render();};
 
 $('hist-list').onclick=e=>{
   const x=e.target.closest('.hist-x');
@@ -776,17 +703,9 @@ $('hist-list').onclick=e=>{
     return;
   }
   const fila=e.target.closest('.hist-row');
-  if(fila){ $('hist-modal').classList.remove('open'); document.querySelector('.tab[data-v="train"]').click(); jumpToNumber(fila.dataset.n); }
+  if(fila){ $('hist-modal').classList.remove('open'); jumpToNumber(fila.dataset.n); }
 };
 
-document.querySelectorAll('#tabs .tab').forEach(t=>t.onclick=()=>{
-
-  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
-  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
-  t.classList.add('active');
-  $('v-'+t.dataset.v).classList.add('active');
-  window.scrollTo({top:0,behavior:'smooth'});
-});
 
 document.addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT') return;
@@ -1119,12 +1038,6 @@ $('explain-modal').addEventListener('click',e=>{if(e.target.id==='explain-modal'
 window.addEventListener('popstate',()=>{if($('explain-modal').classList.contains('open')){exHistoryActive=false;exCerrarExplicacion(true);}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('explain-modal').classList.contains('open')){e.preventDefault();exCerrarExplicacion(false);}});
 
-let bannerAnim=null;
-let bannerOculto=localStorage.getItem(PC_CLAVE+'banner')!=='0'; /* oculta por defecto: «Mostrar» queda listo */
-aplicarBanner(bannerOculto);
-/* misma elección en las otras secciones abiertas de este dispositivo (sin animar: no están a la vista) */
-window.addEventListener('storage',e=>{if(e&&e.key===(PC_CLAVE+'banner')){const o=e.newValue!=='0';if(o!==bannerOculto){bannerOculto=o;aplicarBanner(o,false);}}});
-$('b-banner').onclick=()=>{bannerOculto=!bannerOculto;localStorage.setItem(PC_CLAVE+'banner',bannerOculto?'1':'0');aplicarBanner(bannerOculto,true);};
 
 (function(){
   function squareElements(){

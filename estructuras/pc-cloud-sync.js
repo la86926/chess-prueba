@@ -257,7 +257,7 @@ function injectBridge(frame){
     if(!/index[12]\.html$/i.test(ruta))return;
     const script=docu.createElement('script');
     script.id='pc-cloud-frame-bridge';
-    script.src=new URL('pc-frame-cloud-bridge.js',location.href).href+'?v=10';
+    script.src=new URL('pc-frame-cloud-bridge.js',location.href).href+'?v=11';
     docu.head.appendChild(script);
   }catch(e){}
 }
@@ -755,12 +755,12 @@ function installChangeWatchers(){
   window.addEventListener('online',alVolver);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')alVolver();});
   setInterval(()=>{if(statusState==='error'&&document.visibilityState==='visible')alVolver();},30000);
-  // El cambio de apariencia sí se sincroniza; cambiar entre secciones NO.
+  // El cambio de apariencia o de mascota sí se sincroniza; cambiar entre secciones NO.
   document.addEventListener('click',e=>{
     if(!currentRef)return;
     if(applyingRemote&&!e.isTrusted)return;
     const t=e.target.closest?e.target:null;
-    if(t&&t.closest('#tema button'))setTimeout(()=>cuandoLibre(()=>queueUpload('l1')),10);
+    if(t&&t.closest('#tema button,#c-mascotas button'))setTimeout(()=>cuandoLibre(()=>queueUpload('l1')),10);
   },true);
   // Compatibilidad con el callback de la navegación; ya no sube su estado.
   window.pcSyncSeccionElegida=()=>{};

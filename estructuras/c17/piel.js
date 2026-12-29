@@ -8,15 +8,12 @@
   var I={
     x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
     dado:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/><circle cx="15" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="15" r="1.1" fill="currentColor"/>',
-    foco:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2V16h5v-.2c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/>',
     rayo:'<path d="M13 3L5 13.5h6L10 21l8-10.5h-6L13 3z"/>',
     vuelta:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
     rombo:'<path d="M12 3l8 9-8 9-8-9 8-9z"/>',
     diana:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
     capas:'<path d="M12 4l8.5 4.5L12 13 3.5 8.5 12 4z"/><path d="M3.5 12.5L12 17l8.5-4.5"/>',
     flota:'<rect x="3.5" y="5" width="17" height="13" rx="3"/><rect x="11" y="10.5" width="7" height="5" rx="1.4"/>',
-    regalo:'<rect x="3.5" y="9" width="17" height="4" rx="1.2"/><path d="M5 13v6.5h14V13M12 9v10.5"/><path d="M12 9c-1.5-3.5-5.5-3.6-5.5-1.3C6.5 9 9.4 9 12 9zm0 0c1.5-3.5 5.5-3.6 5.5-1.3C17.5 9 14.6 9 12 9z"/>',
-    pesa:'<path d="M6.5 8v8M17.5 8v8M3.5 10v4M20.5 10v4M6.5 12h11"/>',
     peon:'<circle cx="12" cy="7" r="2.6"/><path d="M9.6 10.5h4.8M10.4 10.5c-.3 3-1.4 5-2.9 6.5h9c-1.5-1.5-2.6-3.5-2.9-6.5M7 19.5h10"/>',
     medio:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v8.5h8.5"/>',
     bien:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
@@ -53,7 +50,7 @@
       }else if(n.nodeType===1&&!n.matches('svg,input,textarea'))normalizar(n);
     }
   }
-  var SEL_MAYUS='.workspace-eyebrow,.frase-eyebrow,.aa-eyebrow,#explain-kicker,.aa-fv-leccion,.aa-nivel-n,.move-orb span,.pc-tema b';
+  var SEL_MAYUS='.workspace-eyebrow,.aa-eyebrow,#explain-kicker,.aa-fv-leccion,.aa-nivel-n,.move-orb span,.pc-tema b';
 
   /* ---------- emojis y glifos → iconos ---------- */
   function iconos(base){
@@ -77,20 +74,10 @@
     var ft=document.getElementById('pc-float-board-toggle');
     if(ft&&ft.firstChild&&ft.firstChild.nodeType===3&&ft.firstChild.nodeValue.indexOf('▣')>=0){ft.firstChild.remove();ft.insertAdjacentHTML('afterbegin',svg(I.flota,''));}
   }
-  function guiaSinEmoji(){
-    var g=document.querySelectorAll('.reading p');
-    for(var i=0;i<g.length;i++)if(g[i].innerHTML.indexOf('💡')>=0)g[i].innerHTML=g[i].innerHTML.replace(/💡/g,svg(I.foco));
-  }
   function iconoEstado(){
     var ico=document.querySelector('#status .ico');if(!ico||ico.querySelector('svg'))return;
     var g=ico.textContent.trim();if(GLIFO[g])ico.innerHTML=svg(I[GLIFO[g]],'');
   }
-  function regalo(){
-    var b=document.getElementById('b-gift');if(!b||b.querySelector('svg'))return;
-    var sec=raiz.getAttribute('data-seccion'),pesa=sec==='pc1'||sec==='pc2';
-    b.innerHTML=svg(pesa?I.pesa:I.regalo,'');
-  }
-
   /* ---------- pestañas con píldora que se desliza ---------- */
   function deslizar(tabs){
     if(!tabs||tabs.dataset.c17Desliza)return;
@@ -138,7 +125,7 @@
   function iniciar(){
     var c=document.querySelectorAll('.home-icon .crest, img.crest');
     for(var i=0;i<c.length;i++){if(c[i].tagName!=='IMG')continue;if((c[i].getAttribute('src')||'').indexOf('c17/logo.svg')<0)c[i].setAttribute('src','c17/logo.svg?v=2');c[i].setAttribute('alt','Chess de L');}
-    regalo();guiaSinEmoji();todo();
+    todo();
     var tabs=document.getElementById('tabs');if(tabs)deslizar(tabs);
     var st=document.getElementById('status');
     if(st)new MutationObserver(iconoEstado).observe(st,{subtree:true,childList:true,characterData:true});

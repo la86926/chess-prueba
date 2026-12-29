@@ -111,6 +111,7 @@ html[data-modo="oscuro"] .aa-corazon.lleno svg{fill:#F5F5F5}
 .aa-pagina-estrecha{max-width:640px}
 .aa-pagina h1{font-family:var(--serif);font-size:clamp(1.5rem,5vw,2.2rem);font-weight:600;letter-spacing:-.02em;margin:.3rem 0 .4rem}
 .aa-pagina .lead{color:var(--muted);line-height:1.55;margin:0 0 1rem}
+
 .aa-cabecera-pagina{display:flex;gap:1.2rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .aa-cabecera-pagina>div:first-child{flex:1 1 320px}
 .aa-anillo{width:118px;height:118px}
@@ -303,7 +304,7 @@ html[data-modo="oscuro"] .aa-fv-mini.peligro{color:#ff8a7a}
 .aa-app .aa-etapas{min-width:0;max-width:min(620px,100%)}
 @media (max-width:899px){.aa-app .train{grid-template-columns:minmax(0,1fr)}}
 .aa-app .aa-boardhead{grid-template-columns:minmax(0,1fr) auto auto auto;align-items:start}
-.aa-app .aa-boardhead .boardhead-center{align-self:start;padding-top:.15rem}
+
 .aa-head-fav{margin-left:0;padding-left:.2rem}
 
 .aa-confirmado.bajo{left:auto;transform:translateY(-6px)}
@@ -496,7 +497,6 @@ html[data-modo="oscuro"] .aa-fila-nav .btn.aa-nav-lec.aa-listo{--aa-oro:#FFD166}
   .aa-fila-nav .btn.aa-nav-lec.aa-listo::after{animation:none;display:none}
 }
 
-
 /* Ítem actual: brilla suave como una luciérnaga (esté hecho o no), sin distraer */
 .aa-app .aa-etapa.activa i{position:relative;animation:aaLuciernaga 2.8s ease-in-out infinite}
 @keyframes aaLuciernaga{
@@ -573,7 +573,7 @@ html[data-modo="oscuro"] .aa-app .aa-etapa.activa i{--panel2:#1b1f1c}
 /* =====================================================================
    Mascota: en la Sección 1 no aparece la grande sobre el tablero; la del tutor festeja
    ===================================================================== */
-/* la mascota se sienta sobre el borde superior del tablero, como en PC1 y PC2 (el botón la pone o la quita) */
+/* la mascota se sienta sobre el borde superior del tablero, como en PC1 y PC2 (se pone o se quita en el menú) */
 .aa-tutor-cara{position:relative;display:block;object-fit:initial}
 .aa-tutor-cara .aa-cara-baile{position:absolute;inset:0;transform-origin:50% 100%}
 .aa-tutor-cara img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;pointer-events:none;-webkit-user-drag:none}
@@ -613,12 +613,12 @@ html[data-modo="claro"]{--nav-fondo:#f0f0f3;--nav-elegida:#ffffff;--nav-sombra:0
 @media (max-width:430px){.aa-barra-fija .tabs{gap:3px;padding:5px}.aa-barra-fija .tabs .tab{padding:8px 4px;font-size:.76rem}}
 
 .aa-app .aa-fila-nav .btn,.aa-app .aa-ctrl,.aa-app .aa-accion,.aa-app .aa-fv-boton,.aa-app .aa-fv-mini,
-.aa-app .aa-boton-grande,.aa-app .aa-continuar-aprendiendo,.aa-app #v-guide .reading>.btn{
+.aa-app .aa-boton-grande,.aa-app .aa-continuar-aprendiendo{
   border:0;border-radius:14px;background:var(--b8-fondo);color:var(--b8-tx);font-weight:600;box-shadow:var(--b8-sombra);
   cursor:pointer;transition:transform .22s,box-shadow .22s,opacity .2s}
 @media (hover:hover){
   .aa-app .aa-fila-nav .btn:not(:disabled):hover,.aa-app .aa-ctrl:not(:disabled):hover,.aa-app .aa-accion:hover,.aa-app .aa-fv-boton:hover,.aa-app .aa-fv-mini:hover,
-  .aa-app .aa-boton-grande:hover,.aa-app .aa-continuar-aprendiendo:hover,.aa-app #v-guide .reading>.btn:hover{transform:translateY(-3px)}
+  .aa-app .aa-boton-grande:hover,.aa-app .aa-continuar-aprendiendo:hover{transform:translateY(-3px)}
 }
 .aa-app .aa-fv-mini.peligro{color:#d1453b}
 html:not([data-modo="claro"]) .aa-app .aa-fv-mini.peligro{color:#ff7a6e}
@@ -790,7 +790,6 @@ html:not([data-modo="claro"]) .aa-app .aa-fv-mini.peligro{color:#ff7a6e}
   .aa-app .aa-tutor-globo:before{top:34px}
 }
 
-
 /* =====================================================================
    Los botones de color y los círculos de los ítems siguen el tema del tablero
    (los botones blancos o transparentes no cambian)
@@ -864,39 +863,22 @@ html[data-modo="oscuro"] .aa-app #board .sq.aa-latido{--aa-lt:242,190,50}
 /* mientras una casilla late, las demás mencionadas se atenúan para que se note cuál tocaste */
 .aa-app #board.aa-con-latido .sq.aa-mencion:not(.aa-latido)::before{animation:none;background:rgba(138,84,250,.12);box-shadow:inset 0 0 0 2px rgba(112,56,230,.3)}
 
-/* «Ocultar / Mostrar» en Aprende Ajedrez: igual que en los métodos, centrado arriba, a la altura de
-   «Nivel · Lección»; el texto de la lección nunca pasa por debajo del botón */
+/* la lección no necesita apartarse del botón de menú: las pestañas ya quedan a su derecha */
 .aa-app .aa-boardhead{position:relative}
-.aa-app .aa-boardhead .boardhead-center{position:absolute;left:50%;top:calc(var(--aa-bh-pt,0px) + .6rem);transform:translate(-50%,-50%);padding:0;margin:0;z-index:2;line-height:0}
-/* la columna de la lección es el encabezado menos el corazón (≈52 px): su mitad menos 14 px deja 8 px antes del botón */
-.aa-app .aa-eyebrow{max-width:calc(50% - 14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* con la barra plegada, las pestañas ya quedan a la derecha del botón de menú: la lección no necesita apartarse */
-html[data-enmarcado="si"][data-barra="oculta"] .aa-app .aa-boardhead{padding-left:0!important;padding-right:0!important}
+.aa-app .aa-eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-enmarcado="si"] .aa-app .aa-boardhead{padding-left:0!important;padding-right:0!important}
 @media(max-width:360px){.aa-app .aa-eyebrow{font-size:.74rem}}
-@media(max-width:360px){.aa-app .aa-boardhead .boardhead-center{top:calc(var(--aa-bh-pt,0px) + .5rem)}}
-/* Pantallas anchas (computadora, iPad horizontal): el encabezado de la lección va en la columna lateral,
-   pero «Ocultar / Mostrar» queda centrado en la página, debajo de las pestañas y sobre el tablero */
+/* Pantallas anchas (computadora, iPad horizontal): el encabezado va en la columna lateral y sobre el tablero queda una franja para la mascota */
 @media (orientation:landscape) and (min-width:900px) and (min-height:500px){
-  /* se abre una franja propia para el botón entre las pestañas y el tablero (no pisa el marco del tablero) */
   .aa-app .boardcol{position:relative;padding-top:34px}
   .aa-app .aa-boardhead{position:static}
-  .aa-app .aa-boardhead .boardhead-center{left:50%;top:1px;transform:translate(-50%,-50%)}
-  /* las pestañas se corren 4 px por el hueco del menú (66 px) frente al de la mascota (58 px): el botón las sigue */
-  html[data-enmarcado="si"] .aa-app .aa-boardhead .boardhead-center{left:calc(50% + 4px)}
 }
 
-/* Android: mientras sube o baja la persiana de Mostrar/Ocultar no hay desenfoque de fondo (vidrio) sobre
-   el contenido que se mueve, igual que en el encabezado de PC1 y PC2: en Android esa mezcla hace que la
-   página parezca acercarse, alejarse o correrse de lado. Al terminar, el vidrio vuelve */
-html[data-android][data-barra-anim] .aa-barra-fija,
-html[data-android][data-barra-anim] .aa-barra-fija *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html[data-android][data-barra-anim] .aa-barra-fija{background:var(--bg)!important}
 /* las ventanas solo llevan desenfoque cuando están abiertas (ocultas, no dejan una capa de vidrio sobre la página) */
 .aa-fv-fondo:not(.open){-webkit-backdrop-filter:none;backdrop-filter:none}
 
-/* Android: la página de Aprende siempre es un poco más alta que la pantalla, como la de PC1 y PC2.
-   Si al pulsar «Mostrar» pasaba de «cabe en la pantalla» a «hay que desplazarla», Chrome de Android cambiaba
-   en ese instante la forma de manejar la sección (la que mueve la barra del navegador), y se veía un zoom leve */
+/* Android: la página de Aprende siempre es un poco más alta que la pantalla, como la de PC1 y PC2: si pasa de «cabe»
+   a «hay que desplazarla», Chrome cambia en ese instante la forma de manejar la sección y se ve un zoom leve */
 html[data-android]{height:100%}
 html[data-android] body.aa-app{min-height:calc(100% + 2px)!important;box-sizing:border-box}
 

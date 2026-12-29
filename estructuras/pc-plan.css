@@ -19,7 +19,7 @@
 .hoy-semana i.si{background:var(--c-sec);color:#fff}
 .hoy-semana i.hoy:not(.si){box-shadow:0 0 0 1.5px var(--c-sec)}
 html[data-modo="oscuro"] .hoy-semana i.si{color:#0d0d14}
-html[data-piel] .error-score.hoy{background:var(--c-sec)!important;color:var(--c-sup)!important}
+
 @media(max-width:380px){.hoy-semana i{width:17px;height:17px;font-size:.55rem}.hoy-semana{gap:3px}#hoy.sesion{padding-left:12px}}
 /* en la computadora, tablero y botones caben juntos en la pantalla, como en el teléfono */
 @media(min-width:881px) and (min-aspect-ratio:1/1){.train .frame,.train #hoy{max-width:max(400px,min(620px,calc(100dvh - 282px)))}}
