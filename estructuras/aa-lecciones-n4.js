@@ -191,8 +191,8 @@ L['N4-035']={
   comprueba:{fen:'8/3kp3/8/8/8/4K3/8/8 w - - 0 1',linea:['e3d3','d7e6','d3e4'],objetivoEquilibrio:true,concepto:true,
     di:'Ahora defiendes con blancas. Toma la oposición distante.',pistas:['Deja tres casillas en medio.'],bien:'Tablas.'},
   extra:[
-    {fen:'8/2k5/8/8/8/8/1K2P3/8 w - - 0 1',linea:['b2c3','c7d7','c3d3','d7e7','d3e3','e7d7','e3f4'],concepto:true,
-      di:'Toma la oposición distante para ganar.',pistas:['Deja siempre tres casillas en medio.'],bien:'El rey blanco pasó.'},
+    {fen:'8/2k5/8/8/8/8/1K2P3/8 w - - 0 1',linea:['b2c3','c7d6','c3d4'],concepto:true,
+      di:'Toma la oposición distante para ganar.',pistas:['Deja tres casillas en medio.'],bien:'El rey blanco pasó.'},
     {fen:'5k2/8/8/8/8/8/2P5/4K3 b - - 0 1',linea:['f8e7','e1f2','e7f6','f2e2','f6e6'],objetivoEquilibrio:true,concepto:true,
       di:'Juegas con negras. Empieza con cinco casillas en medio.',pistas:['Ponte en la columna e.'],bien:'Tablas.'}
   ]

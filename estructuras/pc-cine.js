@@ -379,7 +379,8 @@ window.PCCine=(function(){
     /* el reloj del remate se detiene al volver la luz; desde ahí se cuenta con el del equipo */
     const reloj=ya=>{const t=hora?hora.currentTime||0:F;if(hora&&t<S+295)return t;desde=desde||ya;return t+ya-desde;};
     (function cuadro(){
-      if(!cv.isConnected)return;const ya=performance.now(),t=reloj(ya);requestAnimationFrame(cuadro);if(t<D-10)return;
+      if(!cv.isConnected||(CALMA.matches&&cuadros))return;const ya=performance.now(),t=reloj(ya); /* sin animaciones, el fuego se ve quieto */
+      requestAnimationFrame(cuadro);if(t<D-10)return;
       if(t>F&&(ya-ultimo<30||!tab.offsetWidth))return;ultimo=ya; /* el que se queda va a 30 cuadros por segundo, y descansa si la sección no se ve */
       c.setTransform(z,0,0,z,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.clearRect(0,0,w,h);
       if(!cuadros++&&caja.classList.contains('cine-ligera')){R=15;medir();}
@@ -395,6 +396,7 @@ window.PCCine=(function(){
       chispas.forEach(p=>{const e=t-p.t0;if(e<0||e>p.vida)return;const r=e/1000,o=1-e/p.vida,en=r=>[ox+(p.x+p.vx*r*.8+Math.sin(r*9+p.f)*.07)*q,oy+(p.y+p.vy*r*.8+r*r*.9)*q],A=en(Math.max(0,r-.02)),B=en(r);
         c.globalAlpha=Math.min(1,o*1.7);c.strokeStyle=o>.6?'#FFF0C2':o>.3?'#FFA63C':'#E8480F';c.lineWidth=Math.max(.6,p.n*q*(.6+o));c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.stroke();});
     })();
+    return m;
   }
   /* corriente eléctrica en vivo: sale de quien da el mate, sigue a la pieza en su viaje y envuelve al rey */
   function corriente(hora,e,r,llega,quien,W){
@@ -453,14 +455,28 @@ window.PCCine=(function(){
     letrero('JAQUE MATE',{t:t+420,ms:1900,y:y<4?74:26,clase:'oro'});
     return t+2350;
   }
-  /* si el tablero se vuelve a dibujar con el rey ya muerto, el vidrio sigue roto y el fuego encendido. Al girarlo, el vidrio se quita y
-     el fuego se prende en su nueva línea. Con otra posición se apaga todo */
-  function quedar(){
-    if(!resto)return;const p=state.game.get(resto.k),apagar=()=>nodos.filter(n=>n.classList.contains('cine-hoguera')).forEach(n=>n.remove());
-    if(!p||p.type!=='k'||!state.game.in_checkmate()){resto=null;apagar();return;}
-    if(resto.o!==state.orient){resto.o=state.orient;resto.html='';apagar();if(resto.queman.length&&!quieto())fuego(null,resto.k,resto.queman);return;}
+  /* en cada dibujo del tablero: si el rey ya está muerto, el vidrio sigue roto y el fuego encendido (al girarlo, en su nueva línea). Con otra
+     posición se apaga todo */
+  function quedar(t){
+    if(!resto){armar(t);return;}
+    const p=state.game.get(resto.k);
+    if(!p||p.type!=='k'||!state.game.in_checkmate()||resto.o!==state.orient){resto=null;nodos.filter(n=>n.classList.contains('cine-hoguera')).forEach(n=>n.remove());armar(t);return;}
     if(!resto.html||nodos.some(n=>n.isConnected&&n.classList.contains('cine-grieta')))return;
     pon('cine-grieta roto',resto.html).style.opacity=1;
+  }
+  /* un mate que se ve sin su remate (se llegó con un número, un enlace, ‹, un resumen, un enroque o el tablero de la explicación) se muestra igual
+     que cuando el remate termina: el rey sobre el vidrio roto y el fuego en la línea. t: ms que tarda en aparecer · otra: otro tablero */
+  function armar(t,otra){
+    const antes=mesa;if(otra)mesa=otra;
+    try{
+      if(!mesa.el.animate||!mesa.game.in_checkmate())return;
+      const k=rey(mesa.game.turn());if(!k||!pieza(k))return;
+      if(!mesa.el.offsetWidth){relojes.push(setTimeout(()=>{if(!resto)armar(0,otra);},500));return;} /* la sección no se ve todavía */
+      const queman=jaques(k).filter(q=>'qrb'.includes(mesa.game.get(q).type)),roto=grietas(k,0,true),ve=e=>{if(t)anima(e,[{opacity:0},{opacity:1}],{delay:t,duration:260,fill:'both'});};
+      roto.getAnimations().forEach(a=>a.cancel());roto.style.opacity=1;ve(roto);
+      if(mesa===NORMAL)resto={k:k,html:roto.innerHTML,o:mesa.orient,queman:queman};
+      if(queman.length){const m=fuego(null,k,queman);if(m)ve(m);}
+    }finally{mesa=antes;}
   }
   /* ---------- ejercicio resuelto (PC1 y PC2) ----------
      Cierre de juego de pelea: relámpago, líneas de velocidad, estallido bajo la pieza que resolvió y las letras que se estampan.
@@ -494,5 +510,5 @@ window.PCCine=(function(){
     const fuera=nodos.slice();luego(T+ms+60,()=>fuera.forEach(x=>x.remove()));
     return T+ms;
   }
-  return {entrada:entrada,volar:volar,foto:foto,corte:corte,mover:mover,mate:mate,remate:remate,victoria:victoria,quedar:quedar,murio:()=>!!resto,get RM(){return state.remateCorto?CORTO:RM;},LARGO:RM,vivo:()=>nodos.some(n=>n.isConnected&&n.className==='cine-noche'),puede:()=>!quieto(),letrero:letrero,camara:camara,limpiar:limpiar,rey:rey,jaques:jaques};
+  return {entrada:entrada,volar:volar,foto:foto,corte:corte,mover:mover,mate:mate,remate:remate,victoria:victoria,quedar:quedar,asentar:m=>armar(0,m),murio:()=>!!resto,get RM(){return state.remateCorto?CORTO:RM;},LARGO:RM,vivo:()=>nodos.some(n=>n.isConnected&&n.className==='cine-noche'),puede:()=>!quieto(),letrero:letrero,camara:camara,limpiar:limpiar,rey:rey,jaques:jaques};
 })();

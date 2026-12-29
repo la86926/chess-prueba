@@ -54,7 +54,7 @@ L['N1-002']={
 };
 
 /* N1-003 · El enroque */
-var ENROQUE='r3k2r/pppq1ppp/2npbn2/2b1p3/2B1P3/2NPBN2/PPPQ1PPP/R3K2R w KQkq - 0 1';
+var ENROQUE='r3k2r/pppq1ppp/2npbn2/4p3/4P3/2NPBN2/PPPQ1PPP/R3K2R w KQkq - 0 1';
 L['N1-003']={
   objetivo:'Vas a aprender la única jugada en la que se mueven dos piezas a la vez.',
   idea:'En el **enroque** el rey se mueve dos casillas hacia una torre y la torre salta al otro lado del rey. **0-0** es el corto y **0-0-0** el largo.',
@@ -67,7 +67,7 @@ L['N1-003']={
   ],
   comprende:{di:'Para enrocar en el tablero, mueve el rey dos casillas hacia la torre: la torre se coloca sola.'},
   practica:{fen:ENROQUE,linea:['e1g1'],regla:true,di:'Enroca **corto** con las blancas.',pistas:['Mueve el rey dos casillas hacia la torre de h1.','Lleva el rey de e1 a g1.'],bien:'¡Enroque corto hecho! Tu rey está más seguro.'},
-  hazlo:{fen:'r3k2r/pppq1ppp/2npbn2/2b1p3/2B1P3/2NPBN2/PPPQ1PPP/R4RK1 b kq - 1 1',linea:['e8c8'],regla:true,di:'Juegas con las negras: enroca **largo**.',pistas:['El enroque largo es hacia la torre de a8.','El rey va de e8 a c8.'],bien:'¡Correcto! 0-0-0: rey en c8 y torre en d8.'},
+  hazlo:{fen:'r3k2r/pppq1ppp/2npbn2/4p3/4P3/2NPBN2/PPPQ1PPP/R4RK1 b kq - 1 1',linea:['e8c8'],regla:true,di:'Juegas con las negras: enroca **largo**.',pistas:['El enroque largo es hacia la torre de a8.','El rey va de e8 a c8.'],bien:'¡Correcto! 0-0-0: rey en c8 y torre en d8.'},
   comprueba:{fen:ENROQUE,linea:['e1c1'],regla:true,di:'Enroca **largo** con las blancas.',pistas:['Largo es hacia la torre de a1.'],bien:'¡Perfecto! Ya sabes los dos enroques.'}
 };
 
@@ -119,7 +119,7 @@ L['N1-006']={
   comprende:{di:'La captura al paso solo la hace un peón contra otro peón que acaba de avanzar dos casillas, y solo en la jugada inmediatamente siguiente.'},
   practica:{fen:'8/8/8/3pP3/8/8/8/K6k w - d6 0 1',linea:['e5d6'],regla:true,di:'El peón negro acaba de jugar d7-d5. Captúralo al paso.',pistas:['Tu peón de e5 se mueve en diagonal a la casilla que el peón negro saltó.','Lleva el peón de e5 a d6.'],bien:'¡Muy bien! exd6 a.p.'},
   hazlo:{fen:'k7/8/8/8/5Pp1/8/8/K7 b - f3 0 1',linea:['g4f3'],regla:true,di:'El peón blanco acaba de jugar f2-f4. Captúralo al paso.',pistas:['Para las negras, el peón captura hacia abajo en diagonal.'],bien:'¡Correcto! gxf3 a.p.'},
-  comprueba:{fen:'8/3p4/8/8/4P3/8/8/K6k w - - 0 1',linea:['e4e5','d7d5','e5d6'],regla:true,
+  comprueba:{fen:'8/3p4/7k/8/4PK2/8/8/8 w - - 0 1',linea:['e4e5','d7d5','e5d6'],regla:true,
     di:'Avanza tu peón a **e5**. Si el peón negro salta dos casillas a tu lado, captúralo al paso **en ese momento**.',pistas:['Primero, el peón de e4 a e5.','El peón negro saltó la casilla d6: captura en diagonal hacia d6.'],bien:'¡Exacto! Lo capturaste al paso a tiempo: una jugada después ya no se puede.'}
 };
 
@@ -611,17 +611,16 @@ L['N1-033']={
   tactica:true, motivo:'Mate de la escalera con dos torres',
   objetivo:'Vas a dar mate con dos torres sin ayuda del rey.',
   idea:'**Mate de la escalera**: una torre corta una fila y la otra da jaque en la siguiente; se van turnando y empujan al rey fila por fila hasta el borde.',
-  descubre:{fen:'8/8/8/6k1/8/8/1R6/R5K1 w - - 0 1',di:'Con dos torres puedes empujar al rey negro hasta el borde, como subiendo una escalera. Mira cómo.'},
+  descubre:{fen:'8/8/8/6k1/1R6/8/8/R5K1 w - - 0 1',di:'Con dos torres puedes empujar al rey negro hasta el borde, como subiendo una escalera. Mira cómo.'},
   observa:[
-    {jugada:'a1a4',flechas:[['a4','h4','linea']],di:'1.Ta4: la primera torre **corta la fila 4**. El rey negro no puede bajar.',sencillo:'Una torre hace de pared en la fila 4.'},
-    {jugada:'g5f5',di:'1…Rf5',sencillo:'El rey busca salida.'},
-    {jugada:'b2b5',flechas:[['b5','f5','ataque'],['a4','h4','linea']],marcas:[['f5','jaque']],di:'2.Tb5+: la otra torre da jaque en la fila 5. El rey debe subir a la fila 6.',sencillo:'La otra torre da jaque y obliga al rey a subir.'},
-    {jugada:'f5f6',di:'2…Rf6',sencillo:'El rey sube un escalón.'},
-    {jugada:'a4a6',marcas:[['f6','jaque']],di:'3.Ta6+: se turnan. Ahora la torre de a da jaque y la de b corta la fila 5.',sencillo:'Ahora le toca dar jaque a la otra torre.'},
-    {jugada:'f6g7',di:'3…Rg7',sencillo:'Otro escalón más.'},
-    {jugada:'b5b7',marcas:[['g7','jaque']],di:'4.Tb7+: el rey llega a la última fila…',sencillo:'El rey ya está contra el borde.'},
-    {jugada:'g7g8',di:'4…Rg8',sencillo:'No tiene más escalones.'},
-    {jugada:'a6a8',marcas:[['g8','jaque'],['f7','bloqueada'],['g7','bloqueada'],['h7','bloqueada']],di:'5.Ta8#: una torre vigila la fila 7 y la otra da jaque en la 8. ¡Mate de la escalera!',sencillo:'¡Mate! Una torre cierra y la otra ataca.'}
+    {flechas:[['b4','h4','linea']],di:'La torre de b4 **corta la fila 4**. El rey negro no puede bajar.',sencillo:'Una torre hace de pared en la fila 4.'},
+    {jugada:'a1a5',flechas:[['a5','g5','ataque'],['b4','h4','linea']],marcas:[['g5','jaque']],di:'1.Ta5+: la otra torre da jaque en la fila 5. El rey debe subir a la fila 6.',sencillo:'La otra torre da jaque y obliga al rey a subir.'},
+    {jugada:'g5f6',di:'1…Rf6',sencillo:'El rey sube un escalón.'},
+    {jugada:'b4b6',marcas:[['f6','jaque']],di:'2.Tb6+: se turnan. Ahora la torre de b da jaque y la de a corta la fila 5.',sencillo:'Ahora le toca dar jaque a la otra torre.'},
+    {jugada:'f6g7',di:'2…Rg7',sencillo:'Otro escalón más.'},
+    {jugada:'a5a7',marcas:[['g7','jaque']],di:'3.Ta7+: el rey llega a la última fila…',sencillo:'El rey ya está contra el borde.'},
+    {jugada:'g7g8',di:'3…Rg8',sencillo:'No tiene más escalones.'},
+    {jugada:'b6b8',marcas:[['g8','jaque'],['f7','bloqueada'],['g7','bloqueada'],['h7','bloqueada']],di:'4.Tb8#: una torre vigila la fila 7 y la otra da jaque en la 8. ¡Mate de la escalera!',sencillo:'¡Mate! Una torre cierra y la otra ataca.'}
   ],
   comprende:{di:'Las torres trabajan en filas (o columnas) vecinas, turnándose. Si el rey se acerca a una torre, llévala lejos por la misma fila.'},
   practica:{fen:'6k1/1R6/R7/8/8/8/8/6K1 w - - 0 1',linea:['a6a8'],meta:'mate',di:'Da el último paso: mate en una.',pistas:['La torre de b7 ya cierra la fila 7.'],bien:'¡Mate de la escalera!'},
@@ -702,8 +701,8 @@ L['N1-037']={
   ],
   comprende:{di:'Rey delante del peón, ganando casillas; el peón avanza después, protegido.'},
   practica:{fen:'4k3/8/3K4/3P4/8/8/8/8 w - - 0 1',linea:['d6c7'],acepta:{0:['d6e6','d6c6']},di:'Gana este final: mueve el rey para abrirle camino al peón.',pistas:['El rey debe seguir delante del peón, no detrás.'],bien:'¡Bien! El rey controla las casillas por donde pasará el peón.'},
-  hazlo:{fen:'8/8/3k4/8/4K3/4P3/8/8 w - - 0 1',linea:['e4d4'],acepta:{0:['e4f5','e4f4']},di:'Gana terreno con el rey antes de avanzar el peón.',pistas:['Mueve el rey hacia adelante, sin dejar solo al peón.'],bien:'¡Correcto!'},
-  comprueba:{fen:'8/8/4p3/4k3/8/3K4/8/8 b - - 0 1',linea:['e5d5'],acepta:{0:['e5f4','e5f5']},di:'Juegas con negras: avanza tu rey para ganar el final.',pistas:['Lo mismo que con blancas: el rey primero.'],bien:'¡Muy bien!'}
+  hazlo:{fen:'8/8/3k4/8/4K3/4P3/8/8 w - - 0 1',linea:['e4f5'],acepta:{0:['e4d4','e4f4']},di:'Gana terreno con el rey antes de avanzar el peón.',pistas:['Mueve el rey hacia adelante, sin dejar solo al peón.'],bien:'¡Correcto!'},
+  comprueba:{fen:'8/8/4p3/4k3/8/3K4/8/8 b - - 0 1',linea:['e5f4'],acepta:{0:['e5d5','e5f5']},di:'Juegas con negras: avanza tu rey para ganar el final.',pistas:['Lo mismo que con blancas: el rey primero.'],bien:'¡Muy bien!'}
 };
 
 })();

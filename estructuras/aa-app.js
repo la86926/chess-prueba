@@ -106,6 +106,7 @@ function heroe(){
 /* dibuja la escena (pc-escena.js); devuelve cuánto dura */
 function pintarCapa(animar){
   var C=A.capa;
+  if(state.game&&state.game.in_checkmate())PCCine.quedar(animar?C.espera:0); /* todo mate se ve con su fuego, también sin haber visto la jugada */
   return PCEscena.pintar({flechas:C.flechas,marcas:C.marcas,completar:C.completar,jugada:C.jugada,nombradas:C.nombradas,texto:C.texto,amenazas:C.amenazas,sinFoco:C.sinFoco,senala:C.marcas.some(function(m){return m[1]==='clave';})&&A.senala,muerto:PCCine.murio(),
     anima:!!animar,heroe:heroe(),espera:C.espera||(C.jugada?430:120),velocidad:A.velocidad*(A.sencillo?.62:1),pausa:A.sencillo?620:230});
 }
@@ -137,11 +138,14 @@ function clavesDelPeon(def){
     if(r===p.r+1&&p.r<5)return;
     [-1,0,1].forEach(function(d){if(p.r===6&&(p.f===1&&d===1||p.f===6&&d===-1))return;q.push([p.f+d,r]);}); /* con el peón de caballo en la sexta, la columna de alfil deja el ahogado del rincón */
   });
-  q=q.map(function(x){return 'abcdefgh'[x[0]]+(p.c==='w'?x[1]:9-x[1]);});
+  /* con el peón en la quinta o la sexta, las tres de adelante son las principales; las de más arriba van más claras */
+  var arriba=p.f>0&&p.f<7&&p.r>4?q.filter(function(x){return x[1]===p.r+2;}).map(casilla):[];
+  function casilla(x){return 'abcdefgh'[x[0]]+(p.c==='w'?x[1]:9-x[1]);}
+  q=q.map(casilla);
   /* en la segunda, tercera y cuarta fila, la que pisa el rey rival va en rojo si el otro rey no llegó a ninguna */
   var toma=p.r<5&&!q.some(function(c){var x=state.game.get(c);return x&&x.type==='k'&&x.color===p.c;})&&q.filter(function(c){var x=state.game.get(c);return x&&x.type==='k';})[0]||'';
   id=state.fen+p.f+p.r;var ya=id===clavesAntes,yaToma=ya&&toma===tomaAntes;clavesAntes=id;tomaAntes=toma;
-  return q.map(function(c){return c===toma?[c,'tomada'].concat(yaToma?['ya']:[]):[c,'clave'].concat(ya?['ya']:[]);});
+  return q.map(function(c){return c===toma?[c,'tomada'].concat(yaToma?['ya']:[]):[c,'clave',ya?'ya':'',arriba.indexOf(c)>=0?'lejos':''];});
 }
 
 /* Cada vez que el entrenador vuelve a dibujar el tablero, se repinta la capa. */
@@ -518,6 +522,8 @@ function abrirLeccion(id,opc){
   A.auto=!pausaFija()&&!opc.seguir;pintarPausa();
   quitarBotonIrLeccion();
   A.modo='leccion';A.id=id;A.lec=LEC[id]||null;A.descubreItem=null;A.ej=null;
+  /* «regla» de la lección: lo que hay que recordar, a la vista en todos sus ítems */
+  el('aa-regla').hidden=!(A.lec&&A.lec.regla);el('aa-regla').innerHTML=A.lec&&A.lec.regla?'<b>Recuerda</b> '+esc(A.lec.regla):'';
   A.volverA=opc.volverA||null;
   pintarVolver();
   irAPestanaLeccion();
@@ -908,7 +914,7 @@ function irEjemplo(k){
   if(fin){
     A.resuelta=true;
     if(E.motivo&&!state.game.in_checkmate())PCCine.letrero(E.motivo,{t:espera+300,ms:1800,clase:'verde',y:mv&&boardEl.querySelector('[data-sq="'+mv.to+'"]').offsetTop<boardEl.offsetHeight/2?86:14});
-    if(t.final&&!state.game.in_stalemate())PCCine.letrero(t.final==='corona'?(/8|1/.test(t.linea[E.n-1][3])&&t.linea[E.n-1][4]?'CORONA':'CORONARÁ'):'TABLAS',{t:espera+300,ms:1700,clase:t.final==='corona'?'verde':''});
+    if(t.final&&!state.game.in_stalemate())PCCine.letrero(t.final==='corona'?(/8|1/.test(t.linea[E.n-1][3])&&t.linea[E.n-1][4]?'CORONA':'CORONARÁ'):'TABLAS',{t:espera+300,ms:1900,clase:t.final==='corona'?'verde':'',sub:t.sub});
     if(A.modo!=='leccion')descubreVisto();else if(t.final!=='tablas')festejar();
   }
   if(A.modo==='leccion'){
@@ -1034,6 +1040,7 @@ function siguienteDescubre(){
 function cargarDescubre(it){
   if(!it)return;
   quitarMascota();pararDemo();quitarBotonIrLeccion();
+  el('aa-regla').hidden=true;
   A.modo='descubre';A.descubreItem={clave:it.clave,leccion:it.leccion,motivo:it.motivo,tarea:it.tarea,revelado:false};
   A.lec=null;A.etapa='';A.volverA=null;A.auto=!pausaFija();pintarPausa();pintarVolver();
   irAPestanaLeccion();

@@ -45,6 +45,8 @@ window.PC_EXPLICA=(function(){
     $('explain-board').innerHTML=h+'<div class="xp-piezas"></div><svg class="xp-flechas" viewBox="0 0 8 8" aria-hidden="true"></svg>';piezas={};
   }
   function poner(e,q){const l=lugar(q);e.style.left=l[0]*12.5+'%';e.style.top=l[1]*12.5+'%';}
+  /* este tablero, para pc-cine.js */
+  const tabla=g=>({el:$('explain-board'),orient:p.o==='b'?'b':'w',game:g,cel:q=>$('explain-board').querySelector('[data-sq="'+q+'"]'),pieza:q=>piezas[q]&&piezas[q].e,todas:()=>Object.values(piezas).map(z=>z.e)});
   /* de una posición a otra: cada pieza que cambia de casilla se desliza hasta la nueva */
   function dibujar(fen,anima){
     const g=new Chess(fen),capa=document.querySelector('.xp-piezas'),quiere={},libres=[],nuevas=[];
@@ -63,7 +65,8 @@ window.PC_EXPLICA=(function(){
     const mate=g.in_checkmate()?g.turn()+'K':'',cine=window.PCCine,remata=mate&&anima&&paso&&cine&&cine.puede();if(cine)cine.limpiar();
     if(remata){capa.classList.add('quieta');for(const o in fuera){fuera[o].e.remove();delete fuera[o];}}
     for(const q in piezas){const x=piezas[q];if(x.k===mate){if(!x.caido){x.caido=true;tumbarRey(x.e,remata?cine.LARGO.suelo-430:100,anima?0:9999);}}else if(x.caido){x.caido=false;x.e.getAnimations().forEach(a=>a.cancel());x.e.style.transform='';}}
-    if(remata)cine.remate(linea[paso-1].m,{mesa:{el:$('explain-board'),orient:p.o==='b'?'b':'w',game:g,cel:q=>$('explain-board').querySelector('[data-sq="'+q+'"]'),pieza:q=>piezas[q]&&piezas[q].e,todas:()=>Object.values(piezas).map(z=>z.e)}});
+    if(remata)cine.remate(linea[paso-1].m,{mesa:tabla(g)});
+    else if(mate&&cine)cine.asentar(tabla(g));
     for(const o in fuera){const e=fuera[o].e;e.classList.add('fuera');setTimeout(()=>e.remove(),anima&&!CALMA.matches?230:0);}
   }
   function flecha(a,b,clase){
@@ -84,7 +87,7 @@ window.PC_EXPLICA=(function(){
     const b=$('explain-board'),fen=fenAhora();let fl='';
     b.querySelectorAll('.ex-sq').forEach(c=>c.classList.remove('xp-foco','xp-de','xp-a'));
     const pon=(q,c)=>{const e=b.querySelector('[data-sq="'+q+'"]');if(e)e.classList.add(c);};
-    if(paso){const m=linea[paso-1].m;pon(m.from,'xp-de');pon(m.to,'xp-a');if(paso===1)fl+=flecha(m.from,m.to,'suya');}
+    if(paso){const m=linea[paso-1].m;pon(m.from,'xp-de');pon(m.to,'xp-a');if(paso===1&&!/#/.test(m.san))fl+=flecha(m.from,m.to,'suya');}
     else if(texto){
       let n=0;
       String(texto).replace(TOKEN,(t,num,s)=>{

@@ -477,12 +477,13 @@ function tryMove(from,to){
 
             },420);
 
-  }else if(state.step===0 && (curr().alt||[]).indexOf(from+to)>=0){
-    /* otra primera jugada que el libro también da por buena: el ejercicio queda resuelto */
-    const mvAlt=state.game.move({from,to,promotion:'q'});
+  }else if(otraSolucion(from,to)){
+    /* otra jugada que resuelve igual de bien (o ya es mate): el ejercicio queda resuelto */
+    const mvAlt=state.game.move({from,to,promotion:otraSolucion(from,to)});
     if(mvAlt && mvAlt.captured) sndCapture(); else sndMove();
     flash(to,'good'); state.step=state.uci.length; renderBoard();
     onSolved(); renderMoves();
+    setStatus('done','¡Resuelto! Esa jugada también vale. La del libro es otra: puedes verla en la solución.');
   }else{
     state.attemptHadError=true;
     registrarIncidenciaEntrenamiento('error');
@@ -493,6 +494,15 @@ function tryMove(from,to){
     paintLast();
   }
 }
+/* ¿resuelve también esa jugada? Las que ya son mate, las que da por buenas el libro y las de pcN-otras.js (las busca tools/soluciones.py con
+   Stockfish: llevan al mate o dejan la misma ventaja). Devuelve la pieza con la que corona (o «q»); vacío si no resuelve */
+function otraSolucion(from,to){
+  const p=curr(),m=daMate(from,to);if(m||!p)return m;
+  if(state.step===0&&(p.alt||[]).indexOf(from+to)>=0)return 'q';
+  const u=(((window.PC_OTRAS||{})[p.n]||{})[state.step]||[]).find(x=>x.slice(0,4)===from+to);return u?u[4]||'q':'';
+}
+/* si esa jugada ya es jaque mate, la pieza con la que corona (o «q») */
+function daMate(from,to){for(const p of ['q','n','r','b']){const g=new Chess(state.game.fen());if(g.move({from,to,promotion:p})&&g.in_checkmate())return p;}return '';}
 function flash(sq,cls){const c=cellOf(sq);if(!c)return;c.classList.add(cls);
   if(cls!=='last')setTimeout(()=>c.classList.remove(cls),420);}
 function onSolved(){

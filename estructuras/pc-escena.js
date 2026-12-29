@@ -238,7 +238,7 @@ window.PCEscena=(function(){
       case 'defendida':insignia(q,AZUL,'escudo',o);return 300*o.k;
       case 'tomada':casilla(q,ROJO,m[2]==='ya'?Object.assign({},o,{anima:false}):o);return m[2]==='ya'?0:240*o.k; /* casilla clave que pisa el rey rival */
       case 'buena':casilla(q,VERDE,o);return 240*o.k;
-      default:casilla(q,VIOLETA,o);return 190*o.k;
+      default:{const e=casilla(q,VIOLETA,o);if(m[3])e.classList.add(m[3]);return 190*o.k;}
     }
   }
 

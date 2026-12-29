@@ -1129,7 +1129,7 @@ exAplicarTema();
 let exHistoryActive=false;
 /* PC1 usa el visor común (pc-explica.js); Aprende, el resumen de aquí arriba */
 function exAbrirExplicacion(){if(window.PC_EXPLICA)PC_EXPLICA.abrir(curr());else exRender();exAplicarTema();exAbrirWorkspace('explain-modal');if(!exHistoryActive){history.pushState(Object.assign({},history.state||{},{wpExplainOpen:true}),'',location.href);exHistoryActive=true;}}
-function exCerrarExplicacion(desdeAtras=false){const modal=$('explain-modal');if(!modal||!modal.classList.contains('open'))return;exCerrarWorkspace('explain-modal');if(window.PC_EXPLICA)PC_EXPLICA.cerrar();if(exHistoryActive){exHistoryActive=false;if(!desdeAtras)history.back();}}
+function exCerrarExplicacion(desdeAtras=false){const modal=$('explain-modal');if(!modal||!modal.classList.contains('open'))return;exCerrarWorkspace('explain-modal');if(window.PC_EXPLICA)PC_EXPLICA.cerrar();if(window.PCCine){PCCine.limpiar();if(state.game&&state.game.in_checkmate())PCCine.quedar();}if(exHistoryActive){exHistoryActive=false;if(!desdeAtras)history.back();}}
 $('b-explain').onclick=exAbrirExplicacion;
 $('b-explain-close').onclick=()=>exCerrarExplicacion(false);
 $('explain-modal').addEventListener('click',e=>{if(e.target.id==='explain-modal')exCerrarExplicacion(false);});
