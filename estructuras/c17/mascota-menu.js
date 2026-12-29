@@ -1,12 +1,13 @@
 /* ==================================================================
    Chess de L · la mascota, en el menú lateral
    Se elige entre las once o ninguna, y cambia al instante en la sección que
-   se ve. La mascota sobre el tablero está en pc-mascota.js y la lista, en
+   se ve. Al quitarla se dice por cuánto: solo esta vez o siempre. Tocar otra
+   vez «Sin mascota» trae de vuelta la que había. La mascota sobre el tablero está en pc-mascota.js y la lista, en
    pc-mascotas.js. El doble toque sobre ella abre el menú aquí (C17Mascota.abrir).
    ================================================================== */
 (function(){
   'use strict';
-  var M=window.PCMascotas,fila=document.getElementById('c-mascotas'),nombre=document.getElementById('c-mascota-nombre'),menu=document.getElementById('drawer-backdrop');
+  var M=window.PCMascotas,fila=document.getElementById('c-mascotas'),nombre=document.getElementById('c-mascota-nombre'),menu=document.getElementById('drawer-backdrop'),cuanto=document.getElementById('c-mascota-cuanto');
   if(!M||!fila)return;
   var pintada=false;
   function pintar(){
@@ -18,14 +19,20 @@
     var id=M.oculta()?'':M.actual().id,b=fila.children;
     for(var i=0;i<b.length;i++){var on=b[i].dataset.m===id;b[i].setAttribute('aria-checked',String(on));b[i].tabIndex=on?0:-1;}
     nombre.textContent=id?M.actual().nombre:'Sin mascota';
+    cuanto.hidden=!!id;b=cuanto.children;for(i=0;i<b.length;i++)b[i].setAttribute('aria-pressed',String(b[i].dataset.c===M.oculta()));
   }
   function ver(){var b=fila.querySelector('[aria-checked="true"]');if(b)fila.scrollLeft=b.offsetLeft-fila.offsetLeft-(fila.clientWidth-b.offsetWidth)/2;}
-  function elegir(id){
-    M.elegir(id);marcar();
+  function elegir(id,otra){
+    if(id)M.elegir(id);else M.quitar(otra&&M.oculta()?'':'vez');
+    avisar();
+  }
+  function avisar(){
+    marcar();
     var f=document.querySelectorAll('iframe.app-frame');
     for(var i=0;i<f.length;i++)try{f[i].contentWindow.pcMascota.aplicar(f[i].classList.contains('active'));}catch(e){}
   }
-  fila.addEventListener('click',function(e){var b=e.target.closest('.masc');if(b)elegir(b.dataset.m);});
+  fila.addEventListener('click',function(e){var b=e.target.closest('.masc');if(b)elegir(b.dataset.m,true);});
+  cuanto.addEventListener('click',function(e){var b=e.target.closest('button');if(b){M.quitar(b.dataset.c);avisar();}});
   fila.addEventListener('keydown',function(e){
     var d=/^Arrow(Right|Down)$/.test(e.key)?1:/^Arrow(Left|Up)$/.test(e.key)?-1:0;if(!d)return;
     e.preventDefault();e.stopPropagation();
