@@ -316,7 +316,10 @@ html[data-fondo] .mi-id{background:transparent}
 
 /* ---------- la mascota ---------- */
 .mascota-grupo{padding:12px 12px 11px}
-.mascotas-fila{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;padding:5px;margin:-5px;scroll-padding-inline:5px;scroll-snap-type:x proximity}
+.mascotas-linea{display:flex;align-items:center}
+.mascotas-linea>.sin{margin-right:15px}
+.mascotas-linea>.sin:after{content:"";position:absolute;right:-11px;top:10px;bottom:10px;width:1px;background:var(--c-linea2)}
+.mascotas-fila{flex:1 1 0;min-width:0;display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;padding:5px;margin:-5px -5px -5px 1px;scroll-padding-inline:5px;scroll-snap-type:x proximity}
 .mascotas-fila::-webkit-scrollbar{display:none}
 .masc{position:relative;flex:0 0 52px;width:52px;height:52px;padding:0;border:0;border-radius:50%;cursor:pointer;scroll-snap-align:start;background:var(--c-relleno);color:var(--c-tinta3);display:grid;place-items:center;transition:transform .3s var(--c-mov),box-shadow .2s}
 .masc img{width:44px;height:44px;object-fit:contain;border-radius:50%;pointer-events:none}

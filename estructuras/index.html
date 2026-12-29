@@ -4,11 +4,11 @@
 /* Copia de prueba: su propio almacenamiento, separado del de la web publicada */
 (function(){
   var real=window.localStorage,P='prueba:';
-  if(real.getItem(P+'__copiado')!=='1798522209'){
+  if(real.getItem(P+'__copiado')!=='1798522690'){
     for(var ks=[],i=0;i<real.length;i++)ks.push(real.key(i));
     ks=ks.filter(function(k){if(k.indexOf(P)===0){real.removeItem(k);return false;}return true;});
     ks.forEach(function(k){if(/^(wp2?_|aa_|pc_|c17_)/.test(k)&&k.indexOf('pc_cloud_')!==0)real.setItem(P+k,real.getItem(k));});
-    real.setItem(P+'__copiado','1798522209');
+    real.setItem(P+'__copiado','1798522690');
   }
   function llaves(){for(var o=[],i=0;i<real.length;i++){var k=real.key(i);if(k.indexOf(P)===0&&k!==P+'__copiado')o.push(k.slice(P.length));}return o;}
   var s={getItem:function(k){return real.getItem(P+k);},setItem:function(k,v){real.setItem(P+k,v);},removeItem:function(k){real.removeItem(P+k);},key:function(i){var l=llaves();return i<l.length?l[i]:null;},clear:function(){llaves().forEach(function(k){real.removeItem(P+k);});},get length(){return llaves().length;}};
@@ -206,7 +206,7 @@
 <link rel="stylesheet" href="pc-cloud-sync.css?v=3">
 <link rel="stylesheet" href="c17/fuentes.css?v=3">
 <link rel="stylesheet" href="c17/tokens.css?v=18">
-<link rel="stylesheet" href="c17/shell.css?v=32">
+<link rel="stylesheet" href="c17/shell.css?v=33">
 </head>
 <body>
 <button class="menu-button c-vidrio" id="menu-button" type="button" aria-label="Abrir menú" aria-expanded="false"><svg class="mb-lado" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3.5"/><path d="M9.5 4.5v15M5.6 8.2h1.6M5.6 11h1.6"/></svg><svg class="mb-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
@@ -249,7 +249,10 @@
     </div>
     <div class="grupo mascota-grupo">
       <div class="fondos-cab"><b>Mascota</b><span id="c-mascota-nombre"></span></div>
-      <div class="mascotas-fila" id="c-mascotas" role="radiogroup" aria-label="Mascota"></div>
+      <div class="mascotas-linea" id="c-mascotas" role="radiogroup" aria-label="Mascota">
+        <button type="button" class="masc sin" role="radio" data-m="" aria-label="Sin mascota" title="Sin mascota"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M6.8 17.2L17.2 6.8"/></svg></button>
+        <div class="mascotas-fila" id="c-mascotas-fila"></div>
+      </div>
       <div class="mascota-cuanto" id="c-mascota-cuanto" role="group" aria-label="Quitar la mascota" hidden><button type="button" data-c="vez">Solo esta vez</button><button type="button" data-c="siempre">Siempre</button></div>
     </div>
     <div class="grupo version-grupo">
@@ -977,7 +980,7 @@
 <script src="c17/shell.js?v=24"></script>
 <script src="c17/fondos-menu.js?v=8"></script>
 <script src="pc-mascotas.js?v=2"></script>
-<script src="c17/mascota-menu.js?v=2"></script>
+<script src="c17/mascota-menu.js?v=3"></script>
 <script src="c17/gestos.js?v=2"></script>
 <script>window.C17_VERSION='2.1.12';</script>
 <script src="c17/actualizar.js?v=4"></script>
