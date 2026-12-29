@@ -116,11 +116,11 @@
     return abrir(u).then(function(i){
       URL.revokeObjectURL(u);
       var w=i.naturalWidth,h=i.naturalHeight,e=Math.min(1,LADO/Math.max(w,h)),c=escalar(i,w*e,h*e);
-      /* luz media, y la de arriba (centro, que es lo que se ve en el teléfono), para el color de lo escrito encima */
-      function luz(y0,y1,x0,x1){var p=escalar(c,16,16).getContext('2d').getImageData(x0,y0,x1-x0,y1-y0).data,l=0;for(var j=0;j<p.length;j+=4)l+=(p[j]*.2126+p[j+1]*.7152+p[j+2]*.0722)/255/(p.length/4);return Math.round(l*100)/100;}
+      /* luz media */
+      var p=escalar(c,16,16).getContext('2d').getImageData(0,0,16,16).data,l=0;for(var j=0;j<p.length;j+=4)l+=(p[j]*.2126+p[j+1]*.7152+p[j+2]*.0722)/255/(p.length/4);
       var q=lienzo(104,104),z=Math.max(104/c.width,104/c.height),r=escalar(c,c.width*z,c.height*z);q.getContext('2d').drawImage(r,(104-r.width)/2,(104-r.height)/2);
       return jpg(c,.88).then(function(b){return b.arrayBuffer();}).then(function(a){return F.bd('readwrite',function(s){return s.put(a,'foto:'+id);});}).then(function(){
-        if(!F.ponerFotos(F.fotos().concat([{id:id,l:luz(0,16,0,16),a:luz(0,5,4,12),m:q.toDataURL('image/jpeg',.75)}])))throw new Error('sin espacio');
+        if(!F.ponerFotos(F.fotos().concat([{id:id,l:Math.round(l*100)/100,m:q.toDataURL('image/jpeg',.75)}])))throw new Error('sin espacio');
         original={id:id,c:c};elegido=id;pintar();return elegir(id);
       });
     }).catch(function(e){

@@ -275,13 +275,21 @@ html[data-piel][data-fondo] .frame{box-shadow:0 0 0 .5px var(--c-linea2),0 40px 
 html[data-piel][data-fondo] .workspace-shell{background:transparent!important}
 /* Explicación y Tu entrenamiento tapan la página: el fondo elegido va dentro, opaco, y las tarjetas también */
 html[data-piel][data-fondo] .workspace-bg{background:var(--c-fondo) center/cover no-repeat,var(--c-papel)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-/* lo que va directamente sobre la imagen (colores en tokens.css) */
-html[data-piel][data-fondo] :is(.boardhead .exno,.boardhead .exno *,#toplay,#toplay b,.aa-cabecera-pagina h1,.aa-pagina>h1,#aa-fav-titulo,#aa-titulo,.topbar .titulo b,#pt-titulo,.pt-barra button,#pt-arriba>button,#ap-hero h2){color:var(--f-tinta)!important;text-shadow:var(--f-halo)}
-html[data-piel][data-fondo] :is(#aa-fav-lead,.aa-pagina>p.lead,.aa-campo>span,#aa-eyebrow,.topbar .titulo small,#pt-total,#pt-cuenta,#pt-arriba>span,#ap-hero p,#ap-hero small){color:var(--f-tinta2)!important;text-shadow:var(--f-halo)}
-html[data-piel][data-fondo] :is(.ap-rotulo:not(:empty),#pt-abajo>button,#ap-indice>h3,.ap-pie>h3,#pt-rejilla>h2,.xp-turno,.aa-continuar-donde,.pt-vacio,body>footer){width:fit-content;background:var(--f-sup);border-radius:999px;padding:5px 13px}
-html[data-piel][data-fondo] body>footer{margin-inline:auto;border:0;border-radius:18px;max-width:min(92vw,46rem)}
+/* lo que va directamente sobre la imagen lleva una etiqueta (--f-sup, en tokens.css) y su color de siempre */
+html[data-piel][data-fondo] :is(.ap-rotulo:not(:empty),#pt-arriba>button,#pt-abajo>button,#ap-indice>h3,.ap-pie>h3,#pt-rejilla>h2,.xp-turno,.aa-continuar-donde,.pt-vacio,.pt-barra button,.aa-campo>span){width:fit-content;background:var(--f-sup);border-radius:999px;padding:5px 13px}
+html[data-piel][data-fondo] :is(.hdr-marca .titulo,.pt-cab-txt,.aa-cabecera-pagina h1,.aa-pagina>h1,.aa-pagina>p.lead,#aa-fav-cabecera>div:first-child){width:fit-content;max-width:100%;box-sizing:border-box;background:var(--f-sup);border-radius:16px;padding:6px 13px}
+html[data-piel][data-fondo] :is(.boardhead .exno,#toplay,#aa-eyebrow,#aa-titulo,#pt-arriba>span,#pt-abajo>span){width:fit-content;max-width:100%;box-sizing:border-box;background:var(--f-sup);border-radius:10px;padding:2px 9px}
+@media(max-width:480px){html[data-piel][data-fondo] .boardhead:not(.aa-boardhead) .boardhead-center{transform:translateX(18px)}}
+html[data-piel][data-fondo] #toplay{max-width:none;border-radius:999px;padding:.16rem .5rem}
+html[data-piel][data-fondo] #aa-eyebrow{padding:1px 7px;border-radius:8px}
+html[data-piel][data-fondo] .hdr-marca .titulo{padding:3px 11px 4px}
+html[data-piel][data-fondo] .pt-cab-txt{flex:0 1 auto}
+html[data-piel][data-fondo] #aa-fav-cabecera>div:first-child{margin-bottom:10px}
+html[data-piel][data-fondo] .pt-vacio{border-radius:16px}
+html[data-piel][data-fondo] #ap-hero{background:var(--f-sup);border-radius:22px;padding:14px 16px;margin-inline:0}
+html[data-piel][data-fondo] .pt-barra button{min-height:36px}
 html[data-piel][data-fondo] .engine-banner-toggle#b-banner{background:var(--f-sup)!important}
-html[data-piel][data-fondo] #pt-abajo>button{min-height:32px}
+html[data-piel][data-fondo] :is(#pt-arriba,#pt-abajo)>button{min-height:32px}
 html[data-piel][data-fondo] .ap-rotulo:not(:empty){margin-bottom:6px;align-items:center;min-height:0}
 html[data-piel][data-fondo] .pt-jug>i{box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 0 0 2.5px rgba(28,27,34,.4)}
 html[data-piel][data-fondo] .chip{background:var(--f-sup)!important}
