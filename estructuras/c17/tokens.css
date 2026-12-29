@@ -59,9 +59,9 @@ html[data-fondo] body:before{z-index:-2;background:var(--c-fondo) center/cover n
 /* Sobre un fondo, el texto secundario va con más tinta para no perder contraste */
 html[data-fondo][data-modo="claro"]{--c-tinta2:#3E3D47;--c-tinta3:#4A4955}
 html[data-fondo][data-modo="oscuro"]{--c-tinta2:#D4D2E0;--c-tinta3:#BDBBCC}
-/* La imagen se ve tal cual, sin velo ni filtro, en claro y en oscuro. Lo que se escribe sobre ella conserva el color
-   de siempre y va en una etiqueta (--f-sup), que se lee sobre cualquier foto. Quién la lleva está en piel.css */
-html[data-fondo]{--f-sup:color-mix(in srgb,var(--c-sup) 88%,transparent)}
+/* La imagen se ve tal cual, sin velo ni filtro, en claro y en oscuro. --f-sup: controles y tarjetas sobre ella;
+   --f-halo: el resplandor de los títulos, que no llevan recuadro. Quién usa cada uno está en piel.css */
+html[data-fondo]{--f-sup:color-mix(in srgb,var(--c-sup) 88%,transparent);--f-halo:0 0 1px var(--c-sup),0 0 1px var(--c-sup),0 0 1px var(--c-sup),0 0 2px var(--c-sup),0 0 2px var(--c-sup),0 0 2px var(--c-sup),0 0 4px var(--c-sup),0 0 4px var(--c-sup),0 0 4px var(--c-sup),0 0 7px color-mix(in srgb,var(--c-sup) 80%,transparent),0 0 7px color-mix(in srgb,var(--c-sup) 80%,transparent)}
 
 /* ---------- logo vivo ----------
    El cuadro del logo toma el fondo de la página: el fondo elegido en el menú o, sin fondo, el color

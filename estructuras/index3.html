@@ -4,11 +4,11 @@
 /* Copia de prueba: su propio almacenamiento, separado del de la web publicada */
 (function(){
   var real=window.localStorage,P='prueba:';
-  if(real.getItem(P+'__copiado')!=='1798515324'){
+  if(real.getItem(P+'__copiado')!=='1798515879'){
     for(var ks=[],i=0;i<real.length;i++)ks.push(real.key(i));
     ks=ks.filter(function(k){if(k.indexOf(P)===0){real.removeItem(k);return false;}return true;});
     ks.forEach(function(k){if(/^(wp2?_|aa_|pc_|c17_)/.test(k)&&k.indexOf('pc_cloud_')!==0)real.setItem(P+k,real.getItem(k));});
-    real.setItem(P+'__copiado','1798515324');
+    real.setItem(P+'__copiado','1798515879');
   }
   function llaves(){for(var o=[],i=0;i<real.length;i++){var k=real.key(i);if(k.indexOf(P)===0&&k!==P+'__copiado')o.push(k.slice(P.length));}return o;}
   var s={getItem:function(k){return real.getItem(P+k);},setItem:function(k,v){real.setItem(P+k,v);},removeItem:function(k){real.removeItem(P+k);},key:function(i){var l=llaves();return i<l.length?l[i]:null;},clear:function(){llaves().forEach(function(k){real.removeItem(P+k);});},get length(){return llaves().length;}};
@@ -26,10 +26,10 @@
 <link rel="preload" href="pc-tablero.js?v=21" as="script">
 <link rel="preload" href="pc-tactica.js?v=10" as="script">
 <link rel="preload" href="pc-sistema.js?v=3" as="script">
-<link rel="preload" href="c17/tokens.css?v=15" as="style">
-<link rel="preload" href="c17/piel.css?v=20" as="style">
+<link rel="preload" href="c17/tokens.css?v=16" as="style">
+<link rel="preload" href="c17/piel.css?v=21" as="style">
 <link rel="preload" href="c17/piel.js?v=10" as="script">
-<link rel="preload" href="c17/fondos.js?v=8" as="script">
+<link rel="preload" href="c17/fondos.js?v=9" as="script">
 <!-- las lecciones y la app se piden desde el principio, junto con la página -->
 <link rel="preload" href="aa-app.css?v=20261226-aa78" as="style">
 <link rel="preload" href="aa-catalogo.js?v=20261021-aa73" as="script">
@@ -67,11 +67,11 @@
 <link rel="stylesheet" href="pc-cine.css?v=8">
 <link rel="stylesheet" href="aa-app.css?v=20261226-aa78">
 <link rel="stylesheet" href="c17/fuentes.css?v=3">
-<link rel="stylesheet" href="c17/tokens.css?v=15">
-<link rel="stylesheet" href="c17/piel.css?v=20">
+<link rel="stylesheet" href="c17/tokens.css?v=16">
+<link rel="stylesheet" href="c17/piel.css?v=21">
 <link rel="stylesheet" href="pc-comenta.css?v=2">
 <script src="c17/piel.js?v=10" defer></script>
-<script src="c17/fondos.js?v=8"></script>
+<script src="c17/fondos.js?v=9"></script>
 </head>
 <body class="aa-app">
 <header class="topbar">
