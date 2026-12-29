@@ -1196,8 +1196,8 @@ html[data-modo="claro"]{--verde-ok:#2C8A4F;--verde-ok-tinte:rgba(44,138,79,.12);
 
 html[data-enmarcado="si"] .topbar{padding-left:62px}
 /* con la barra plegada, la fila del ejercicio deja sitio al botón de menú (izquierda) y al de la mascota
-   (derecha), por igual a ambos lados para que «Ocultar/Mostrar» siga centrado; en escritorio no hace falta */
-@media(max-width:1023px){
+   (derecha), por igual a ambos lados para que «Ocultar/Mostrar» siga centrado; en pantallas anchas no hace falta */
+@media(max-width:1259px){
   html[data-enmarcado="si"][data-barra="oculta"] .boardhead{padding-left:58px;padding-right:58px}
 }
 @media(max-width:480px){
@@ -1206,7 +1206,7 @@ html[data-enmarcado="si"] .topbar{padding-left:62px}
 }
 /* Android: el margen para los botones es fijo (con la barra visible u oculta), así nada se desplaza
    de lado al pulsar «Mostrar/Ocultar»; solo baja o sube la persiana */
-@media(max-width:1023px){
+@media(max-width:1259px){
   html[data-android][data-enmarcado="si"] body:not(.aa-app) .boardhead{padding-left:58px;padding-right:58px}
 }
 @media(max-width:480px){
