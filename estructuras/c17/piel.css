@@ -279,7 +279,7 @@ html[data-piel][data-fondo] .workspace-bg{background:var(--c-fondo) center/cover
 html[data-piel][data-fondo] .ap-rotulo small{background:color-mix(in srgb,var(--tono) 14%,var(--c-sup))}
 html[data-piel][data-fondo] .engine-banner-toggle#b-banner{background:var(--f-sup)!important}
 html[data-piel][data-fondo] .chip{background:color-mix(in srgb,currentColor 14%,var(--c-sup))!important}
-html[data-piel][data-fondo] #xp-linea{background:var(--f-sup);border-radius:14px;-webkit-mask-image:none;mask-image:none;padding:0 8px}
+html[data-piel][data-fondo] #xp-linea:not(:has(.xp-turno)){background:var(--f-sup);border-radius:14px;-webkit-mask-image:none;mask-image:none;padding:0 8px}
 html[data-piel][data-fondo] .ap-pie .pt-visto[aria-pressed="true"]{background:color-mix(in srgb,var(--c-bien) 14%,var(--c-sup))}
 /* los textos largos y las listas sueltas van en una tarjeta; los controles, con cuerpo */
 html[data-piel][data-fondo] :is(.reading,.pt-personas){background:color-mix(in srgb,var(--c-sup) 88%,transparent);border-radius:26px;padding:clamp(18px,4vw,34px)}

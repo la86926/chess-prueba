@@ -4,11 +4,11 @@
 /* Copia de prueba: su propio almacenamiento, separado del de la web publicada */
 (function(){
   var real=window.localStorage,P='prueba:';
-  if(real.getItem(P+'__copiado')!=='1798517432'){
+  if(real.getItem(P+'__copiado')!=='1798518093'){
     for(var ks=[],i=0;i<real.length;i++)ks.push(real.key(i));
     ks=ks.filter(function(k){if(k.indexOf(P)===0){real.removeItem(k);return false;}return true;});
     ks.forEach(function(k){if(/^(wp2?_|aa_|pc_|c17_)/.test(k)&&k.indexOf('pc_cloud_')!==0)real.setItem(P+k,real.getItem(k));});
-    real.setItem(P+'__copiado','1798517432');
+    real.setItem(P+'__copiado','1798518093');
   }
   function llaves(){for(var o=[],i=0;i<real.length;i++){var k=real.key(i);if(k.indexOf(P)===0&&k!==P+'__copiado')o.push(k.slice(P.length));}return o;}
   var s={getItem:function(k){return real.getItem(P+k);},setItem:function(k,v){real.setItem(P+k,v);},removeItem:function(k){real.removeItem(P+k);},key:function(i){var l=llaves();return i<l.length?l[i]:null;},clear:function(){llaves().forEach(function(k){real.removeItem(P+k);});},get length(){return llaves().length;}};
@@ -78,7 +78,8 @@
   }
   try{
     var m=g('pc_modo')||'sistema';
-    var osc = m==='oscuro' || (m==='sistema' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    /* c17_fondo_oscuro: el fondo elegido es oscuro y la app lo acompaña (c17/fondos.js) */
+    var osc = g('c17_fondo_oscuro')==='1' || m==='oscuro' || (m==='sistema' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     document.documentElement.setAttribute('data-modo', osc?'oscuro':'claro');
   }catch(e){document.documentElement.setAttribute('data-modo','oscuro');}
 })();
@@ -114,8 +115,8 @@
     {id:'f04',n:'Coral',l:.57},
     {id:'f09',n:'Aurora',l:.54},
     {id:'f01',n:'Crepúsculo',l:.42},
-    {id:'f19',n:'Zafiro',l:.40},
-    {id:'f20',n:'Granada',l:.42},
+    {id:'f19',n:'Zafiro',l:.33},
+    {id:'f20',n:'Granada',l:.32},
     {id:'f11',n:'Orquídea',l:.35},
     {id:'f18',n:'Esmeralda',l:.32},
     {id:'f02',n:'Abismo',l:.28},
@@ -184,10 +185,24 @@
     aplicar();var fr=document.querySelectorAll('iframe.app-frame');
     for(var k=0;k<fr.length;k++){try{var w=fr[k].contentWindow;if(w&&w.C17Fondos)w.C17Fondos.aplicar();}catch(e){}}
   }
+  /* ---------- un fondo oscuro lleva la app a modo oscuro, para que los títulos se lean ----------
+     Se recuerda aparte ('1' o '0'): la apariencia que la persona tenía elegida no se toca y vuelve al poner un fondo claro.
+     Si después elige una apariencia a mano, esa manda hasta que cambie de fondo. */
+  var OSCURO='c17_fondo_oscuro';
+  function pideOscuro(){try{return localStorage.getItem(OSCURO)==='1';}catch(e){return false;}}
+  function esOscuro(id){var f=datos(id);return !!f&&f.l<.5;}
+  function acompanar(){ /* al elegir un fondo */
+    poner(OSCURO,esOscuro(leer())?'1':'0');
+    var fr=document.querySelectorAll('iframe.app-frame'),w=[window];
+    for(var i=0;i<fr.length;i++)if(fr[i].contentWindow)w.push(fr[i].contentWindow);
+    w.forEach(function(v){try{v.dispatchEvent(new v.StorageEvent('storage',{key:'pc_modo'}));}catch(e){}});
+  }
+  /* quien ya tenía un fondo oscuro de antes */
+  try{if(localStorage.getItem(OSCURO)===null&&esOscuro(leer())){poner(OSCURO,'1');document.documentElement.setAttribute('data-modo','oscuro');}}catch(e){}
   function guardar(id){poner(CLAVE,id);todos();}
   aplicar();
   window.addEventListener('storage',function(e){if(!e||!e.key||e.key===CLAVE||e.key===NIVEL)aplicar();});
-  window.C17Fondos={lista:LISTA,leer:leer,datos:datos,guardar:guardar,aplicar:aplicar,fotos:fotos,nivel:nivel,archivo:archivo,clave:clave,bd:bd,usar:usar,
+  window.C17Fondos={lista:LISTA,leer:leer,datos:datos,guardar:guardar,aplicar:aplicar,pideOscuro:pideOscuro,acompanar:acompanar,soltarModo:function(){poner(OSCURO,'0');},fotos:fotos,nivel:nivel,archivo:archivo,clave:clave,bd:bd,usar:usar,
     hecho:function(){return hecho;},
     ponerFotos:function(v){return poner(FOTOS,v);},
     ponerNivel:function(id,b){var v=json(NIVEL,{});if(b===null)delete v[id];else v[id]=b;poner(NIVEL,v);},
@@ -247,8 +262,8 @@
     </div>
   </aside>
 </div>
-<iframe class="app-frame active" id="app-frame-1" data-src="index1.html?v=c17-111" title="Método PC1 (Avanzado)" allow="autoplay"></iframe>
-<iframe class="app-frame" id="app-frame-2" data-src="index2.html?v=c17-111" title="Método PC2 (Muy avanzado)" allow="autoplay"></iframe>
+<iframe class="app-frame active" id="app-frame-1" data-src="index1.html?v=c17-112" title="Método PC1 (Avanzado)" allow="autoplay"></iframe>
+<iframe class="app-frame" id="app-frame-2" data-src="index2.html?v=c17-112" title="Método PC2 (Muy avanzado)" allow="autoplay"></iframe>
 <!-- Mi ID: crear, entrar, cambiar o salir del ID que sincroniza el avance de las tres secciones -->
 <section class="app-frame mi-id" id="app-frame-id" aria-label="Mi ID"><div class="mi-id-in" id="mi-id">
   <h1>Mi ID</h1>
@@ -256,10 +271,10 @@
   <div class="mi-id-cuenta" id="mi-id-cuenta"></div>
 </div></section>
 <!-- Cada sección se carga la primera vez que se abre: al entrar solo se descarga y prepara la que se va a usar. -->
-<iframe class="app-frame" id="app-frame-3" data-src="index3.html?v=c17-111" title="Aprende Ajedrez" allow="autoplay"></iframe>
-<iframe class="app-frame" id="app-frame-4" data-src="index4.html?v=c17-111" title="Partidas históricas" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-<iframe class="app-frame" id="app-frame-5" data-src="index5.html?v=c17-111" title="Aperturas y defensas" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-<iframe class="app-frame" id="app-frame-6" data-src="index6.html?v=c17-111" title="Estructuras de peones" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<iframe class="app-frame" id="app-frame-3" data-src="index3.html?v=c17-112" title="Aprende Ajedrez" allow="autoplay"></iframe>
+<iframe class="app-frame" id="app-frame-4" data-src="index4.html?v=c17-112" title="Partidas históricas" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<iframe class="app-frame" id="app-frame-5" data-src="index5.html?v=c17-112" title="Aperturas y defensas" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<iframe class="app-frame" id="app-frame-6" data-src="index6.html?v=c17-112" title="Estructuras de peones" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>
 <script>
 (function(){
   var menuButton=document.getElementById('menu-button');
@@ -350,6 +365,8 @@
   var modo=leerModo();
   function aplicarModo(){
     modo=leerModo();
+    /* un fondo oscuro lleva la app a oscuro, sin tocar lo que la persona tenía elegido (c17/fondos.js) */
+    var porFondo=!!(window.C17Fondos&&C17Fondos.pideOscuro());if(porFondo)modo='oscuro';
     if(['claro','oscuro','sistema'].indexOf(modo)<0) modo='sistema';
     var oscuro = modo==='oscuro' || (modo==='sistema' && mq.matches);
     raiz.setAttribute('data-modo', oscuro?'oscuro':'claro');
@@ -361,7 +378,7 @@
   var bt=document.querySelectorAll('#tema button');
   for(var t=0;t<bt.length;t++){
     bt[t].onclick=function(){
-      guardarModo(this.getAttribute('data-modo'));
+      C17Fondos.soltarModo();guardarModo(this.getAttribute('data-modo')); /* lo que se elige aquí manda sobre el fondo */
       aplicarModo();
       /* avisa a los métodos ya cargados */
       var frames=document.querySelectorAll('.app-frame');
@@ -370,9 +387,9 @@
       }
     };
   }
-  if(mq.addEventListener) mq.addEventListener('change',function(){ if(modo==='sistema') aplicarModo(); });
-  else if(mq.addListener) mq.addListener(function(){ if(modo==='sistema') aplicarModo(); });
-  window.addEventListener('storage',function(e){ if(!e||!e.key||e.key===K) aplicarModo(); });
+  if(mq.addEventListener) mq.addEventListener('change',aplicarModo);
+  else if(mq.addListener) mq.addListener(aplicarModo);
+  window.addEventListener('storage',function(e){ if(!e||!e.key||e.key===K||e.key==='c17_fondo_oscuro') aplicarModo(); });
   aplicarModo();
 
   /* Reenvía al método activo las respuestas del selector, portapapeles y guardado nativo. */
@@ -973,7 +990,7 @@
 </script>
 <script src="pc-reto.js?v=1"></script>
 <script src="c17/shell.js?v=23"></script>
-<script src="c17/fondos-menu.js?v=5"></script>
+<script src="c17/fondos-menu.js?v=6"></script>
 <script src="c17/gestos.js?v=2"></script>
 <script>window.C17_VERSION='2.1.12';</script>
 <script src="c17/actualizar.js?v=4"></script>

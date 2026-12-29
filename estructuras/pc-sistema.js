@@ -373,10 +373,11 @@ document.currentScript.insertAdjacentHTML('beforebegin',`
   }
 
   function aplicarModo(){
-    var oscuro = modo==='oscuro' || (modo==='sistema' && mq.matches);
+    var porFondo=!!(window.C17Fondos&&C17Fondos.pideOscuro()); /* un fondo oscuro lleva la app a oscuro (c17/fondos.js) */
+    var oscuro = porFondo || modo==='oscuro' || (modo==='sistema' && mq.matches);
     raiz.setAttribute('data-modo', oscuro?'oscuro':'claro');
     var bs=document.querySelectorAll('.pc-modo button'),i;
-    for(i=0;i<bs.length;i++) bs[i].setAttribute('aria-pressed', String(bs[i].getAttribute('data-modo')===modo));
+    for(i=0;i<bs.length;i++) bs[i].setAttribute('aria-pressed', String(bs[i].getAttribute('data-modo')===(porFondo?'oscuro':modo)));
     var m=document.querySelector('meta[name="theme-color"]');
     if(m) m.setAttribute('content', oscuro?'#0F1411':'#EEF1EB');
     try{
@@ -744,7 +745,7 @@ document.currentScript.insertAdjacentHTML('beforebegin',`
   var modos=document.querySelectorAll('.pc-modo button');
   for(var k=0;k<modos.length;k++){
     (function(b){
-      function accion(){ modo=b.getAttribute('data-modo'); guardar(K_MODO,modo); aplicarModo(); }
+      function accion(){ if(window.C17Fondos)C17Fondos.soltarModo(); modo=b.getAttribute('data-modo'); guardar(K_MODO,modo); aplicarModo(); }
       b.addEventListener('pointerdown',function(ev){ ev.preventDefault(); b._tocado=true; accion(); });
       b.addEventListener('click',function(ev){
         ev.preventDefault();
@@ -886,7 +887,7 @@ document.currentScript.insertAdjacentHTML('beforebegin',`
 
   window.addEventListener('storage',function(e){
     if(!e || !e.key) return;
-    if(e.key===K_MODO){ modo=leer(K_MODO,'sistema'); aplicarModo(); }
+    if(e.key===K_MODO||e.key==='c17_fondo_oscuro'){ modo=leer(K_MODO,'sistema'); aplicarModo(); }
     if(e.key===K_TAB){ tema=leer(K_TAB,'cielo'); aplicarTema(); }
     if(e.key===K_PER){ perso=leer(K_PER,''); if(tema==='personalizado') aplicarTema(); }
     if(e.key===K_MIOS){

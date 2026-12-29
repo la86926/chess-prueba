@@ -26,8 +26,8 @@
     {id:'f04',n:'Coral',l:.57},
     {id:'f09',n:'Aurora',l:.54},
     {id:'f01',n:'Crepúsculo',l:.42},
-    {id:'f19',n:'Zafiro',l:.40},
-    {id:'f20',n:'Granada',l:.42},
+    {id:'f19',n:'Zafiro',l:.33},
+    {id:'f20',n:'Granada',l:.32},
     {id:'f11',n:'Orquídea',l:.35},
     {id:'f18',n:'Esmeralda',l:.32},
     {id:'f02',n:'Abismo',l:.28},
@@ -96,10 +96,24 @@
     aplicar();var fr=document.querySelectorAll('iframe.app-frame');
     for(var k=0;k<fr.length;k++){try{var w=fr[k].contentWindow;if(w&&w.C17Fondos)w.C17Fondos.aplicar();}catch(e){}}
   }
+  /* ---------- un fondo oscuro lleva la app a modo oscuro, para que los títulos se lean ----------
+     Se recuerda aparte ('1' o '0'): la apariencia que la persona tenía elegida no se toca y vuelve al poner un fondo claro.
+     Si después elige una apariencia a mano, esa manda hasta que cambie de fondo. */
+  var OSCURO='c17_fondo_oscuro';
+  function pideOscuro(){try{return localStorage.getItem(OSCURO)==='1';}catch(e){return false;}}
+  function esOscuro(id){var f=datos(id);return !!f&&f.l<.5;}
+  function acompanar(){ /* al elegir un fondo */
+    poner(OSCURO,esOscuro(leer())?'1':'0');
+    var fr=document.querySelectorAll('iframe.app-frame'),w=[window];
+    for(var i=0;i<fr.length;i++)if(fr[i].contentWindow)w.push(fr[i].contentWindow);
+    w.forEach(function(v){try{v.dispatchEvent(new v.StorageEvent('storage',{key:'pc_modo'}));}catch(e){}});
+  }
+  /* quien ya tenía un fondo oscuro de antes */
+  try{if(localStorage.getItem(OSCURO)===null&&esOscuro(leer())){poner(OSCURO,'1');document.documentElement.setAttribute('data-modo','oscuro');}}catch(e){}
   function guardar(id){poner(CLAVE,id);todos();}
   aplicar();
   window.addEventListener('storage',function(e){if(!e||!e.key||e.key===CLAVE||e.key===NIVEL)aplicar();});
-  window.C17Fondos={lista:LISTA,leer:leer,datos:datos,guardar:guardar,aplicar:aplicar,fotos:fotos,nivel:nivel,archivo:archivo,clave:clave,bd:bd,usar:usar,
+  window.C17Fondos={lista:LISTA,leer:leer,datos:datos,guardar:guardar,aplicar:aplicar,pideOscuro:pideOscuro,acompanar:acompanar,soltarModo:function(){poner(OSCURO,'0');},fotos:fotos,nivel:nivel,archivo:archivo,clave:clave,bd:bd,usar:usar,
     hecho:function(){return hecho;},
     ponerFotos:function(v){return poner(FOTOS,v);},
     ponerNivel:function(id,b){var v=json(NIVEL,{});if(b===null)delete v[id];else v[id]=b;poner(NIVEL,v);},

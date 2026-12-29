@@ -106,7 +106,7 @@
     if(d){barra.value=F.nivel(elegido);pintarBarra();}
   }
   function pintarBarra(){var v=barra.value;barra.style.setProperty('--v',v+'%');valor.textContent=v+' %';barra.setAttribute('aria-valuetext',v+' por ciento');}
-  function elegir(id){moviendo=false;soltar();elegido=id;decir('');marcar();return poner(id);}
+  function elegir(id){moviendo=false;soltar();elegido=id;decir('');marcar();return poner(id).then(function(){if(elegido===id)F.acompanar();});}
   function pintar(){
     var h='<button type="button" class="fondo-op sin" role="radio" data-fondo="ninguno" aria-label="Sin fondo" title="Sin fondo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M6.8 17.2L17.2 6.8"/></svg></button>'
       +'<button type="button" class="fondo-op subir" id="c-fondo-subir" aria-label="Usar una foto tuya" title="Usar una foto tuya"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.4" y="4.8" width="17.200" height="14.400" rx="3.600"/><circle cx="8.600" cy="9.800" r="1.500"/><path d="M4 16.600l4.200-3.700 3 2.600 4-4.200 5 4.900"/></svg></button>';
@@ -124,8 +124,8 @@
     return abrir(u).then(function(i){
       URL.revokeObjectURL(u);
       var w=i.naturalWidth,h=i.naturalHeight,e=Math.min(1,LADO/Math.max(w,h)),c=escalar(i,w*e,h*e);
-      /* luz media */
-      var p=escalar(c,16,16).getContext('2d').getImageData(0,0,16,16).data,l=0;for(var j=0;j<p.length;j+=4)l+=(p[j]*.2126+p[j+1]*.7152+p[j+2]*.0722)/255/(p.length/4);
+      /* luz media; la mitad de arriba, donde van los títulos, cuenta el doble */
+      var p=escalar(c,16,16).getContext('2d').getImageData(0,0,16,16).data,l=0;for(var j=0;j<p.length;j+=4)l+=(p[j]*.2126+p[j+1]*.7152+p[j+2]*.0722)/255/(p.length/4)*(j<p.length/2?4/3:2/3);
       var q=lienzo(104,104),z=Math.max(104/c.width,104/c.height),r=escalar(c,c.width*z,c.height*z);q.getContext('2d').drawImage(r,(104-r.width)/2,(104-r.height)/2);
       return jpg(c,.88).then(function(b){return b.arrayBuffer();}).then(function(a){return F.bd('readwrite',function(s){return s.put(a,'foto:'+id);});}).then(function(){
         if(!F.ponerFotos(F.fotos().concat([{id:id,l:Math.round(l*100)/100,m:q.toDataURL('image/jpeg',.75)}])))throw new Error('sin espacio');
